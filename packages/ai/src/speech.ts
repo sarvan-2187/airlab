@@ -22,10 +22,14 @@ export async function listVoices(waitMs = 4000): Promise<SpeechSynthesisVoice[]>
   if (typeof speechSynthesis === 'undefined') return [];
   for (let waited = 0; ; waited += 200) {
     const voices = speechSynthesis.getVoices();
-    if (voices.length || waited >= waitMs) return voices;
+    if (voices.length) return (lastVoices = voices);
+    // It also blanks out briefly between utterances: reuse the last full list.
+    if (lastVoices.length) return lastVoices;
+    if (waited >= waitMs) return voices;
     await new Promise((r) => setTimeout(r, 200));
   }
 }
+let lastVoices: SpeechSynthesisVoice[] = [];
 
 /**
  * Speaks the text and resolves when it ends. Resolves false when there is no
