@@ -80,8 +80,8 @@ One experiment, the simple pendulum, done properly end to end.
 | String length | Typed in by the student | Measured from the ArUco marker |
 | Period, g, large-angle correction | Yes | Yes |
 | Mistake rules | Wide release, out of plane, too few swings, length suspect, bob lost | Add pushed release |
-| Viva | Question bank in English, Hindi, Telugu; LLM personalises | More questions |
-| Spoken output | Browser speech: English plus Hindi or Telugu | All three |
+| Viva | Question bank in English, Hindi, Telugu, Tamil; LLM personalises | More questions |
+| Spoken output | Browser speech: English plus Hindi, Telugu or Tamil | All four |
 | Practical record | Screen built from the student's run | Export as PDF |
 | On-device AI tiers | Lite and Basic; Full if stable | Full on the iQOO 16 |
 | Analyse a recorded video | Stretch goal | Yes |
@@ -96,7 +96,7 @@ One experiment, the simple pendulum, done properly end to end.
 
 ## 6. How one run works
 
-1. **Setup.** The student opens the link (or the APK), types the string length in metres, picks a language (English, Hindi or Telugu), and props the phone about 1.5 m away, facing the swing square-on.
+1. **Setup.** The student opens the link (or the APK), types the string length in metres, picks a language (English, Hindi, Telugu or Tamil), and props the phone about 1.5 m away, facing the swing square-on.
 2. **Calibrate.** On the live preview the student taps the pivot, then taps the bob once. The app samples the bob's colour (HSV) at that tap, so any tape colour works.
 3. **Track.** The browser streams the back camera at 30 fps. Each frame is drawn onto a 320×240 canvas. The app keeps pixels near the sampled colour and takes the centre of the largest patch near the last position as the bob.
 4. **Angle series.** For each frame: the frame's own timestamp, the angle from vertical, θ = atan2(x − pivotX, y − pivotY), and the pixel distance from pivot to bob.
@@ -161,8 +161,8 @@ The app checks the phone's browser on first launch, runs a short speed test, and
 
 | Tier | Picked when | Model | What the student gets |
 | --- | --- | --- | --- |
-| Full | WebGPU available, `navigator.deviceMemory` reports 8, speed test passes | Gemma 4 E2B, web build (about 2 GB) | Explanations and viva wording generated live, including Hindi and Telugu if testing shows they read well |
-| Lite | WebGPU available, Full not picked or failed to load | Gemma 3 1B, web build | Explanations rewritten in English; Hindi and Telugu from the question bank |
+| Full | WebGPU available, `navigator.deviceMemory` reports 8, speed test passes | Gemma 4 E2B, web build (about 2 GB) | Explanations and viva wording generated live, including Hindi, Telugu and Tamil if testing shows they read well |
+| Lite | WebGPU available, Full not picked or failed to load | Gemma 3 1B, web build | Explanations rewritten in English; Hindi, Telugu and Tamil from the question bank |
 | Basic | No WebGPU | None | Templates and the question bank; everything else unchanged |
 
 - Check: `navigator.gpu` and `requestAdapter()`, `navigator.deviceMemory` (Chrome reports at most 8), then generate about 30 tokens.
@@ -174,10 +174,10 @@ The app checks the phone's browser on first launch, runs a short speed test, and
 
 ## 10. Languages and viva
 
-- UI and explanations: English. Viva and spoken feedback: English, Hindi, Telugu.
-- The question bank is written and checked by a team member (a Telugu speaker checks Telugu).
-- At least 5 questions for `wide_release` and 2 for each other rule, in all three languages, each with three answer options and one correct.
-- Speech: Web Speech API (`speechSynthesis`) with `hi-IN` and `te-IN` voices. If a voice is missing, show the text on screen.
+- UI and explanations: English. Viva and spoken feedback: English, Hindi, Telugu, Tamil.
+- The question bank is written and checked by a team member (a Telugu speaker checks Telugu, a Tamil speaker checks Tamil).
+- At least 5 questions for `wide_release` and 2 for each other rule, in all four languages, each with three answer options and one correct.
+- Speech: Web Speech API (`speechSynthesis`) with `hi-IN`, `te-IN` and `ta-IN` voices. If a voice is missing, show the text on screen.
 
 ---
 
@@ -246,7 +246,7 @@ Pitch line: "On [N] runs, corrected g landed within [X]% of the local value, and
 2. Type the length, tap the pivot, tap the bob.
 3. Release at about 45°: live overlay, swing count, low g, mistake card, corrected g.
 4. Release below 10°: g close to the local value.
-5. Viva spoken in Telugu or Hindi: question, three options, tap, feedback.
+5. Viva spoken in Tamil, Telugu or Hindi: question, three options, tap, feedback.
 6. Practical record from this run.
 7. Airplane mode on, accuracy figure, end card: "Runs fully on the phone. Team WeLoveIQOO."
 

@@ -15,7 +15,7 @@ The scope in CONTEXT.md section 5 is fixed: plan HOW to build it, not WHAT. Two 
 
 Deadline Dec 20, 18:00 IST, code freeze 12:00. Now: Dec 16, 21:00. Test phone: OPPO K13 Turbo Pro, 12 GB, Chrome. No server.
 
-Write docs/plan.md with two columns of tasks, Track A and Track B, by day (Dec 16 to 20). Each task fits one session, has a "done when" check, and never needs the other track to finish first. Mark the two daily merge points (14:00 and 22:00) and what each track must have merged by then. List risky unknowns with a test for each (camera fps in Chrome, Gemma load on the phone, Hindi and Telugu voices, camera inside Capacitor) and a fallback. Include the design work with the taste skill, impeccable and the antislop skills, and the copy work with humanizer and antislop-copywriting.
+Write docs/plan.md with two columns of tasks, Track A and Track B, by day (Dec 16 to 20). Each task fits one session, has a "done when" check, and never needs the other track to finish first. Mark the two daily merge points (14:00 and 22:00) and what each track must have merged by then. List risky unknowns with a test for each (camera fps in Chrome, Gemma load on the phone, Hindi, Telugu and Tamil voices, camera inside Capacitor) and a fallback. Include the design work with the taste skill, impeccable and the antislop skills, and the copy work with humanizer and antislop-copywriting.
 
 New feature ideas go into docs/FINALE.md. Ask me if anything is unclear, then commit both files to main.
 ```
@@ -43,8 +43,8 @@ Read CONTEXT.md, AGENTS.md and docs/plan.md. You are Account B, the Core track. 
 Task: answer tonight's AI unknowns using packages/ai/playground on my phone (OPPO K13 Turbo Pro, 12 GB, Chrome over HTTPS).
 1. Implement detectTier() for real: WebGPU check with navigator.gpu and requestAdapter(), navigator.deviceMemory, and a speed test of about 30 tokens. Cache the result.
 2. In the playground, load Gemma 3 1B and Gemma 4 E2B (web builds) with @mediapipe/tasks-genai, from a URL I configure, and show: load time, time to first token, tokens per second, and whether the tab survived.
-3. Add a prompt box so I can ask each model to explain a 45 degree pendulum release mistake in English, Hindi and Telugu.
-4. Implement speak() with speechSynthesis and list every available voice on the phone, with a test button for en-IN, hi-IN and te-IN.
+3. Add a prompt box so I can ask each model to explain a 45 degree pendulum release mistake in English, Hindi, Telugu and Tamil.
+4. Implement speak() with speechSynthesis and list every available voice on the phone, with a test button for en-IN, hi-IN, te-IN and ta-IN.
 
 Keep the stubs' signatures. Write the measured numbers into docs/ai-results.md. Commit on core/ai-playground and merge to main. Then stop.
 ```
@@ -105,7 +105,7 @@ All text comes from @airlab/content keys. Commit per screen on app/design and me
 Read CONTEXT.md, AGENTS.md, docs/plan.md and docs/ai-results.md. You are Account B. Work only in packages/ai and packages/content.
 
 1. packages/ai: make createExplainer real for the Lite tier (Gemma 3 1B) and the Basic tier (templates), with the Full tier (Gemma 4 E2B) behind the tier check only if docs/ai-results.md shows it loads and runs at 8 or more tokens per second. Every explain() resolves within 8 seconds or returns the template text. The prompt gives the model the RunResult numbers and the template sentence and asks it only to rewrite it in plain words; it must not add causes or numbers. Ask before any 2 GB download.
-2. packages/content: use the humanizer and antislop-copywriting skills to write all UI strings (en.ts), the explanation template for each mistake rule with number slots, and the viva bank (at least 5 questions for wide_release and 2 for each other rule, three options, one correct, a one-line reason). Then hi.ts and te.ts for viva and spoken feedback, with "NEEDS NATIVE REVIEW" at the top.
+2. packages/content: use the humanizer and antislop-copywriting skills to write all UI strings (en.ts), the explanation template for each mistake rule with number slots, and the viva bank (at least 5 questions for wide_release and 2 for each other rule, three options, one correct, a one-line reason). Then hi.ts, te.ts and ta.ts for viva and spoken feedback, with "NEEDS NATIVE REVIEW" at the top.
 
 Audience: a Class 11 student. Plain words, short sentences, numbers with units, no hype, no em dashes. Same function signatures as the stubs. Commit on core/ai and core/content and merge to main by 22:00.
 ```

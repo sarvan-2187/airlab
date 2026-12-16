@@ -72,8 +72,8 @@ airlab/
 │   │   ├── src/ (index.ts, detectTier.ts, explainer.ts, models.ts, speech.ts)
 │   │   └── playground/        tiny Vite page to test models and voices on the phone
 │   │
-│   └── content/               CORE: all copy, en / hi / te
-│       └── src/ (index.ts, en.ts, hi.ts, te.ts, templates.ts, viva.ts)
+│   └── content/               CORE: all copy, en / hi / te / ta
+│       └── src/ (index.ts, en.ts, hi.ts, te.ts, ta.ts, templates.ts, viva.ts)
 │
 ├── apps/
 │   └── web/                   APP: the React PWA
@@ -156,7 +156,7 @@ export type RunResult = {
 ```ts
 // packages/contracts/src/ai.ts
 export type AiTier = 'full' | 'lite' | 'basic';
-export type Lang = 'en' | 'hi' | 'te';
+export type Lang = 'en' | 'hi' | 'te' | 'ta';
 
 export type TierReport = {
   tier: AiTier;
@@ -231,7 +231,7 @@ The camera and WebGPU need HTTPS. Dev servers use `@vitejs/plugin-basic-ssl`; ac
 
 - `packages/physics/test/`: AGM at 5°, 10°, 45°, 60° against the `CONTEXT.md` table; period from a synthetic sine series; zero-crossing interpolation; each rule firing and not firing; rule order; fixture tests matching the Python output within 0.5% for g and exactly for the main mistake.
 - `packages/ai`: `detectTier` falls back correctly with WebGPU mocked away; `explain` resolves with template text when the model is missing or times out.
-- `packages/content`: every `StringKey` exists in `en`; every `MistakeId` has viva questions in all three languages.
+- `packages/content`: every `StringKey` exists in `en`; every `MistakeId` has viva questions in all four languages.
 - Before merging: `npm run typecheck`, `npm test`, `npm run build -w apps/web` all pass.
 
 ## Git workflow for two parallel accounts
