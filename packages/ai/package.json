@@ -9,7 +9,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "playground": "vite playground"
+    "playground": "vite playground --host"
   },
   "dependencies": {
     "@airlab/contracts": "*",
