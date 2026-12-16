@@ -9,6 +9,7 @@ import type { Settings } from '../state/settings';
 type Props = {
   initial: Partial<Settings>;
   onContinue(settings: Settings): void;
+  onSettings(): void;
 };
 
 /** A line drawing of the placement: phone on the left, about 1.5 m from the swing, facing it square on. */
@@ -26,7 +27,7 @@ function PlacementDrawing() {
   );
 }
 
-export function Setup({ initial, onContinue }: Props) {
+export function Setup({ initial, onContinue, onSettings }: Props) {
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? String(initial.lengthM) : '');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
   const [showError, setShowError] = useState(false);
@@ -51,6 +52,9 @@ export function Setup({ initial, onContinue }: Props) {
       <header className="page-head">
         <div className="topline">
           <span className="wordmark">{t('app.name', lang)}</span>
+          <button type="button" className="btn btn-quiet" onClick={onSettings}>
+            {t('settings.open', lang)}
+          </button>
         </div>
         <h1 className="title">{t('setup.title', lang)}</h1>
       </header>
