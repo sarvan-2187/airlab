@@ -271,15 +271,15 @@ Only bugs that break the demo get fixed. Anything else goes into `docs/FINALE.md
 
 | Unknown | Test | When | Fallback |
 | --- | --- | --- | --- |
-| Camera at 30 fps in Chrome on the OPPO, with `requestVideoFrameCallback` | A1.2 `/camera-test`: fps, dropped frames, ms per frame over 60 s | Dec 16 | Ask for 30 fps in constraints; if it stays below, accept 24 fps and log drops (the physics uses real timestamps, so a lower rate still works); move tracking to a Web Worker only if the UI lags |
+| Camera at 30 fps in Chrome on the OPPO, with `requestVideoFrameCallback` | A1.2 `/camera-test`: fps, dropped frames, ms per frame over 60 s. **Result Dec 16:** 28 to 30 fps on Vercel (LAN not checked; dropped frames and ms per frame not recorded) | Dec 16 | Ask for 30 fps in constraints; if it stays below, accept 24 fps and log drops (the physics uses real timestamps, so a lower rate still works); move tracking to a Web Worker only if the UI lags |
 | Tracking under 10 ms per frame | A2.2 timing overlay on the phone | Dec 17 | Search only a window around the last position; skip every other pixel; Web Worker |
-| Gemma 3 1B (Lite) loads and runs on the phone | B0.2 playground: load time, tokens per second, tab survives | Dec 16 | Basic tier (templates); the app is complete without a model |
-| Gemma 4 E2B (Full, about 2 GB) loads | B0.2 playground, after asking before the download | Dec 16 | Lite tier; Full stays off for the prototype and moves to the finale |
-| Hindi, Telugu and Tamil voices exist | B0.2 voice list on the phone; test `hi-IN`, `te-IN`, `ta-IN` | Dec 16 | `speak()` returns false and the text is shown on screen; note which voices need the Google speech pack installed, for the demo phone |
+| Gemma 3 1B (Lite) loads and runs on the phone | B0.2 playground: load time, tokens per second, tab survives. **Result Dec 16:** loads in 86 s with the 700 MB download, 19.5 to 27 tok/s, tab survived; wording is wrong, so it only rewrites the template (`docs/ai-results.md`) | Dec 16 | Basic tier (templates); the app is complete without a model |
+| Gemma 4 E2B (Full, about 2 GB) loads | B0.2 playground, after asking before the download. **Result Dec 16:** loads in 347 s with the 2 GB download, 19.9 tok/s, tab survived, correct English; Hindi, Telugu and Tamil still to check (B3.3) | Dec 16 | Lite tier; Full stays off for the prototype and moves to the finale |
+| Hindi, Telugu and Tamil voices exist | B0.2 voice list on the phone; test `hi-IN`, `te-IN`, `ta-IN`. **Result Dec 16:** all four (`en_IN`, `hi_IN`, `te_IN`, `ta_IN`) exist and are offline on the OPPO; no speech pack needed | Dec 16 | `speak()` returns false and the text is shown on screen; note which voices need the Google speech pack installed, for the demo phone |
 | Camera inside the Capacitor APK | A2.4 smoke test | Dec 17 | Add the Android camera permission and grant the WebView's permission request; if it still fails, ship the APK as a Trusted Web Activity of the Vercel site, which runs in Chrome itself |
 | WebGPU inside the Android WebView | A2.4 note, A4.3 full check | Dec 17, 19 | The APK uses the Basic tier; the web link keeps Lite |
 | Bob lost in a real room | A2.2 and the 3 bob-lost clips | Dec 17 | Matte orange or green tape, plain wall, more light; the `bob_lost` rule tells the student what to change |
-| Model hosting and licence | Humans set up the Hugging Face repo before B0.2 | Dec 16 | Serve the model file from the same Vercel deploy if size limits allow; otherwise Basic only |
+| Model hosting and licence | Humans set up the Hugging Face repo before B0.2. **Result Dec 16:** public at `sarvan-2187/airlab-models`, both licences in the README, CORS open | Dec 16 | Serve the model file from the same Vercel deploy if size limits allow; otherwise Basic only |
 | Design and copy skills missing on a machine | Check at the start of A3.1, B2.2, B2.3, B3.4 | Each session | Run the install command from the skills table; if it fails, stop and tell the human, as `AGENTS.md` says |
 
 Measured results go here as tests run:
