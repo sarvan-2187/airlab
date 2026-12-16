@@ -79,6 +79,7 @@ export type StringKey =
   | 'result.tryAgain'
   | 'result.toViva'
   | 'result.toRecord'
+  | 'result.saveSamples'
   // mistakes: short title and what to do
   | 'mistake.bob_lost.title'
   | 'mistake.bob_lost.advice'

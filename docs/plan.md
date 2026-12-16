@@ -10,6 +10,8 @@
 
 **Spec:** `CONTEXT.md` (what) and `AGENTS.md` (how to work). This plan only says when and in what order. Session prompts for each day are in `PROMPTS.md`.
 
+**Live link:** https://airlab-sepia.vercel.app (camera test at `/camera-test`)
+
 **Clock:** written Dec 16, 21:00 IST. Code freeze Dec 20, 12:00. Submission ready Dec 20, 18:00. Portal closes 23:59.
 
 ---
@@ -67,7 +69,7 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 - [x] **A0 Plan.** `docs/plan.md`, `docs/FINALE.md`, Tamil added to `CONTEXT.md`, `AGENTS.md`, `PROMPTS.md`.
   Done when: committed to `main`.
-- [ ] **A1.1 Monorepo, contracts and day-zero stubs.** Prompt A1 steps 1 to 3. Root `package.json` with workspaces and scripts, `tsconfig.base.json`, `.gitignore`; `packages/contracts` (types word for word from `AGENTS.md`, plus `mocks.ts` and the full `StringKey` union); stubs for every function in "Package APIs" returning mocks; one passing test per package; `packages/ai/playground` with "Load model" and "Speak" buttons.
+- [x] **A1.1 Monorepo, contracts and day-zero stubs.** Prompt A1 steps 1 to 3. Root `package.json` with workspaces and scripts, `tsconfig.base.json`, `.gitignore`; `packages/contracts` (types word for word from `AGENTS.md`, plus `mocks.ts` and the full `StringKey` union); stubs for every function in "Package APIs" returning mocks; one passing test per package; `packages/ai/playground` with "Load model" and "Speak" buttons.
   Done when: `npm install`, `npm run typecheck`, `npm test` pass from the root and it is on `main`. Tell Account B to pull.
 - [ ] **A1.2 Camera test page and deploy.** Prompt A1 steps 4 and 5. `apps/web` with `@vitejs/plugin-basic-ssl`, page `/camera-test` showing live fps, dropped frames and ms per frame; deploy to Vercel.
   Done when: `/camera-test` runs on the OPPO phone over the LAN and on Vercel at about 30 fps, and the fps figure is written in the risks table below.
@@ -104,7 +106,7 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 ### Track A (prompt A2, unstyled)
 
-- [ ] **A2.1 Setup screen and run state.** Length in metres with validation (0.2 to 3.0 m), language picker with all four languages, settings and run state in `apps/web/src/state/`.
+- [x] **A2.1 Setup screen and run state.** Length in metres with validation (0.2 to 3.0 m), language picker with all four languages, settings and run state in `apps/web/src/state/`.
   Done when: a unit test shows `100` and `0.05` rejected and `1.0` accepted; the chosen language survives a reload.
 - [ ] **A2.2 Calibration and live tracking.** Tap the pivot, tap the bob to sample HSV, then HSV threshold and centroid of the largest patch near the last position at 320×240, a dot on the bob and a line to the pivot. Camera-denied state shown. The tracker is a pure function with a unit test on a synthetic frame.
   Done when: a real pendulum is tracked on the phone in good light with no lost bob, and tracking measures under 10 ms per frame.

@@ -1,0 +1,18 @@
+import type { Calibration, Sample } from '@airlab/contracts';
+import type { Settings } from './settings';
+
+/** One recorded run, as handed from the Live screen to the Result screen. */
+export type RecordedRun = {
+  settings: Settings;
+  calibration: Calibration;
+  frame: { width: number; height: number }; // analysis frame the samples are in
+  samples: Sample[];
+};
+
+/** Analysis frame: 320 px on the long side, keeping the camera's aspect ratio. */
+export function analysisSize(videoW: number, videoH: number): { width: number; height: number } {
+  if (videoW <= 0 || videoH <= 0) return { width: 320, height: 240 };
+  return videoW >= videoH
+    ? { width: 320, height: Math.round((320 * videoH) / videoW) }
+    : { width: Math.round((320 * videoW) / videoH), height: 320 };
+}
