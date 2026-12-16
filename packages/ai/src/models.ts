@@ -5,12 +5,11 @@ import wasmBinaryPath from '@mediapipe/tasks-genai/genai_wasm_internal.wasm?url'
 
 export type ModelId = 'lite' | 'full';
 
-// ponytail: placeholder until the team's public Hugging Face repo has the web
-// builds (plan.md, Dec 16 human task). Until then Lite fails to load and the
-// tier check falls back to Basic. The playground can override these per phone.
+// Unmodified litert-community web builds, re-hosted with their licences in the
+// team's public repo. The playground can override these per phone.
 export const MODEL_URLS: Record<ModelId, string> = {
-  lite: 'https://huggingface.co/TEAM/airlab-models/resolve/main/gemma3-1b-it-int4-web.task',
-  full: 'https://huggingface.co/TEAM/airlab-models/resolve/main/gemma-4-E2B-it-int4-web.task',
+  lite: 'https://huggingface.co/sarvan-2187/airlab-models/resolve/main/gemma3-1b-it-int4-web.task',
+  full: 'https://huggingface.co/sarvan-2187/airlab-models/resolve/main/gemma-4-E2B-it-web.task',
 };
 
 const URL_KEY = 'airlab.modelUrl.';
