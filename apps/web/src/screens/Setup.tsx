@@ -1,7 +1,8 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
+import { Icon } from '../components/Icon';
 import { LANGS, parseLengthM } from '../state/settings';
 import type { Settings } from '../state/settings';
 
@@ -10,67 +11,107 @@ type Props = {
   onContinue(settings: Settings): void;
 };
 
+/** A line drawing of the placement: phone on the left, about 1.5 m from the swing, facing it square on. */
+function PlacementDrawing() {
+  return (
+    <svg viewBox="0 0 96 72" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="6" y="26" width="14" height="24" rx="3" />
+      <path d="M10 30h6" />
+      <path d="M28 38h36" strokeDasharray="2 4" />
+      <path d="M28 38l4-3M28 38l4 3M64 38l-4-3M64 38l-4 3" />
+      <path d="M62 8h30" />
+      <path d="M78 8 72 46" />
+      <circle cx="71.4" cy="50" r="4.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function Setup({ initial, onContinue }: Props) {
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? String(initial.lengthM) : '');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
   const [showError, setShowError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const lengthId = useId();
   const hintId = useId();
   const errorId = useId();
-  const langId = useId();
 
   function submit(e: FormEvent) {
     e.preventDefault();
     const lengthM = parseLengthM(lengthText);
     if (lengthM === null) {
       setShowError(true);
+      inputRef.current?.focus();
       return;
     }
     onContinue({ lengthM, lang });
   }
 
   return (
-    <main>
-      <h1>{t('setup.title', lang)}</h1>
-      <form onSubmit={submit} noValidate>
+    <main className="page" lang={lang}>
+      <header className="page-head">
+        <div className="topline">
+          <span className="wordmark">{t('app.name', lang)}</span>
+        </div>
+        <h1 className="title">{t('setup.title', lang)}</h1>
+      </header>
+
+      <form className="section" style={{ gap: 'var(--s-6)' }} onSubmit={submit} noValidate>
         <div className="field">
-          <label htmlFor={lengthId}>{t('setup.lengthLabel', lang)}</label>
-          <input
-            id={lengthId}
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            value={lengthText}
-            onChange={(e) => {
-              setLengthText(e.target.value);
-              setShowError(false);
-            }}
-            aria-invalid={showError}
-            aria-describedby={showError ? `${hintId} ${errorId}` : hintId}
-          />
-          <p id={hintId} className="hint">
+          <label className="field-label" htmlFor={lengthId}>
+            {t('setup.lengthLabel', lang)}
+          </label>
+          <p id={hintId} className="field-hint">
             {t('setup.lengthHint', lang)}
           </p>
+          <div className="input-wrap">
+            <input
+              ref={inputRef}
+              id={lengthId}
+              className="input"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              enterKeyHint="next"
+              value={lengthText}
+              onChange={(e) => {
+                setLengthText(e.target.value);
+                setShowError(false);
+              }}
+              aria-invalid={showError}
+              aria-describedby={showError ? `${hintId} ${errorId}` : hintId}
+            />
+            <span className="input-suffix" aria-hidden="true">
+              m
+            </span>
+          </div>
           {showError && (
-            <p id={errorId} className="error" role="alert">
+            <p id={errorId} className="field-error" role="alert">
+              <Icon name="alert" />
               {t('setup.lengthError', lang)}
             </p>
           )}
         </div>
 
-        <div className="field">
-          <label htmlFor={langId}>{t('setup.languageLabel', lang)}</label>
-          <select id={langId} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+        <fieldset className="choice-group">
+          <legend className="field-label">{t('setup.languageLabel', lang)}</legend>
+          <div className="choices">
             {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`, lang)}
-              </option>
+              <label key={l} className="choice" lang={l}>
+                <input type="radio" name="lang" value={l} checked={lang === l} onChange={() => setLang(l)} />
+                <span>{t(`lang.${l}`, l)}</span>
+              </label>
             ))}
-          </select>
+          </div>
+        </fieldset>
+
+        <div className="placement">
+          <PlacementDrawing />
+          <p>{t('setup.placementHint', lang)}</p>
         </div>
 
-        <p>{t('setup.placementHint', lang)}</p>
-        <button type="submit">{t('setup.continue', lang)}</button>
+        <button type="submit" className="btn btn-primary btn-block">
+          {t('setup.continue', lang)}
+        </button>
       </form>
     </main>
   );
