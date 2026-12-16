@@ -76,7 +76,7 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 - [x] **B0.1 Synthetic pendulum and Python reference start.** In `analysis/` only. `requirements.txt`; a script that renders a synthetic pendulum video with OpenCV (known L, release angle, 30 fps, 640×480, coloured bob on a plain background); the per-clip calibration JSON format (pivot pixel, bob HSV, length in metres) written down in `analysis/README.md`.
   Done when: the script makes a 1.0 m, 10° clip and a 1.0 m, 45° clip, and their JSON files exist.
-- [ ] **B0.2 AI and voice checks on the phone.** Prompt B0. Real `detectTier()`, Gemma 3 1B and Gemma 4 E2B loaded in the playground from the team's Hugging Face URL, speed numbers, a prompt box, real `speak()` and a list of every voice on the phone including `ta-IN`.
+- [x] **B0.2 AI and voice checks on the phone.** Prompt B0. Real `detectTier()`, Gemma 3 1B and Gemma 4 E2B loaded in the playground from the team's Hugging Face URL, speed numbers, a prompt box, real `speak()` and a list of every voice on the phone including `ta-IN`.
   Done when: `docs/ai-results.md` has load time, first-token time, tokens per second and tab survival for both models, and which of `en-IN`, `hi-IN`, `te-IN`, `ta-IN` voices exist.
 
 ### Humans
