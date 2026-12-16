@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AirLab AI playground</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 640px; }
+      button { min-height: 48px; min-width: 48px; padding: 0 16px; font: inherit; margin: 4px 8px 4px 0; }
+      select, textarea { font: inherit; min-height: 48px; }
+      pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>AI playground</h1>
+    <p>Developer page for testing models and voices on the phone. Day-zero version: the buttons call the stubs.</p>
+    <section>
+      <button id="tier" type="button">Check tier</button>
+      <button id="load" type="button">Load model</button>
+    </section>
+    <section>
+      <label>Language
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="te">Telugu</option>
+          <option value="ta">Tamil</option>
+        </select>
+      </label>
+      <button id="speak" type="button">Speak</button>
+    </section>
+    <pre id="out">Ready.</pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

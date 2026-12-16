@@ -1,0 +1,50 @@
+# dependencies and builds
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+.vercel/
+
+# videos and labelled clips (share via Drive)
+analysis/clips/
+analysis/morpheus/clips/
+*.mp4
+*.mov
+*.webm
+
+# model files
+*.task
+*.litertlm
+*.bin
+*.gguf
+*.onnx
+*.safetensors
+models/
+
+# python
+__pycache__/
+.venv/
+*.pyc
+
+# secrets and signing keys
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+key.properties
+
+# capacitor / android build output
+apps/web/android/app/build/
+apps/web/android/build/
+apps/web/android/.gradle/
+apps/web/android/local.properties
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+*.log
