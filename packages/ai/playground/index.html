@@ -6,20 +6,39 @@
     <title>AirLab AI playground</title>
     <style>
       body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 640px; }
+      section { border-top: 1px solid #ccc; padding: 8px 0 12px; }
+      h2 { font-size: 1.1em; margin: 8px 0; }
       button { min-height: 48px; min-width: 48px; padding: 0 16px; font: inherit; margin: 4px 8px 4px 0; }
-      select, textarea { font: inherit; min-height: 48px; }
-      pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; }
+      input, select, textarea { font: inherit; min-height: 48px; width: 100%; box-sizing: border-box; }
+      label { display: block; margin: 4px 0; }
+      pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     </style>
   </head>
   <body>
     <h1>AI playground</h1>
-    <p>Developer page for testing models and voices on the phone. Day-zero version: the buttons call the stubs.</p>
+    <p>Developer page for measuring models and voices on the phone. Copy the log into docs/ai-results.md.</p>
+
     <section>
+      <h2>Device and tier</h2>
+      <pre id="device">Checking…</pre>
       <button id="tier" type="button">Check tier</button>
-      <button id="load" type="button">Load model</button>
+      <button id="tier-clear" type="button">Forget saved tier</button>
     </section>
+
     <section>
-      <label>Language
+      <h2>Models</h2>
+      <label>Gemma 3 1B (Lite) URL <input id="url-lite" type="url" /></label>
+      <button id="load-lite" type="button">Load Lite</button>
+      <label>Gemma 4 E2B (Full, about 2 GB) URL <input id="url-full" type="url" /></label>
+      <button id="load-full" type="button">Load Full</button>
+      <button id="unload" type="button">Unload</button>
+      <p id="status">No model loaded.</p>
+    </section>
+
+    <section>
+      <h2>Prompt</h2>
+      <textarea id="prompt" rows="5"></textarea>
+      <label>Answer language
         <select id="lang">
           <option value="en">English</option>
           <option value="hi">Hindi</option>
@@ -27,9 +46,24 @@
           <option value="ta">Tamil</option>
         </select>
       </label>
-      <button id="speak" type="button">Speak</button>
+      <button id="generate" type="button">Generate</button>
+      <pre id="answer"></pre>
     </section>
-    <pre id="out">Ready.</pre>
+
+    <section>
+      <h2>Voices</h2>
+      <button id="voices" type="button">List voices</button>
+      <button data-say="en" type="button">Test en-IN</button>
+      <button data-say="hi" type="button">Test hi-IN</button>
+      <button data-say="te" type="button">Test te-IN</button>
+      <button data-say="ta" type="button">Test ta-IN</button>
+    </section>
+
+    <section>
+      <h2>Log</h2>
+      <button id="copy" type="button">Copy log</button>
+      <pre id="out"></pre>
+    </section>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

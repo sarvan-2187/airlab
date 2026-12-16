@@ -12,7 +12,8 @@
     "playground": "vite playground"
   },
   "dependencies": {
-    "@airlab/contracts": "*"
+    "@airlab/contracts": "*",
+    "@mediapipe/tasks-genai": "^0.10.30"
   },
   "devDependencies": {
     "@vitejs/plugin-basic-ssl": "^2.3.0",
