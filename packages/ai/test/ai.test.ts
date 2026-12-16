@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockRunResult } from '@airlab/contracts';
 import { createExplainer, detectTier, speak } from '../src/index';
 import { clearTierCache } from '../src/detectTier';
-import { pickVoice } from '../src/speech';
+import { listVoices, pickVoice } from '../src/speech';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -36,6 +36,16 @@ describe('speech', () => {
 
   it('finds no voice when the language is missing', () => {
     expect(pickVoice([{ lang: 'en-US' }], 'ta')).toBeUndefined();
+  });
+
+  it('waits for a voice list that fills late, as on Android Chrome', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    vi.stubGlobal('speechSynthesis', { getVoices: () => (++calls < 10 ? [] : [{ lang: 'ta_IN' }]) });
+    const pending = listVoices();
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(pending).resolves.toEqual([{ lang: 'ta_IN' }]);
+    vi.useRealTimers();
   });
 
   it('speak resolves false when the browser has no speech', async () => {
