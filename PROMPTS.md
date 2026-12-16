@@ -17,7 +17,7 @@ Deadline Dec 20, 18:00 IST, code freeze 12:00. Now: Dec 16, 21:00. Test phone: O
 
 Write docs/plan.md with two columns of tasks, Track A and Track B, by day (Dec 16 to 20). Each task fits one session, has a "done when" check, and never needs the other track to finish first. Mark the two daily merge points (14:00 and 22:00) and what each track must have merged by then. List risky unknowns with a test for each (camera fps in Chrome, Gemma load on the phone, Hindi and Telugu voices, camera inside Capacitor) and a fallback. Include the design work with the taste skill, impeccable and the antislop skills, and the copy work with humanizer and antislop-copywriting.
 
-New feature ideas go into docs/FINALE.md. Ask me if anything is unclear. Save both files in notes/ as CLAUDE.md says, and do not commit them.
+New feature ideas go into docs/FINALE.md. Ask me if anything is unclear, then commit both files to main.
 ```
 
 ### A1: Account A, set up the repo (right after A0)
@@ -26,13 +26,13 @@ New feature ideas go into docs/FINALE.md. Ask me if anything is unclear. Save bo
 Read CONTEXT.md, AGENTS.md and docs/plan.md.
 
 Create the monorepo exactly as AGENTS.md "Repo layout" shows, using npm workspaces:
-1. Root package.json with workspaces and the root scripts (typecheck, test, lint), tsconfig.base.json (strict), .gitignore (node_modules, dist, analysis/clips, model files, .env, signing keys). Do not list any kit file in .gitignore.
+1. Root package.json with workspaces and the root scripts (typecheck, test, lint), tsconfig.base.json (strict), .gitignore (node_modules, dist, analysis/clips, model files, .env, signing keys).
 2. packages/contracts: run.ts, ai.ts, content.ts with the types from AGENTS.md word for word, plus mocks.ts with mockSamples() (a realistic 10-swing pendulum series at 30 fps), mockRunResult() (a 45 degree wide-release run) and mockExplainer.
 3. packages/physics, packages/ai, packages/content: each with package.json, src/index.ts exporting the API from AGENTS.md "Package APIs" as stubs that return the mocks, and one passing test each. packages/ai also gets a playground/ Vite page with a "Load model" button and a "Speak" button that call the stubs.
 4. apps/web: Vite + React + TypeScript with @vitejs/plugin-basic-ssl, importing the three packages through their index files, and one page /camera-test: back camera at 640x480 via getUserMedia, frames drawn to a 320x240 canvas with requestVideoFrameCallback, showing live fps, dropped frames and ms per frame.
 5. Deploy apps/web to Vercel as a static site.
 
-Done when: npm install, npm run typecheck and npm test pass from the root; /camera-test runs on my phone at about 30 fps; git status shows no kit files; everything else is committed to main. Give me the Vercel URL and tell Account B it can clone now. Then stop.
+Done when: npm install, npm run typecheck and npm test pass from the root; /camera-test runs on my phone at about 30 fps; everything is committed to main. Give me the Vercel URL and tell Account B it can clone now. Then stop.
 ```
 
 ### B0: Account B, AI checks on the phone (after A1 is on main)
@@ -46,7 +46,7 @@ Task: answer tonight's AI unknowns using packages/ai/playground on my phone (OPP
 3. Add a prompt box so I can ask each model to explain a 45 degree pendulum release mistake in English, Hindi and Telugu.
 4. Implement speak() with speechSynthesis and list every available voice on the phone, with a test button for en-IN, hi-IN and te-IN.
 
-Keep the stubs' signatures. Write the measured numbers into docs/ai-results.md (saved in notes/, not committed). Commit the code on core/ai-playground and merge to main. Then stop.
+Keep the stubs' signatures. Write the measured numbers into docs/ai-results.md. Commit on core/ai-playground and merge to main. Then stop.
 ```
 
 ---
@@ -87,7 +87,7 @@ Also test analyseRun on any sample JSON Account A exports from the phone. Commit
 ### A3: Account A, design and screens
 
 ```
-Read CONTEXT.md, AGENTS.md and docs/plan.md. You are Account A. Work only in apps/web and docs/design.md (saved in notes/).
+Read CONTEXT.md, AGENTS.md and docs/plan.md. You are Account A. Work only in apps/web and docs/design.md.
 
 1. Direction: use the taste skill first. AirLab is a phone-first physics lab instructor for Class 11 and 12 students in India, used beside a real pendulum, propped at arm's length in mixed classroom light. It should feel calm, precise and trustworthy, like a good lab instrument, not a game or a startup site. Write docs/design.md: palette with contrast ratios, type scale, spacing, components, and the states each screen needs.
 2. Build: use impeccable to design the five screens (Setup, Live, Result, Viva, Record). The Live screen matters most: preview, bob dot, pivot line, swing count and live period, readable from 1.5 m.
@@ -133,7 +133,7 @@ Read CONTEXT.md, AGENTS.md and docs/plan.md. You are Account B. Work only in pac
 
 1. Run analysis/run_clips.py over all labelled clips. Tune only the 5% and 10% thresholds to reduce wrong main mistakes, never the formulas. Update the fixtures and tests.
 2. Report both metrics from CONTEXT.md section 14 and fill the pitch line with the real numbers.
-3. Write README.md with the humanizer and antislop-copywriting skills: pitch and demo GIF placeholder, problem, how it works, architecture, results table, try it (live link), install the APK, run locally, AI model setup, team, licence. Do not mention or link the kit files.
+3. Write README.md with the humanizer and antislop-copywriting skills: pitch and demo GIF placeholder, problem, how it works, architecture, results table, try it (live link), install the APK, run locally, AI model setup, team, licence.
 
 Commit on core/results and merge to main.
 ```
@@ -148,6 +148,5 @@ Commit on core/results and merge to main.
 Read CONTEXT.md, AGENTS.md and docs/plan.md. Code freeze is 12:00.
 Account A: final Vercel deploy, signed release APK on a GitHub Release with install steps, and test both on a second phone that never had the app, including a second visit in airplane mode.
 Account B: final metrics in README.md, screenshots and the demo GIF in the repo's docs/, make the repo public, and open the live link, the APK release and the README in an incognito window.
-Before making the repo public, run git log --all --name-only and confirm no kit file (CLAUDE.md, AGENTS.md, CONTEXT.md, PROMPTS.md, SETUP.md, setup scripts, notes/) was ever committed.
 Fix only bugs that break the demo. Anything else goes into docs/FINALE.md.
 ```
