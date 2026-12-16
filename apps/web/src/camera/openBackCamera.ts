@@ -1,4 +1,5 @@
 import type { StringKey } from '@airlab/contracts';
+import { isFakeCameraRequested, openFakePendulum } from './fakePendulum';
 
 // Back camera at 640x480, 30 fps. Errors map to copy keys so the screen can
 // say what went wrong and what to do.
@@ -35,6 +36,7 @@ export function cameraErrorKey(err: unknown): StringKey {
 }
 
 export async function openBackCamera(): Promise<MediaStream> {
+  if (isFakeCameraRequested()) return openFakePendulum();
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('no getUserMedia', 'NotFoundError');
   return navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
 }
