@@ -1,0 +1,4 @@
+clip,length_m,release_deg,mistake,notes
+synth_L1.00m_5deg,1.0,5,none,synthetic
+synth_L1.00m_10deg,1.0,10,none,synthetic
+synth_L1.00m_45deg,1.0,45,wide_release,synthetic

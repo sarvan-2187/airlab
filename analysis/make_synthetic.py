@@ -5,7 +5,7 @@ large-angle period stretch is real and the AGM correction can be tested
 against it. Writes the video to clips/ (git-ignored) and its calibration
 JSON to calib/ (committed). See README.md for the JSON format.
 
-    python make_synthetic.py                         # 1.0 m at 10 and 45 degrees
+    python make_synthetic.py                         # 1.0 m at 5, 10 and 45 degrees
     python make_synthetic.py --length 0.5 --angle 20 30
 """
 
@@ -123,7 +123,7 @@ def render(name: str, length_m: float, release_deg: float, g: float, seconds: fl
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--length", type=float, nargs="+", default=[1.0], help="string length to bob centre, metres")
-    p.add_argument("--angle", type=float, nargs="+", default=[10, 45], help="release angle, degrees")
+    p.add_argument("--angle", type=float, nargs="+", default=[5, 10, 45], help="release angle, degrees")
     p.add_argument("--g", type=float, default=9.81, help="g used to simulate, m/s^2")
     p.add_argument("--seconds", type=float, default=30)
     a = p.parse_args()

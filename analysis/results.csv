@@ -1,0 +1,4 @@
+run,source,label,detected,match,all_mistakes,length_m,period_s,cycles,release_deg,theta0_deg,g_measured,g_corrected,radius_variation,lost_fraction,true_period_s,true_release_deg,period_error_pct,release_error_pct
+synth_L1.00m_10deg,synthetic,none,wide_release,no,wide_release,1.0000,2.0099,10,10.0144,9.9920,9.7730,9.8103,0.0021,0.0000,2.0099,10,-0.0017,0.1442
+synth_L1.00m_45deg,synthetic,wide_release,wide_release,yes,wide_release,1.0000,2.0862,10,44.9854,44.9822,9.0704,9.8095,0.0021,0.0000,2.0863,45,-0.0004,-0.0325
+synth_L1.00m_5deg,synthetic,none,none,yes,,1.0000,2.0069,10,4.9950,4.9882,9.8014,9.8107,0.0019,0.0000,2.0070,5,-0.0036,-0.1006
