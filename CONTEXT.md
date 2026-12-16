@@ -236,6 +236,8 @@ Metrics reported in the README and deck:
 1. **g accuracy:** median absolute error of corrected g against 9.78 m/s² on clean and wide-release clips, shown next to the uncorrected error.
 2. **Mistake detection:** share of clips where the main mistake matches the label, plus false alarms on clean clips.
 
+External check on footage we did not film: the Morpheus real-world physics videos (Hugging Face, physics-from-video/morpheus-real-world), rigid pendulum runs from different starting angles. Licence checked before use; clips never committed. Because it is a rigid pendulum with unknown length, it validates tracking, release-angle measurement and the large-angle correction (the corrected period should be the same for every clip of the same pendulum), not g itself.
+
 Pitch line: "On [N] runs, corrected g landed within [X]% of the local value, and AirLab named the right mistake in [A] of [B] runs."
 
 ## 15. Demo (about 2:30)

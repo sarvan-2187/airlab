@@ -77,6 +77,8 @@ Task 1, Python reference (analysis/run_clips.py): for each clip in analysis/clip
 
 Task 2, TypeScript (packages/physics): replace the analyseRun stub with the real implementation, same signature. Pure functions. Vitest: AGM at 5, 10, 45, 60 degrees against the CONTEXT.md table, period from a synthetic sine, interpolation, each rule firing and not firing, rule order, fixtures matching Python within 0.5% for g.
 
+Task 3, external check with Morpheus (analysis/morpheus/): first read the licence on https://huggingface.co/datasets/physics-from-video/morpheus-real-world and tell me if it allows this use; stop if it doesn't. Download only the holonomic (rigid rod) pendulum clips, keep them git-ignored, and write a per-clip calibration JSON for each. It is a rigid pendulum, so its length and g are unknown: do NOT check g. Check instead that (a) the tracker follows the bob with under 10% lost frames, (b) the measured release angle grows across clips in the same order as their starting angles, and (c) the corrected small-angle period, T multiplied by AGM(1, cos(theta0/2)), is nearly the same for every clip, because they are the same pendulum. Report the spread of the corrected period against the spread of the raw period in analysis/morpheus/report.md. If the dataset ships SAM2 trajectories, also report the pixel error between them and our tracker.
+
 Also test analyseRun on any sample JSON Account A exports from the phone. Commit on core/physics, merge to main by 22:00, and show me the metrics.
 ```
 
