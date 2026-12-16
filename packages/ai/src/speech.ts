@@ -13,21 +13,23 @@ export function pickVoice<V extends VoiceLike>(voices: readonly V[], lang: Lang)
   return voices.find((v) => norm(v.lang) === want) ?? voices.find((v) => norm(v.lang).split('-')[0] === base);
 }
 
-/** Every voice on this device. Chrome loads them late, so wait briefly. */
-export async function listVoices(waitMs = 1500): Promise<SpeechSynthesisVoice[]> {
+/**
+ * Every voice on this device. Android Chrome fills the list late and does not
+ * always fire voiceschanged (OPPO, Dec 16: first call came back empty after
+ * 1.5 s), so poll until it fills or waitMs passes.
+ */
+export async function listVoices(waitMs = 4000): Promise<SpeechSynthesisVoice[]> {
   if (typeof speechSynthesis === 'undefined') return [];
-  const now = speechSynthesis.getVoices();
-  if (now.length) return now;
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      speechSynthesis.removeEventListener('voiceschanged', done);
-      resolve(speechSynthesis.getVoices());
-    };
-    const timer = setTimeout(done, waitMs);
-    speechSynthesis.addEventListener('voiceschanged', done);
-  });
+  for (let waited = 0; ; waited += 200) {
+    const voices = speechSynthesis.getVoices();
+    if (voices.length) return (lastVoices = voices);
+    // It also blanks out briefly between utterances: reuse the last full list.
+    if (lastVoices.length) return lastVoices;
+    if (waited >= waitMs) return voices;
+    await new Promise((r) => setTimeout(r, 200));
+  }
 }
+let lastVoices: SpeechSynthesisVoice[] = [];
 
 /**
  * Speaks the text and resolves when it ends. Resolves false when there is no
