@@ -1,0 +1,26 @@
+{
+  "clip": "synth_L1.00m_30deg_turned_n6.mp4",
+  "lengthM": 1.0,
+  "pivot": {
+    "x": 160.0,
+    "y": 20.0
+  },
+  "bobHsv": [
+    15,
+    253,
+    253
+  ],
+  "bob": {
+    "x": 242.27,
+    "y": 184.54
+  },
+  "truth": {
+    "variant": "turned",
+    "noise": 6,
+    "g": 9.81,
+    "releaseDeg": 30,
+    "periodS": 2.04099,
+    "pxPerM": 190.0,
+    "fps": 30
+  }
+}

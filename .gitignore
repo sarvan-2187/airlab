@@ -9,6 +9,7 @@ dist-ssr/
 # videos and labelled clips (share via Drive)
 analysis/clips/
 analysis/morpheus/clips/
+analysis/iris/sheet.png
 *.mp4
 *.mov
 *.webm

@@ -1,0 +1,26 @@
+{
+  "clip": "synth_L0.50m_5deg_n6.mp4",
+  "lengthM": 0.6,
+  "pivot": {
+    "x": 160.0,
+    "y": 20.0
+  },
+  "bobHsv": [
+    15,
+    253,
+    252
+  ],
+  "bob": {
+    "x": 168.28,
+    "y": 114.64
+  },
+  "truth": {
+    "variant": "clean",
+    "noise": 6,
+    "g": 9.81,
+    "releaseDeg": 5,
+    "periodS": 1.419179,
+    "pxPerM": 190.0,
+    "fps": 30
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "clip": "synth_L1.00m_8deg_n6.mp4",
+  "lengthM": 1.0,
+  "pivot": {
+    "x": 160.0,
+    "y": 20.0
+  },
+  "bobHsv": [
+    15,
+    253,
+    254
+  ],
+  "bob": {
+    "x": 186.44,
+    "y": 208.15
+  },
+  "truth": {
+    "variant": "clean",
+    "noise": 6,
+    "g": 9.81,
+    "releaseDeg": 8,
+    "periodS": 2.008514,
+    "pxPerM": 190.0,
+    "fps": 30
+  }
+}

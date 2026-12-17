@@ -5,3 +5,17 @@ synth_L1.00m_45deg,1.0,45,wide_release,synthetic
 synth_L0.50m_8deg,0.5,8,none,synthetic
 synth_L0.50m_20deg,0.5,20,wide_release,synthetic
 synth_L0.50m_30deg,0.5,30,wide_release,synthetic
+synth_L1.00m_5deg_n6,1.0,5,none,synthetic clean noise 6
+synth_L0.50m_5deg_n6,0.5,5,none,synthetic clean noise 6
+synth_L1.00m_8deg_n6,1.0,8,none,synthetic clean noise 6
+synth_L1.00m_30deg_n6,1.0,30,wide_release,synthetic clean noise 6
+synth_L1.00m_8deg_too_few_n6,1.0,8,too_few,synthetic too_few noise 6
+synth_L0.50m_8deg_too_few_n6,0.5,8,too_few,synthetic too_few noise 6
+synth_L1.00m_8deg_circling_n6,1.0,8,out_of_plane,synthetic circling noise 6
+synth_L0.50m_8deg_circling_n6,0.5,8,out_of_plane,synthetic circling noise 6
+synth_L1.00m_8deg_turned_n6,1.0,8,out_of_plane,synthetic turned noise 6
+synth_L1.00m_30deg_turned_n6,1.0,30,out_of_plane,synthetic turned noise 6
+synth_L1.00m_8deg_occluded_n6,1.0,8,bob_lost,synthetic occluded noise 6
+synth_L1.00m_8deg_dim,1.0,8,none,synthetic dim light (22% brightness and noise); the tracker should still find the bob
+synth_L1.00m_5deg_n6_len10cm,1.00,5,length_suspect,synthetic: clean clip with 10 cm added to the typed length
+synth_L0.50m_5deg_n6_len10cm,0.50,5,length_suspect,synthetic: clean clip with 10 cm added to the typed length

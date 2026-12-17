@@ -39,6 +39,30 @@ python make_synthetic.py --length 0.5 --angle 20 30   # any lengths and angles
 
 The script simulates a real pendulum (θ'' = −(g/L) sin θ, not the small-angle sine), so a wide release really does stretch the period. Corrected g should come back to the g used to render the clip (9.81 m/s² by default).
 
+### Mistake clips
+
+With no pendulum to film, each rule gets synthetic clips instead of the 26 filmed ones:
+
+```bash
+python make_synthetic.py --mistakes      # the labelled set in MISTAKE_SET, already in labels.csv
+python make_synthetic.py --length 0.5 --angle 8 --variant circling --noise 6
+```
+
+| Variant | What it fakes | Label |
+| --- | --- | --- |
+| `clean` | A plain swing | `none`, or `wide_release` above 10° |
+| `too_few` | The bob is caught and held after 3 full swings | `too_few` |
+| `circling` | The bob also swings 20° towards the camera (an ellipse) | `out_of_plane` |
+| `turned` | The phone is turned 30° from square-on | `out_of_plane` |
+| `occluded` | A door frame hides the far end of the swing | `bob_lost` |
+| `dim` | 22% brightness plus sensor noise | `none`: the tracker should still cope |
+
+`--noise` adds sensor noise and a slight blur. The bob colour in the calibration file is sampled from the first frame where the bob is, like the student's tap. For `length_suspect`, copy a clean calibration file and add 0.10 m to `lengthM` (two are in `calib/`, ending `_len10cm`).
+
+**Known limit:** a phone turned 30° is not caught. The pivot-to-bob distance changes only 0.4% at 8° and 3.3% at 30°, under the 5% limit. It does read the angle about 11% small. The two `turned` clips stay labelled `out_of_plane`, so the miss shows in the metrics.
+
+### Clip format
+
 Each clip is 30 s, 640×480 at 30 fps: an orange bob on a plain wall, with the pivot near the top. It checks itself before writing anything. The simulated period must match the AGM formula within 0.01%, and the video must read back with the right number of frames.
 
 ## Folders
@@ -48,6 +72,7 @@ Each clip is 30 s, 640×480 at 30 fps: an orange bob on a plain wall, with the p
 | `clips/` | Videos, `<name>.mp4` | No. Real clips are shared on Drive. |
 | `calib/` | One calibration file per run, `<name>.json` | Yes |
 | `morpheus/` | Check on footage we did not film. Read `morpheus/report.md`. | Yes, except `morpheus/clips/` |
+| `iris/` | Check on real lab footage with a known rope length. Read `iris/report.md`. | Yes. Clips go in `clips/iris/` |
 
 ## Labels
 
@@ -83,3 +108,14 @@ One per clip, same name as the video: `calib/synth_L1.00m_45deg.json` goes with 
 To turn a 640×480 pixel position into the 320×240 frame, use `(p + 0.5) / 2 − 0.5`, not `p / 2`. Pixel centres only line up with this form. Plain halving moves every point by 0.25 px, and at 10° that gives a 0.6% error in the angle. The same rule applies when you pick the pivot on a full-size frame of a real clip.
 
 A clip that is not 4:3 is scaled to fit inside 320×240 without stretching, so a 1920×1080 clip is analysed at 320×180. Give `pivot` and `bob` in that smaller frame.
+
+## IRIS
+
+Real lab footage of one pendulum (IRIS, ECCV 2026, CC BY-NC 4.0): a tennis ball on a rope listed as 0.50 m, released at 20° and 45°, 60 fps, 10 takes each. Download and transcode as `docs/datasets.md` says, into `clips/iris/iris_p<angle>_<take>.mp4` at 640×360. Then:
+
+```bash
+python iris/sheet.py iris_p20_01 iris_p45_01    # contact sheet of the clamp, for pivot taps
+python iris/check.py                            # writes iris/results.csv and iris/report.md
+```
+
+Pivots are tapped by eye in `iris/taps.json` (640×360 pixels), as a student taps the phone. Each take is cut into runs at 0, 30, 60 and 90 s after the release. IRIS results are reported apart from synthetic ones and are never mixed into one number.
