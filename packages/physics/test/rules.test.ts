@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { findMistakes, RULE_ORDER, type RuleInput } from '../src/rules';
+import { findMistakes, radiusLimit, RULE_ORDER, type RuleInput } from '../src/rules';
 
-const clean: RuleInput = { lostFraction: 0, cycles: 10, radiusVariation: 0.01, releaseDeg: 5, gCorrected: 9.8 };
+const clean: RuleInput = { lostFraction: 0, cycles: 10, radiusVariation: 0.01, releaseDeg: 5, theta0Deg: 0, gCorrected: 9.8 };
 const ids = (r: RuleInput) => findMistakes(r).map((m) => m.id);
 
 describe('mistake rules', () => {
@@ -24,6 +24,21 @@ describe('mistake rules', () => {
     expect(ids({ ...clean, radiusVariation: 0.05 })).toEqual([]);
   });
 
+  it('out_of_plane allows more spread on wider swings', () => {
+    expect(radiusLimit(0)).toBe(0.05);
+    expect(radiusLimit(8)).toBeCloseTo(0.0539, 4);
+    expect(radiusLimit(20)).toBeCloseTo(0.0741, 4);
+    expect(radiusLimit(50)).toBeCloseTo(0.1929, 4);
+    // A real 50° in-plane swing (IRIS, 7.5% spread) is no longer called out of plane...
+    expect(ids({ ...clean, releaseDeg: 50, theta0Deg: 49, radiusVariation: 0.075 })).toEqual(['wide_release']);
+    // ...while a circling bob on a small swing (6.3%) still is.
+    expect(ids({ ...clean, releaseDeg: 8, theta0Deg: 8, radiusVariation: 0.063 })).toEqual(['out_of_plane']);
+  });
+
+  it('uses the release angle for the limit when there is no full swing', () => {
+    expect(ids({ ...clean, cycles: 2, theta0Deg: null, releaseDeg: 50, radiusVariation: 0.08 })).toEqual(['too_few', 'wide_release']);
+  });
+
   it('wide_release fires over 10°, strong over 20°', () => {
     expect(findMistakes({ ...clean, releaseDeg: 10 })).toEqual([]);
     expect(findMistakes({ ...clean, releaseDeg: 15 })).toEqual([
@@ -41,13 +56,13 @@ describe('mistake rules', () => {
   });
 
   it('reports mistakes in rule order', () => {
-    const all: RuleInput = { lostFraction: 0.5, cycles: 2, radiusVariation: 0.2, releaseDeg: 40, gCorrected: 8 };
+    const all: RuleInput = { lostFraction: 0.5, cycles: 2, radiusVariation: 0.2, releaseDeg: 40, theta0Deg: 35, gCorrected: 8 };
     expect(ids(all)).toEqual(['bob_lost', 'too_few', 'out_of_plane', 'wide_release']);
     expect(RULE_ORDER).toEqual(['bob_lost', 'too_few', 'out_of_plane', 'wide_release', 'length_suspect']);
   });
 
   it('skips checks it has no figure for', () => {
-    expect(ids({ lostFraction: 1, cycles: 0, radiusVariation: null, releaseDeg: null, gCorrected: null }))
+    expect(ids({ lostFraction: 1, cycles: 0, radiusVariation: null, releaseDeg: null, theta0Deg: null, gCorrected: null }))
       .toEqual(['bob_lost', 'too_few']);
   });
 });
