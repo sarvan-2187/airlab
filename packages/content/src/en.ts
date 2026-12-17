@@ -1,4 +1,5 @@
 import type { StringKey } from '@airlab/contracts';
+import type { VivaTexts } from './viva';
 
 // Every piece of English text in the app. The Record type makes a missing key
 // a type error. Copy rules are in AGENTS.md: plain words for Class 11, short
@@ -54,6 +55,9 @@ export const EN: Record<StringKey, string> = {
   'live.bobNotFound': 'Bob not found. Use brighter light and keep the bob in view.',
   'live.incomplete': 'The run stopped because you left the app. Start again.',
   'live.recalibrate': 'Set pivot and bob again',
+  'live.useVideo': 'Use a video',
+  'live.videoReady': 'Press Start to play the video.',
+  'live.videoError': 'This video cannot be opened. Choose an .mp4 file.',
 
   'result.title': 'Your result',
   'result.gMeasured': 'Measured g',
@@ -121,4 +125,108 @@ export const EN: Record<StringKey, string> = {
   'demo.wide': 'Demo: wide release, 45°',
   'demo.careful': 'Demo: careful release, 8°',
   'demo.banner': 'Demo: this is a simulated 1.00 m pendulum, not your camera.',
+};
+
+/** The viva questions. Which option is right is set once for all languages, in viva.ts. */
+export const EN_VIVA: VivaTexts = {
+  'wide-period': {
+    question: 'You release the bob from 45° instead of 5°. What happens to the period?',
+    options: ['It gets shorter', 'It gets longer', 'It stays exactly the same'],
+    reason: 'The pull back to the centre does not grow as fast as the angle, so a wide swing takes longer.',
+  },
+  'wide-low-g': {
+    question: 'Why does a wide release make the measured g come out low?',
+    options: [
+      'The string gets shorter during the swing',
+      'Gravity is weaker when the bob is higher up',
+      'The period gets longer, and a longer period gives a smaller g',
+    ],
+    reason: 'g = 4π²L/T². When T goes up and L stays the same, g comes out smaller.',
+  },
+  'wide-best-angle': {
+    question: 'Which release angle suits the formula T = 2π√(L/g) best?',
+    options: ['5°', '30°', '60°'],
+    reason: 'The formula assumes a small angle. At 5°, g comes out only about 0.1% low.',
+  },
+  'wide-sine': {
+    question: 'The simple formula uses something easier in place of sin θ. What is it?',
+    options: ['cos θ', 'θ in degrees', 'θ in radians'],
+    reason: 'For small angles, sin θ is almost equal to θ in radians. At 45°, θ is about 11% bigger than sin θ.',
+  },
+  'wide-gradual': {
+    question: 'You try release angles of 5°, 15°, 30° and 45°. How does the error in g change?',
+    options: ['It appears suddenly after 10°', 'It grows little by little', 'It is the same at every angle'],
+    reason: 'There is no sudden cutoff. g comes out about 1% low at 15° and about 7.5% low at 45°.',
+  },
+
+  'lost-timing': {
+    question: 'The camera loses the bob for part of the run. What can happen to the measured period?',
+    options: [
+      'Nothing, because timing does not need the camera',
+      'It can be wrong, because a centre crossing was missed',
+      'It is always exactly half the real period',
+    ],
+    reason: 'AirLab times the bob each time it crosses the centre. A missed crossing can spoil that timing.',
+  },
+  'lost-background': {
+    question: 'Why does a plain wall behind the bob help?',
+    options: ['The bob swings faster', 'The string looks longer', 'The bob stands out from the background'],
+    reason: 'The camera finds the bob by its colour. A busy background can hide that colour.',
+  },
+
+  'few-why-ten': {
+    question: 'Why do we time 10 full swings instead of 1?',
+    options: [
+      'Gravity gets stronger in a longer run',
+      'The period gets shorter with every swing',
+      'The timing error is shared over all the swings',
+    ],
+    reason: 'A timing error of 0.2 s over 10 swings adds only 0.02 s to each period.',
+  },
+  'few-calculate': {
+    question: '10 full swings take 20 s. What is the period?',
+    options: ['0.5 s', '2 s', '20 s'],
+    reason: 'Divide the total time by the number of full swings: 20 s ÷ 10 = 2 s.',
+  },
+
+  'plane-circle': {
+    question: 'A bob moves in a steady circle instead of a small swing. The string is the same. How does its period compare?',
+    options: ['It is shorter', 'It is longer', 'It is exactly the same'],
+    reason: 'A circling bob has period 2π√(L cos θ/g). cos θ is less than 1, so the period is shorter.',
+  },
+  'plane-release': {
+    question: 'How do you make the bob swing in one flat plane?',
+    options: [
+      'Give it a firm push sideways',
+      'Pull it to one side and let go without a push',
+      'Twist the string before you let go',
+    ],
+    reason: 'A sideways push makes the bob circle. Released from rest, it swings back along the same line.',
+  },
+
+  'length-where': {
+    question: 'Where do you measure the pendulum length from and to?',
+    options: [
+      'From the hanging point to the centre of the bob',
+      'From the hanging point to the top of the bob',
+      'From the hanging point to the bottom of the bob',
+    ],
+    reason: 'The length goes to the centre of mass of the bob. For an even, round bob that is its centre.',
+  },
+  'length-effect': {
+    question: 'You type a length that is 10% too long. What happens to the g you calculate?',
+    options: ['It comes out 10% too low', 'It does not change', 'It comes out 10% too high'],
+    reason: 'g = 4π²L/T², so if T is the same, g goes up by the same share as L.',
+  },
+
+  'none-length': {
+    question: 'You make the string four times longer. What happens to the period?',
+    options: ['It becomes two times as long', 'It becomes four times as long', 'It becomes half as long'],
+    reason: 'The period grows with the square root of the length, and the square root of 4 is 2.',
+  },
+  'none-mass': {
+    question: 'You use a heavier bob of the same size. What happens to the period?',
+    options: ['It gets longer', 'It gets shorter', 'It stays the same'],
+    reason: 'Gravity pulls a heavier bob harder, but it is also harder to move. The mass cancels out.',
+  },
 };
