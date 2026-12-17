@@ -10,7 +10,7 @@
 
 **Spec:** `CONTEXT.md` (what) and `AGENTS.md` (how to work). This plan only says when and in what order. Session prompts for each day are in `PROMPTS.md`.
 
-**Live link:** https://airlab-sepia.vercel.app (camera test at `/camera-test`)
+**Live link:** https://airlab-iqoo-nine.vercel.app (camera test at `/camera-test`)
 
 **Clock:** written Dec 16, 21:00 IST. Code freeze Dec 20, 12:00. Submission ready Dec 20, 18:00. Portal closes 23:59.
 

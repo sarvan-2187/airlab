@@ -31,13 +31,25 @@ export async function listVoices(waitMs = 4000): Promise<SpeechSynthesisVoice[]>
 }
 let lastVoices: SpeechSynthesisVoice[] = [];
 
+/** Goes up with every new line and every stop, so a line still looking for its voice knows it is too late. */
+let turn = 0;
+
+/** Silences the phone now, including a line that has not started yet. */
+export function stopSpeaking(): void {
+  turn++;
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+}
+
 /**
  * Speaks the text and resolves when it ends. Resolves false when there is no
  * voice for the language or speech fails, so the caller shows the text instead.
+ * A line cut short by stopSpeaking() or a newer line resolves true.
  */
 export async function speak(text: string, lang: Lang): Promise<boolean> {
+  const mine = ++turn;
   try {
     const voice = pickVoice(await listVoices(), lang);
+    if (mine !== turn) return true;
     if (!voice) return false;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -51,9 +63,9 @@ export async function speak(text: string, lang: Lang): Promise<boolean> {
         clearTimeout(timer);
         resolve(true);
       };
-      u.onerror = () => {
+      u.onerror = (e) => {
         clearTimeout(timer);
-        resolve(false);
+        resolve(e.error === 'canceled' || e.error === 'interrupted');
       };
       speechSynthesis.speak(u);
     });

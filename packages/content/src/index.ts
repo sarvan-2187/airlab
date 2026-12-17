@@ -14,3 +14,4 @@ export function explanationTemplate(result: RunResult, _lang: Lang): string {
   return explain(result);
 }
 export { spokenFeedback } from './feedback';
+export { coachLine } from './coach';

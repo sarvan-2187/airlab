@@ -172,7 +172,7 @@ State on Dec 17: what is already on `main`, and what is missing.
 | 0.40, 0.60, 0.80, 1.00 m | 5 mm, 2 ms | about 1.7 cm | ± 0.12 |
 | 0.80, 0.90, 1.00 m | 2 mm, 2 ms | about 3.5 cm | ± 0.19 |
 
-So with careful measuring and well-spread lengths, it should catch "measured to the top of the bob" for a bob about 4 cm across or bigger. A negative intercept means the typed lengths are too short. Do not claim more than this until our own runs show it.
+This table is the raw precision. The finished check is more careful: it stays silent when its own error is too big, so it catches a length 2.5 cm short in about 3 of 4 graphs with careful lengths from 0.40 to 1.00 m, and always says "cannot tell" for lengths from 0.50 to 1.00 m (`analysis/lt2.md`, simulated). With careless measuring (5 mm) it wrongly blames right lengths in about 7% of graphs, so the app says "may be", never "is". A negative intercept means the typed lengths are too short. Do not claim more than this until our own runs show it.
 
 **If time runs out,** cut N9 first, then N10, then N7. N1 to N4 are never cut.
 

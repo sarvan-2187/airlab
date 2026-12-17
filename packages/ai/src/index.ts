@@ -1,5 +1,5 @@
 export { detectTier } from './detectTier';
-export { speak } from './speech';
+export { speak, stopSpeaking } from './speech';
 export { createExplainer } from './explainer';
 export { downloadLite, downloadModel, downloadOffer, liteDownloadOffered } from './download';
 export { describeDevice, MODEL_SIZE_MB, suggestModel } from './device';

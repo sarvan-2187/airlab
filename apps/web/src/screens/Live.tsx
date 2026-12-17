@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { t } from "@airlab/content";
+import { speak, stopSpeaking } from "@airlab/ai";
+import { coachLine, t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from "@airlab/physics";
+import { createCoach } from "../live/coach";
+import type { Coach, CoachLine } from "../live/coach";
 import { createFrameStats } from "../camera/frameStats";
 import { Icon } from "../components/Icon";
 import { Notice } from "../components/Notice";
@@ -28,6 +31,10 @@ const HALO = "rgba(16, 22, 37, 0.85)";
 const MARK = "#f3f4f1";
 const MARK_OK = "#4ade80";
 const MARK_LOST = "#ff8f85";
+/** The coach's arc: strong enough to see from where the student stands. */
+const ARC_WIDE = "#ff4d3d";
+const ARC_FILL_OK = "rgba(74, 222, 128, 0.28)";
+const ARC_FILL_WIDE = "rgba(255, 77, 61, 0.38)";
 const MARK_GUIDE = "rgba(74, 222, 128, 0.9)";
 const DEG = 180 / Math.PI;
 
@@ -35,6 +42,11 @@ const DEG = 180 / Math.PI;
 function gaugeZone(angleDeg: number): "good" | "wide" | "tooWide" {
   if (angleDeg <= WIDE_RELEASE_DEG) return "good";
   return angleDeg <= STRONG_RELEASE_DEG ? "wide" : "tooWide";
+}
+
+/** The bob's angle from vertical in the last frame, or null when it was not found. */
+function heldAngleDeg({ found, pivot, last }: FrameRun): number | null {
+  return found && pivot && last ? Math.abs(Math.atan2(last.x - pivot.x, last.y - pivot.y)) * DEG : null;
 }
 
 type Phase =
@@ -62,6 +74,7 @@ type Engine = {
   height: number;
   ctx: CanvasRenderingContext2D | null;
   run: FrameRun | null;
+  coach: Coach;
   frame: ImageData | null;
   source: Source;
   looping: boolean; // frames are arriving: always for the camera, only during a run for a video
@@ -76,6 +89,7 @@ const NO_READING = {
   swings: 0,
   periodS: null as number | null,
   angleDeg: null as number | null, // bob's angle from vertical, shown before Start
+  coach: null as CoachLine | null, // the coach's line for the student holding the bob
   msPerFrame: 0,
   fps: 0,
 };
@@ -86,6 +100,7 @@ function newEngine(): Engine {
     height: 240,
     ctx: null,
     run: null,
+    coach: createCoach(),
     frame: null,
     source: "camera",
     looping: false,
@@ -105,6 +120,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const frameCbRef = useRef<number | null>(null);
   const engine = useRef<Engine>(newEngine());
   const phaseRef = useRef<Phase>("starting");
+  const coachShow = useRef<CoachLine | null>(null); // the coach's line now; the state copy follows every UI_REFRESH_MS
   const sourceGen = useRef(0); // bumps on every stop, so a camera or video that opens late is dropped
   const onRecordedRef = useRef(onRecorded);
   const settingsRef = useRef(settings);
@@ -174,6 +190,19 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         1.25,
       );
       g.setLineDash([]);
+      if (run.found) {
+        // The coach's arc, from vertical to the string. Canvas angles: straight down is π/2.
+        const theta = Math.atan2(run.last.x - p.x, run.last.y - p.y);
+        const wide = Math.abs(theta) * DEG > WIDE_RELEASE_DEG;
+        const arc = () => g.arc(p.x, p.y, r * 0.45, Math.PI / 2, Math.PI / 2 - theta, theta > 0);
+        g.fillStyle = wide ? ARC_FILL_WIDE : ARC_FILL_OK;
+        g.beginPath();
+        g.moveTo(p.x, p.y);
+        arc();
+        g.closePath();
+        g.fill();
+        stroke(arc, wide ? ARC_WIDE : MARK_OK, 3);
+      }
     }
     if (run.pivot && run.last && run.target) {
       const p = run.pivot;
@@ -212,12 +241,8 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     const e = engine.current;
     if (!e.run) return;
     const { fps, msPerFrame } = e.stats.snapshot();
-    const { found, swings, periodS, pivot, last } = e.run;
-    const angleDeg =
-      found && pivot && last
-        ? Math.abs(Math.atan2(last.x - pivot.x, last.y - pivot.y)) * DEG
-        : null;
-    setLive({ found, swings, periodS, angleDeg, msPerFrame, fps });
+    const { found, swings, periodS } = e.run;
+    setLive({ found, swings, periodS, angleDeg: heldAngleDeg(e.run), coach: coachShow.current, msPerFrame, fps });
   }, []);
 
   /** Draws the current picture into the analysis frame and tracks it. True once the run is complete. */
@@ -253,6 +278,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     sourceGen.current++;
     stopFrames();
     videoRef.current?.pause();
+    stopSpeaking();
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
     streamRef.current = null;
     if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
@@ -333,6 +359,14 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       );
       if (done) finishRecording("done");
 
+      if (phaseRef.current === "ready" && e.run) {
+        const { say, show } = e.coach.push(heldAngleDeg(e.run), meta.mediaTime);
+        coachShow.current = show;
+        const { lang: voice } = settingsRef.current;
+        // Not awaited: the line is on screen too, so a missing voice costs nothing.
+        if (say) void speak(coachLine(say, voice), voice);
+      }
+
       if (t0 - e.lastUiUpdate > UI_REFRESH_MS) {
         e.lastUiUpdate = t0;
         showReading();
@@ -357,6 +391,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     e.height = dims.height;
     e.ctx = work.getContext("2d", { willReadFrequently: true });
     e.run = createFrameRun(dims.width, dims.height);
+    // The demo bob cannot be moved by hand, so one spoken warning is enough there.
+    e.coach = createCoach(settingsRef.current.demo ? 1 : undefined);
+    coachShow.current = null;
     e.stats = createFrameStats();
     setSize(dims);
     setLive(NO_READING);
@@ -434,7 +471,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
 
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") finishRecording("hidden");
+      if (document.visibilityState !== "hidden") return;
+      stopSpeaking();
+      finishRecording("hidden");
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
@@ -475,6 +514,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     const video = videoRef.current;
     if (!run || !video) return;
     const gen = sourceGen.current;
+    stopSpeaking(); // before the swing, so the voice never runs into it
     setNotice(null);
     const release = await keepScreenOn();
     if (gen !== sourceGen.current) {
@@ -499,6 +539,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
 
   function recalibrate() {
     engine.current.run?.clearCalibration();
+    engine.current.coach.reset();
+    coachShow.current = null;
+    stopSpeaking();
     setNotice(null);
     setPhase("tapPivot");
     drawOverlay();
@@ -528,10 +571,15 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const show3d = Boolean(settings.demo) && view === "3d" && calibrated;
 
   const zoneNow = live.angleDeg === null ? null : gaugeZone(live.angleDeg);
+  // Anything over the limit is red, like the arc; the words still tell a bit wide from too wide.
+  const zoneTone = zoneNow && zoneNow !== "good" ? "tooWide" : zoneNow;
+  const coach = phase === "ready" && !notice && live.found ? live.coach : null;
   let note: { text: string; tone?: string } = {
     text: `${live.msPerFrame.toFixed(1)} ms · ${live.fps.toFixed(0)} fps`,
   };
-  if (phase === "ready" && zoneNow) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneNow };
+  // The coach's line takes the place of "Press Start", and the demo bob cannot be lowered: keep saying what to press.
+  if (settings.demo && coach === "lower") note = { text: t("live.ready", lang) };
+  else if (phase === "ready" && zoneNow && zoneTone) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneTone };
   else if (show3d) note = { text: t("demo.view3dHint", lang) };
   else if (settings.demo) note = { text: t("demo.banner", lang) };
 
@@ -561,7 +609,12 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       </div>
 
       <div aria-live="polite">
-        {status && status.tone !== "rec" && (
+        {coach ? (
+          <p className={`pill status-pill${coach === "lower" ? " is-error" : ""}`}>
+            <Icon name={coach === "lower" ? "alert" : "check"} />
+            {coachLine(coach, lang)}
+          </p>
+        ) : status && status.tone !== "rec" && (
           <p className={`pill status-pill${status.tone === "error" ? " is-error" : ""}`}>
             {status.tone === "error" && <Icon name="alert" />}
             {t(status.key, lang)}
@@ -613,7 +666,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
               {live.swings}/{TARGET_SWINGS}
             </span>
           </div>
-          <div className={`stat${phase === "ready" && zoneNow ? ` stat-${zoneNow}` : ""}`}>
+          <div className={`stat${phase === "ready" && zoneTone ? ` stat-${zoneTone}` : ""}`}>
             <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
             <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
           </div>
