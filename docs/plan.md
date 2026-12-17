@@ -204,8 +204,9 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 ### Track A (prompt A4)
 
-- [ ] **A4.1 Real packages end to end.** `analyseRun`, `detectTier` with the AI chip and a manual switch in settings, the explainer, `speak`, Viva from `vivaFor`, Record from the `RunResult`.
+- [x] **A4.1 Real packages end to end.** `analyseRun`, `detectTier` with the AI chip and a manual switch in settings, the explainer, `speak`, Viva from `vivaFor`, Record from the `RunResult`.
   Done when: one full run on the phone goes Setup → Live → Result → Viva → Record with real numbers.
+  Checked Dec 17 on a Samsung Galaxy A55 (Chrome, demo pendulum, Tamil viva): 30 fps, 8.7 ms a frame, g 9.09 measured, 9.79 ± 0.03 corrected, wide release 45°, Tamil voice read the question, run and note saved to IndexedDB. Screens in `docs/screens/phone-*.jpg`.
 - [ ] **A4.2 Offline and saved runs.** `vite-plugin-pwa` service worker and manifest; runs and records saved to IndexedDB. Model files stay in the model loader's own cache, not the service worker precache.
   Done when: a second visit works in airplane mode, past runs are listed, and cached load is under 2 s.
 - [ ] **A4.3 Android APK.** Capacitor build of the real app. If WebGPU or the model does not work in the WebView, the APK uses the Basic tier.

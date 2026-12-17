@@ -34,6 +34,13 @@ MAX_SECONDS = 30.0
 MAX_LOST_FRACTION = 0.10
 MIN_CYCLES = 5
 MAX_RADIUS_VARIATION = 0.05
+RADIUS_ALLOWANCE_PER_COS = 0.4      # extra spread allowed on wide swings, see radius_limit
+
+
+def radius_limit(theta0_deg):
+    """out_of_plane limit: 5% near vertical, 5.4% at 8 deg, 7.4% at 20, 19% at 50.
+    Real in-plane swings spread more when wide; tuned on IRIS and the circling clips."""
+    return MAX_RADIUS_VARIATION + RADIUS_ALLOWANCE_PER_COS * (1 - math.cos(math.radians(theta0_deg)))
 WIDE_RELEASE_DEG = 10.0
 STRONG_RELEASE_DEG = 20.0
 G_RANGE = (9.4, 10.2)
@@ -67,6 +74,7 @@ class Result:
     theta0_deg: Optional[float] = None      # mean per-cycle peak, used in the correction
     g_measured: Optional[float] = None
     g_corrected: Optional[float] = None
+    g_uncertainty: Optional[float] = None   # ± on g_corrected: dL/L + 2 dT/T
     agm_squared: Optional[float] = None
     radius_variation: Optional[float] = None
     lost_fraction: float = 1.0
@@ -186,6 +194,24 @@ def period_from_crossings(cross):
     return float(cross[2 * cycles] - cross[0]) / cycles, cycles
 
 
+LENGTH_LEAST_COUNT_M = 0.001  # metre scale
+
+
+def period_error(cross, cycles):
+    """Standard error of the mean period, from each full swing's own period. 0 under two swings."""
+    periods = np.array([cross[2 * i + 2] - cross[2 * i] for i in range(cycles)])
+    if len(periods) < 2:
+        return 0.0
+    return float(np.std(periods, ddof=1) / math.sqrt(len(periods)))
+
+
+def g_uncertainty(g, length_m, period_s, period_err_s):
+    """Maximum error on g, as in the CBSE practical record: dg/g = dL/L + 2 dT/T."""
+    if g <= 0 or length_m <= 0 or period_s <= 0:
+        return 0.0
+    return g * (LENGTH_LEAST_COUNT_M / length_m + 2 * period_err_s / period_s)
+
+
 def trim_run(samples, pivot):
     """Cut the clip where the app would stop recording: 10 full swings or 30 s."""
     if not samples:
@@ -225,6 +251,7 @@ def analyse(samples, pivot, length_m) -> Result:
         if length_m is not None:
             r.g_measured = 4 * math.pi**2 * length_m / r.period_s**2
             r.g_corrected = r.g_measured / r.agm_squared
+            r.g_uncertainty = g_uncertainty(r.g_corrected, length_m, r.period_s, period_error(cross, r.cycles))
     r.mistakes = find_mistakes(r)
     return r
 
@@ -240,7 +267,8 @@ def find_mistakes(r: Result) -> list:
         add("bob_lost", r.lost_fraction)
     if r.cycles < MIN_CYCLES:
         add("too_few", r.cycles)
-    if r.radius_variation is not None and r.radius_variation > MAX_RADIUS_VARIATION:
+    swing = r.theta0_deg if r.theta0_deg is not None else (r.release_deg or 0.0)
+    if r.radius_variation is not None and r.radius_variation > radius_limit(swing):
         add("out_of_plane", r.radius_variation)
     if r.release_deg is not None and r.release_deg > WIDE_RELEASE_DEG:
         add("wide_release", r.release_deg, "strong" if r.release_deg > STRONG_RELEASE_DEG else "warn")

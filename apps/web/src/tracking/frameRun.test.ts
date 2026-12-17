@@ -11,13 +11,11 @@ import type { Frame, Point } from './tracker';
 type Calib = {
   lengthM: number;
   pivot: Point;
-  truth?: { variant?: string; g: number; releaseDeg: number; periodS: number; pxPerM: number; fps: number };
+  truth?: { g: number; lengthM: number; releaseDeg: number; periodS: number; pxPerM: number; fps: number };
 };
 const clips = Object.entries(
   import.meta.glob<Calib>('../../../../analysis/calib/synth_*.json', { eager: true, import: 'default' }),
-).map(([path, c]): [string, Calib] => [path.split('/').at(-1)!.replace('.json', ''), c])
-  // Clips with a variant add noise or a faked mistake, which draw() below does not copy.
-  .filter(([, c]) => c.truth && !c.truth.variant);
+).map(([path, c]): [string, Calib] => [path.split('/').at(-1)!.replace('.json', ''), c]);
 
 const W = 320;
 const H = 240;
@@ -28,7 +26,8 @@ const BOB_R = 7;
 /** Bob centre in every frame, from release at rest: theta'' = -(g/L) sin(theta), RK4. */
 function bobPath(c: Calib, seconds: number): Point[] {
   const { g, releaseDeg, pxPerM, fps } = c.truth!;
-  const k = g / c.lengthM;
+  const lengthM = c.truth!.lengthM; // the real string; a calib may type it wrong on purpose
+  const k = g / lengthM;
   const sub = 20;
   const dt = 1 / (fps * sub);
   let th = (releaseDeg * Math.PI) / 180;
@@ -36,7 +35,7 @@ function bobPath(c: Calib, seconds: number): Point[] {
   const out: Point[] = [];
   for (let i = 0; i <= seconds * fps * sub; i++) {
     if (i % sub === 0) {
-      const r = c.lengthM * pxPerM;
+      const r = lengthM * pxPerM;
       out.push({ x: c.pivot.x + r * Math.sin(th), y: c.pivot.y + r * Math.cos(th) });
     }
     const f = (a: number) => -k * Math.sin(a);
@@ -109,7 +108,9 @@ describe('a synthetic clip', () => {
 
     const result = analyseRun(video.samples, { pivot: c.pivot, lengthM: c.lengthM });
     expect(Math.abs(result.periodS - periodS) / periodS).toBeLessThan(0.0025);
-    expect(Math.abs(result.gCorrected - g) / g).toBeLessThan(0.005);
+    // A wrongly typed length scales g by the same factor; that is what length_suspect catches.
+    const expectedG = (g * c.lengthM) / c.truth!.lengthM;
+    expect(Math.abs(result.gCorrected - expectedG) / expectedG).toBeLessThan(0.005);
   });
 });
 

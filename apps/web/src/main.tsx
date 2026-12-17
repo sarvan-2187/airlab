@@ -3,11 +3,16 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { isNativeApp } from './state/platform';
+import { applyTheme, loadTheme } from './state/theme';
 import './index.css';
+import './ui.css';
 
 // The service worker caches the app so a second visit works offline.
 // Skipped in dev (no worker is built) and inside the Android app.
 if (import.meta.env.PROD && !isNativeApp()) registerSW({ immediate: true });
+
+// Before the first paint, so a dark-theme student never sees a white flash.
+applyTheme(loadTheme());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

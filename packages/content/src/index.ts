@@ -13,3 +13,4 @@ export function t(key: StringKey, _lang: Lang = 'en'): string {
 export function explanationTemplate(result: RunResult, _lang: Lang): string {
   return explain(result);
 }
+export { spokenFeedback } from './feedback';

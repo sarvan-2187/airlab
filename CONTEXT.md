@@ -147,11 +147,13 @@ Run in this order. The first one that fires is the **main mistake** used for the
 | --- | --- | --- | --- |
 | `bob_lost` | Share of frames with no bob found | Over 10% | Use brighter light and a plain wall behind the bob |
 | `too_few` | Complete cycles tracked | Fewer than 5 | Let it swing for 10 full swings before stopping |
-| `out_of_plane` | (max − min) / mean of pivot-to-bob pixel distance | Over 5% | The bob is circling, or the phone is not square to the swing |
+| `out_of_plane` | (max − min) / mean of pivot-to-bob pixel distance | Over 5% + 0.4 × (1 − cos θ₀): 5% near vertical, 7.4% at 20° | The bob is circling, or the phone is not square to the swing |
 | `wide_release` | Release angle θ₀ | Over 10° (strong above 20°) | Your release angle explains X% of the low g; release below 10° |
 | `length_suspect` | Corrected g with no other mistake | Outside 9.4 to 10.2 m/s² | Measure the string to the centre of the bob |
 
 The 5% and 10% thresholds are tuned on the labelled clips on Dec 19. The physics formulas are not tuned.
+
+On Dec 17 the team agreed to let the `out_of_plane` limit grow with the swing: real in-plane swings in the IRIS footage spread up to 9.4% at 50°, which a flat 5% called out of plane on 16 of 80 runs.
 
 ---
 

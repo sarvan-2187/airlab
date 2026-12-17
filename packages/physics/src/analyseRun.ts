@@ -3,6 +3,7 @@ import type { Calibration, RunResult, Sample } from '@airlab/contracts';
 import { agmSquared, gFromPeriod } from './correction';
 import { angles, periodFromCrossings, trimRun, zeroCrossings } from './period';
 import { findMistakes } from './rules';
+import { gUncertainty, periodErrorS } from './uncertainty';
 
 const DEG = 180 / Math.PI;
 
@@ -31,6 +32,7 @@ export function analyseRunDetail(allSamples: Sample[], cal: Calibration): RunDet
   let agm2: number | null = null;
   let gMeasured: number | null = null;
   let gCorrected: number | null = null;
+  let gPlusMinus = 0;
 
   if (t.length > 0) {
     let min = Infinity;
@@ -71,16 +73,18 @@ export function analyseRunDetail(allSamples: Sample[], cal: Calibration): RunDet
       agm2 = agmSquared(theta0Rad);
       gMeasured = gFromPeriod(cal.lengthM, periodS);
       gCorrected = gMeasured / agm2;
+      gPlusMinus = gUncertainty(gCorrected, cal.lengthM, periodS, periodErrorS(cross, cycles));
     }
   }
 
-  const mistakes = findMistakes({ lostFraction, cycles, radiusVariation, releaseDeg, gCorrected });
+  const mistakes = findMistakes({ lostFraction, cycles, radiusVariation, releaseDeg, theta0Deg, gCorrected });
   return {
     periodS: periodS ?? 0,
     cycles,
     theta0Deg: theta0Deg ?? 0,
     gMeasured: gMeasured ?? 0,
     gCorrected: gCorrected ?? 0,
+    gUncertainty: gPlusMinus,
     agmSquared: agm2 ?? 1,
     biasPercent: (1 - (agm2 ?? 1)) * 100,
     radiusVariation: radiusVariation ?? 0,
