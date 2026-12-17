@@ -136,4 +136,15 @@ export type StringKey =
   | 'demo.hint'
   | 'demo.wide'
   | 'demo.careful'
-  | 'demo.banner';
+  | 'demo.banner'
+  | 'gauge.label'
+  | 'gauge.good'
+  | 'gauge.wide'
+  | 'gauge.tooWide'
+  | 'compare.title'
+  | 'compare.last'
+  | 'compare.this'
+  | 'compare.correction'
+  | 'compare.note'
+  | 'result.uncertainty'
+  | 'result.uncertaintyHint';

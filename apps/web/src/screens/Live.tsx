@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent } from "react";
 import { t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
+import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from "@airlab/physics";
 import { createFrameStats } from "../camera/frameStats";
 import { Icon } from "../components/Icon";
 import { Notice } from "../components/Notice";
@@ -26,6 +27,15 @@ const HALO = "rgba(16, 22, 37, 0.85)";
 const MARK = "#f3f4f1";
 const MARK_OK = "#4ade80";
 const MARK_LOST = "#ff8f85";
+const MARK_GUIDE = "rgba(74, 222, 128, 0.9)";
+const DEG = 180 / Math.PI;
+const GAUGE_MAX_DEG = 45; // the gauge runs 0° to 45°; wider still reads at the end
+
+/** Which band the held bob is in, from the same thresholds the wide_release rule uses. */
+function gaugeZone(angleDeg: number): "good" | "wide" | "tooWide" {
+  if (angleDeg <= WIDE_RELEASE_DEG) return "good";
+  return angleDeg <= STRONG_RELEASE_DEG ? "wide" : "tooWide";
+}
 
 type Phase =
   | "starting"
@@ -63,6 +73,7 @@ const NO_READING = {
   found: false,
   swings: 0,
   periodS: null as number | null,
+  angleDeg: null as number | null, // bob's angle from vertical, shown before Start
   msPerFrame: 0,
   fps: 0,
 };
@@ -142,6 +153,24 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     };
     const run = e.run;
     if (!run) return;
+    if (phaseRef.current === "ready" && run.pivot && run.last) {
+      // The 10° either side of vertical where a release gives a true g.
+      const p = run.pivot;
+      const r = Math.hypot(run.last.x - p.x, run.last.y - p.y);
+      const a = WIDE_RELEASE_DEG / DEG;
+      g.setLineDash([4, 4]);
+      stroke(
+        () => {
+          g.moveTo(p.x, p.y);
+          g.lineTo(p.x - r * Math.sin(a), p.y + r * Math.cos(a));
+          g.moveTo(p.x, p.y);
+          g.lineTo(p.x + r * Math.sin(a), p.y + r * Math.cos(a));
+        },
+        MARK_GUIDE,
+        1.25,
+      );
+      g.setLineDash([]);
+    }
     if (run.pivot && run.last && run.target) {
       const p = run.pivot;
       const b = run.last;
@@ -179,8 +208,12 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     const e = engine.current;
     if (!e.run) return;
     const { fps, msPerFrame } = e.stats.snapshot();
-    const { found, swings, periodS } = e.run;
-    setLive({ found, swings, periodS, msPerFrame, fps });
+    const { found, swings, periodS, pivot, last } = e.run;
+    const angleDeg =
+      found && pivot && last
+        ? Math.abs(Math.atan2(last.x - pivot.x, last.y - pivot.y)) * DEG
+        : null;
+    setLive({ found, swings, periodS, angleDeg, msPerFrame, fps });
   }, []);
 
   /** Draws the current picture into the analysis frame and tracks it. True once the run is complete. */
@@ -568,7 +601,28 @@ export function Live({ settings, onRecorded, onBack }: Props) {
         </div>
       </div>
 
-      {phase !== "error" && (
+      {phase === "ready" && live.angleDeg !== null && (
+        <div className={`readout gauge gauge-${gaugeZone(live.angleDeg)}`}>
+          <div>
+            <p className="readout-label">{t("gauge.label", lang)}</p>
+            <p className="readout-value">
+              {Math.round(live.angleDeg)}
+              <span className="unit">°</span>
+            </p>
+          </div>
+          <div className="gauge-track" aria-hidden="true">
+            <span className="gauge-ok" style={{ width: `${(WIDE_RELEASE_DEG / GAUGE_MAX_DEG) * 100}%` }} />
+            <span
+              className="gauge-mark"
+              style={{ left: `${(Math.min(live.angleDeg, GAUGE_MAX_DEG) / GAUGE_MAX_DEG) * 100}%` }}
+            />
+          </div>
+          <p className="gauge-hint" aria-live="polite">
+            {t(`gauge.${gaugeZone(live.angleDeg)}`, lang)}
+          </p>
+        </div>
+      )}
+      {phase !== "error" && !(phase === "ready" && live.angleDeg !== null) && (
         <div className="readout">
           <div>
             <p className="readout-label">{t("live.swings", lang)}</p>

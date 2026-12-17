@@ -7,11 +7,14 @@ import { Notice } from '../components/Notice';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
+import { plusMinus, signed } from '../state/format';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
   run: RecordedRun;
   result: RunResult;
+  /** The run before, when the student pressed Swing again. */
+  previous?: { run: RecordedRun; result: RunResult };
   onViva(): void;
   onRecord(): void;
   onAgain(): void;
@@ -117,7 +120,44 @@ function GScale({ measured, corrected }: { measured: number; corrected: number }
   );
 }
 
-export function Result({ run, result, onViva, onRecord, onAgain, onSetup, onSettings, aiPref }: Props) {
+/** Last run next to this one: the reattempt step of the loop, in numbers. */
+function Compare({ before, after, lang }: { before: RunResult; after: RunResult; lang: Lang }) {
+  const rows: [string, string, string][] = [
+    [t('result.releaseAngle', lang), `${before.theta0Deg.toFixed(1)}°`, `${after.theta0Deg.toFixed(1)}°`],
+    [t('result.gMeasured', lang), before.gMeasured.toFixed(2), after.gMeasured.toFixed(2)],
+    [t('compare.correction', lang), signed(before.gCorrected - before.gMeasured), signed(after.gCorrected - after.gMeasured)],
+    [t('result.gCorrected', lang), before.gCorrected.toFixed(2), after.gCorrected.toFixed(2)],
+  ];
+  return (
+    <section className="section">
+      <h2 className="section-title">{t('compare.title', lang)}</h2>
+      <table className="obs compare">
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">{t('compare.last', lang)}</th>
+            <th scope="col">{t('compare.this', lang)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, a, b], i) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{a}</td>
+              <td>
+                {b}
+                {i > 0 && <span className="unit">&nbsp;m/s²</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="body-text note">{t('compare.note', lang)}</p>
+    </section>
+  );
+}
+
+export function Result({ run, result, previous, onViva, onRecord, onAgain, onSetup, onSettings, aiPref }: Props) {
   const { lang } = run.settings;
   const explanation = useExplanation(result, lang, aiPref);
   const main = result.mistakes[0];
@@ -151,6 +191,7 @@ export function Result({ run, result, onViva, onRecord, onAgain, onSetup, onSett
             <span className="figure-label">{t('result.gCorrected', lang)}</span>
             <span className="figure-value">
               {result.gCorrected.toFixed(2)}
+              {result.cycles > 0 && <span className="unit pm">&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}</span>}
               <span className="unit">&nbsp;m/s²</span>
             </span>
           </div>
@@ -164,6 +205,10 @@ export function Result({ run, result, onViva, onRecord, onAgain, onSetup, onSett
         </div>
         <GScale measured={result.gMeasured} corrected={result.gCorrected} />
       </section>
+
+      {previous && previous.result.cycles > 0 && result.cycles > 0 && (
+        <Compare before={previous.result} after={result} lang={lang} />
+      )}
 
       <section className="section">
         <h2 className="section-title">{t('result.mainMistake', lang)}</h2>
@@ -212,6 +257,12 @@ export function Result({ run, result, onViva, onRecord, onAgain, onSetup, onSett
               <th scope="row">{t('result.releaseAngle', lang)}</th>
               <td>{result.theta0Deg.toFixed(1)}°</td>
             </tr>
+            {result.cycles > 0 && (
+              <tr>
+                <th scope="row">{t('result.uncertainty', lang)}</th>
+                <td>±&nbsp;{plusMinus(result.gUncertainty)}&nbsp;m/s²</td>
+              </tr>
+            )}
             <tr>
               <th scope="row">{t('result.cycles', lang)}</th>
               <td>{result.cycles}</td>
@@ -224,6 +275,7 @@ export function Result({ run, result, onViva, onRecord, onAgain, onSetup, onSett
             </tr>
           </tbody>
         </table>
+        {result.cycles > 0 && <p className="note">{t('result.uncertaintyHint', lang)}</p>}
       </section>
 
       <div className="actions">

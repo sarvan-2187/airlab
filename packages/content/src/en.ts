@@ -125,6 +125,17 @@ export const EN: Record<StringKey, string> = {
   'demo.wide': 'Demo: wide release, 45°',
   'demo.careful': 'Demo: careful release, 8°',
   'demo.banner': 'Demo: this is a simulated 1.00 m pendulum, not your camera.',
+  'gauge.label': 'Release angle',
+  'gauge.good': 'Good. Below 10°, you can let go.',
+  'gauge.wide': 'A bit wide. Below 10° gives a truer g.',
+  'gauge.tooWide': 'Too wide. Bring the bob closer to vertical.',
+  'compare.title': 'Last run and this run',
+  'compare.last': 'Last run',
+  'compare.this': 'This run',
+  'compare.correction': 'Correction to g',
+  'compare.note': 'A smaller swing needs a smaller correction, so measured g lands closer to the true value.',
+  'result.uncertainty': 'Uncertainty in g',
+  'result.uncertaintyHint': 'From 1 mm on the string length and how much your swings differ in time.',
 };
 
 /** The viva questions. Which option is right is set once for all languages, in viva.ts. */

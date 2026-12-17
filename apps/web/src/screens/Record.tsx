@@ -3,6 +3,7 @@ import { t } from '@airlab/content';
 import type { RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { getRun, saveInterpretation } from '../state/db';
+import { plusMinus } from '../state/format';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -129,7 +130,11 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
         <section className="section">
           <h2 className="section-title">{t('record.result', lang)}</h2>
           <p className="body-text">
-            g = <strong className="num">{result.gCorrected.toFixed(2)}&nbsp;m/s²</strong>
+            g = <strong className="num">
+              {result.gCorrected.toFixed(2)}
+              {result.cycles > 0 && <>&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}</>}
+              &nbsp;m/s²
+            </strong>
           </p>
         </section>
 
