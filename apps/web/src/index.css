@@ -14,11 +14,8 @@
   --accent-ink: #2748a7;
   --band: #2748a7;
   --paper-0: rgba(236, 239, 244, 0);
-  --bar-glass: rgba(255, 255, 255, 0.66);
-  --dock-glass: rgba(255, 255, 255, 0.6);
   --seg-bg: rgba(20, 27, 45, 0.06);
   --seg-on: #ffffff;
-  --tab-on: rgba(20, 27, 45, 0.07);
   --secondary-edge: #c9d3ea;
   --ok: #1d6b45;
   --ok-tint: #e3f1e8;
@@ -54,7 +51,6 @@
 
   --radius: 16px;
   --radius-card: 26px;
-  --glass: rgba(255, 255, 255, 0.74);
   --glass-edge: rgba(255, 255, 255, 0.92);
   --glass-dark: rgba(28, 33, 42, 0.62);
   --glass-dark-edge: rgba(255, 255, 255, 0.16);
@@ -319,14 +315,10 @@ textarea.input { min-height: 8rem; padding: var(--s-3) var(--s-4); font-size: va
   --warn-tint: #33270f;
   --error: #ff9b91;
   --error-tint: #3a1715;
-  --glass: rgba(30, 36, 48, 0.74);
   --glass-edge: rgba(255, 255, 255, 0.09);
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.4);
-  --bar-glass: rgba(30, 36, 48, 0.7);
-  --dock-glass: rgba(30, 36, 48, 0.66);
   --seg-bg: rgba(255, 255, 255, 0.07);
   --seg-on: #2a3242;
-  --tab-on: rgba(255, 255, 255, 0.12);
   --secondary-edge: #3a4560;
   color-scheme: dark;
 }
@@ -348,14 +340,10 @@ textarea.input { min-height: 8rem; padding: var(--s-3) var(--s-4); font-size: va
     --warn-tint: #33270f;
     --error: #ff9b91;
     --error-tint: #3a1715;
-    --glass: rgba(30, 36, 48, 0.74);
     --glass-edge: rgba(255, 255, 255, 0.09);
     --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.4);
-    --bar-glass: rgba(30, 36, 48, 0.7);
-    --dock-glass: rgba(30, 36, 48, 0.66);
     --seg-bg: rgba(255, 255, 255, 0.07);
     --seg-on: #2a3242;
-    --tab-on: rgba(255, 255, 255, 0.12);
     --secondary-edge: #3a4560;
     color-scheme: dark;
   }
