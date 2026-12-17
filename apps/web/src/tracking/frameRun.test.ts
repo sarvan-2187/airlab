@@ -11,11 +11,13 @@ import type { Frame, Point } from './tracker';
 type Calib = {
   lengthM: number;
   pivot: Point;
-  truth?: { g: number; releaseDeg: number; periodS: number; pxPerM: number; fps: number };
+  truth?: { variant?: string; g: number; releaseDeg: number; periodS: number; pxPerM: number; fps: number };
 };
 const clips = Object.entries(
   import.meta.glob<Calib>('../../../../analysis/calib/synth_*.json', { eager: true, import: 'default' }),
-).map(([path, c]): [string, Calib] => [path.split('/').at(-1)!.replace('.json', ''), c]);
+).map(([path, c]): [string, Calib] => [path.split('/').at(-1)!.replace('.json', ''), c])
+  // Clips with a variant add noise or a faked mistake, which draw() below does not copy.
+  .filter(([, c]) => c.truth && !c.truth.variant);
 
 const W = 320;
 const H = 240;
