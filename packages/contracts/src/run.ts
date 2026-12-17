@@ -25,6 +25,7 @@ export type RunResult = {
   theta0Deg: number;       // mean peak angle across cycles
   gMeasured: number;       // m/s^2
   gCorrected: number;      // m/s^2
+  gUncertainty: number;    // ± on gCorrected, m/s^2: δL/L + 2δT/T, with δL = 1 mm
   agmSquared: number;      // correction factor
   biasPercent: number;     // (1 - agmSquared) * 100
   radiusVariation: number; // (max - min) / mean

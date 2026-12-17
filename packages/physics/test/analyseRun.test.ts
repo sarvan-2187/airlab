@@ -89,7 +89,7 @@ type Fixture = {
   calibration: Calibration;
   expected: {
     periodS: number | null; cycles: number; releaseDeg: number | null; theta0Deg: number | null;
-    gMeasured: number | null; gCorrected: number | null; mainMistake: string; mistakes: string[];
+    gMeasured: number | null; gCorrected: number | null; gUncertainty: number | null; mainMistake: string; mistakes: string[];
   };
   samples: [number, number, number, 0 | 1][];
 };
@@ -111,6 +111,8 @@ describe('analyseRun matches the Python reference (analysis/export_fixtures.py)'
     const close = (a: number, b: number | null) => expect(Math.abs(a / b! - 1)).toBeLessThan(0.005);
     close(d.gMeasured, e.gMeasured);
     close(d.gCorrected, e.gCorrected);
+    // ± depends on swing-to-swing spread, so it gets a looser tolerance than g.
+    expect(Math.abs(d.gUncertainty - (e.gUncertainty ?? 0))).toBeLessThan(0.002 + 0.02 * (e.gUncertainty ?? 0));
     close(d.periodS, e.periodS);
     close(d.releaseDeg!, e.releaseDeg);
     close(d.theta0Deg, e.theta0Deg);
