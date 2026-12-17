@@ -171,7 +171,7 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
   Done when: tests show `explain()` resolving with template text when the model is missing, fails to load, or times out, and when WebGPU is mocked away `detectTier()` returns `basic`.
 - [ ] **B2.2 English copy and templates.** Use humanizer and antislop-copywriting. `en.ts` for every `StringKey`; `explanationTemplate` for each rule with number slots.
   Done when: the test "every `StringKey` exists in `en`" passes and each template renders with `mockRunResult()` with no empty slots.
-- [ ] **B2.3 Viva bank.** Use humanizer and antislop-copywriting for English, then `hi.ts`, `te.ts`, `ta.ts` with "NEEDS NATIVE REVIEW" at the top.
+- [x] **B2.3 Viva bank.** Use humanizer and antislop-copywriting for English, then `hi.ts`, `te.ts`, `ta.ts` with "NEEDS NATIVE REVIEW" at the top.
   Done when: the test "every `MistakeId` has viva questions in all four languages" passes with at least 5 for `wide_release` and 2 for each other rule.
 - [ ] **B2.4 First run on the real clips.** Run `analysis/run_clips.py` over the 26 clips filmed on Dec 17, with today's thresholds. No tuning yet.
   Done when: `results.csv` is committed and the two metrics are printed; worst clips listed for tomorrow.
