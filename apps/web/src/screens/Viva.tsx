@@ -109,9 +109,11 @@ export function Viva({ lang, mistake, onDone, onBack }: Props) {
       )}
 
       {answered && (
-        <button type="button" className="btn btn-primary btn-block" onClick={next}>
-          {t(last ? 'viva.done' : 'viva.next', lang)}
-        </button>
+        <div className="dock">
+          <button type="button" className="btn btn-primary btn-block" onClick={next}>
+            {t(last ? 'viva.done' : 'viva.next', lang)}
+          </button>
+        </div>
       )}
     </main>
   );

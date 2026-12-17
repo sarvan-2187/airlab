@@ -6,6 +6,8 @@ import { DEMO_LENGTH_M } from '../camera/demoPendulum';
 import type { DemoKind } from '../camera/demoPendulum';
 import { AiDownload } from '../components/AiDownload';
 import { Icon } from '../components/Icon';
+import { Logo } from '../components/Logo';
+import { Tour, tourSeen } from '../components/Tour';
 import { LANGS, parseLengthM } from '../state/settings';
 import type { Settings } from '../state/settings';
 
@@ -39,10 +41,20 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? String(initial.lengthM) : '');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
   const [showError, setShowError] = useState(false);
+  const [touring, setTouring] = useState(() => !tourSeen());
   const inputRef = useRef<HTMLInputElement>(null);
   const lengthId = useId();
   const hintId = useId();
   const errorId = useId();
+
+  /** The stepper moves the typed length by 1 cm, starting from 1.00 m when the box is empty. */
+  function nudge(deltaM: number) {
+    const now = parseLengthM(lengthText) ?? 1;
+    const next = Math.round((now + deltaM) * 100) / 100;
+    if (parseLengthM(String(next)) === null) return;
+    setLengthText(next.toFixed(2));
+    setShowError(false);
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -59,17 +71,25 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
     <main className="page" lang={lang}>
       <header className="page-head">
         <div className="topline">
-          <span className="wordmark">{t('app.name', lang)}</span>
-          <button type="button" className="btn btn-quiet" onClick={onSettings}>
-            {t('settings.open', lang)}
+          <span className="brand">
+            <Logo />
+            {t('app.name', lang)}
+          </span>
+          <button type="button" className="icon-btn" onClick={onSettings} aria-label={t('settings.open', lang)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true" focusable="false">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="17" r="2" />
+            </svg>
           </button>
         </div>
         <h1 className="title">{t('setup.title', lang)}</h1>
       </header>
 
+      {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
       <AiDownload lang={lang} enabled={aiEnabled} />
 
-      <form className="section" style={{ gap: 'var(--s-6)' }} onSubmit={submit} noValidate>
+      <form className="setup-form" onSubmit={submit} noValidate>
         <div className="field">
           <label className="field-label" htmlFor={lengthId}>
             {t('setup.lengthLabel', lang)}
@@ -77,26 +97,34 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
           <p id={hintId} className="field-hint">
             {t('setup.lengthHint', lang)}
           </p>
-          <div className="input-wrap">
-            <input
-              ref={inputRef}
-              id={lengthId}
-              className="input"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              enterKeyHint="next"
-              value={lengthText}
-              onChange={(e) => {
-                setLengthText(e.target.value);
-                setShowError(false);
-              }}
-              aria-invalid={showError}
-              aria-describedby={showError ? `${hintId} ${errorId}` : hintId}
-            />
-            <span className="input-suffix" aria-hidden="true">
-              m
-            </span>
+          <div className="stepper">
+            <button type="button" className="step" aria-label={t('setup.lengthLess', lang)} onClick={() => nudge(-0.01)}>
+              −
+            </button>
+            <div className="input-wrap">
+              <input
+                ref={inputRef}
+                id={lengthId}
+                className="input"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                enterKeyHint="next"
+                value={lengthText}
+                onChange={(e) => {
+                  setLengthText(e.target.value);
+                  setShowError(false);
+                }}
+                aria-invalid={showError}
+                aria-describedby={showError ? `${hintId} ${errorId}` : hintId}
+              />
+              <span className="input-suffix" aria-hidden="true">
+                m
+              </span>
+            </div>
+            <button type="button" className="step" aria-label={t('setup.lengthMore', lang)} onClick={() => nudge(0.01)}>
+              +
+            </button>
           </div>
           {showError && (
             <p id={errorId} className="field-error" role="alert">
@@ -108,7 +136,7 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
 
         <fieldset className="choice-group">
           <legend className="field-label">{t('setup.languageLabel', lang)}</legend>
-          <div className="choices">
+          <div className="choices choices-seg">
             {LANGS.map((l) => (
               <label key={l} className="choice" lang={l}>
                 <input type="radio" name="lang" value={l} checked={lang === l} onChange={() => setLang(l)} />
@@ -123,27 +151,30 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
           <p>{t('setup.placementHint', lang)}</p>
         </div>
 
-        <button type="submit" className="btn btn-primary btn-block">
-          {t('setup.continue', lang)}
-        </button>
+        <section className="section" aria-labelledby={demoId}>
+          <h2 id={demoId} className="field-label">
+            {t('demo.heading', lang)}
+          </h2>
+          <p className="field-hint">{t('demo.hint', lang)}</p>
+          {DEMOS.map((demo) => (
+            <button
+              key={demo}
+              type="button"
+              className="btn btn-secondary btn-block"
+              onClick={() => onContinue({ lengthM: DEMO_LENGTH_M, lang, demo })}
+            >
+              {t(`demo.${demo}`, lang)}
+            </button>
+          ))}
+        </section>
+
+        <div className="dock">
+          <button type="submit" className="btn btn-primary btn-block">
+            {t('setup.continue', lang)}
+          </button>
+        </div>
       </form>
 
-      <section className="section" aria-labelledby={demoId}>
-        <h2 id={demoId} className="field-label">
-          {t('demo.heading', lang)}
-        </h2>
-        <p className="field-hint">{t('demo.hint', lang)}</p>
-        {DEMOS.map((demo) => (
-          <button
-            key={demo}
-            type="button"
-            className="btn btn-secondary btn-block"
-            onClick={() => onContinue({ lengthM: DEMO_LENGTH_M, lang, demo })}
-          >
-            {t(`demo.${demo}`, lang)}
-          </button>
-        ))}
-      </section>
     </main>
   );
 }

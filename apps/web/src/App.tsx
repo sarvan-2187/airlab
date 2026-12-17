@@ -9,6 +9,8 @@ import { Result } from './screens/Result';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
 import { Viva } from './screens/Viva';
+import { TabBar } from './components/TabBar';
+import type { Tab } from './components/TabBar';
 import { DEMO_LENGTH_M } from './camera/demoPendulum';
 import { loadAiPref, saveAiPref } from './state/ai';
 import { clearDecline } from './state/aiDownload';
@@ -44,6 +46,8 @@ export function App() {
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
   const [screen, setScreen] = useState<Screen>(() => firstScreen(saved));
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
+  /** The latest analysed run, so the bottom bar can reach its result, viva and record. */
+  const [latest, setLatest] = useState<Analysed | null>(null);
 
   // CONTEXT.md section 9: the phone check runs on first launch and is cached.
   // Skipped when the student chose Basic, so no model is downloaded.
@@ -68,6 +72,7 @@ export function App() {
     const runId = newRunId();
     const previous = againFrom.current ?? undefined;
     setScreen({ name: 'result', runId, run, result, previous });
+    setLatest({ runId, run, result, previous });
     // Saved in the background; if storage is blocked or full the run still shows.
     saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
   }, []);
@@ -77,6 +82,32 @@ export function App() {
   // The camera test page stays as a developer check (docs/plan.md risk table).
   if (window.location.pathname.replace(/\/+$/, '') === '/camera-test') return <CameraTest />;
 
+  const main = screen.name === 'settings' ? screen.from : screen;
+  const lang =
+    main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
+  const active: Tab = main.name === 'setup' || main.name === 'live' ? 'lab' : main.name === 'result' ? 'runs' : main.name;
+  const pickTab = (tab: Tab) => {
+    if (tab === 'lab') return toSetup();
+    // The tab shows the run on screen, else the latest one.
+    let a: Analysed | null = latest;
+    if ('run' in main) {
+      const { name: _n, ...rest } = main;
+      a = rest;
+    }
+    if (!a) return;
+    if (tab === 'runs') setScreen({ name: 'result', ...a });
+    else if (tab === 'viva') setScreen({ name: 'viva', ...a });
+    else setScreen({ name: 'record', ...a });
+  };
+
+  return (
+    <>
+      {renderScreen()}
+      <TabBar lang={lang} active={active} hasRun={latest !== null} dark={main.name === 'live'} onPick={pickTab} />
+    </>
+  );
+
+  function renderScreen() {
   switch (screen.name) {
     case 'settings':
       return (
@@ -147,5 +178,6 @@ export function App() {
         />
       );
     }
+  }
   }
 }

@@ -303,21 +303,21 @@ export function Result({ run, result, previous, onViva, onRecord, onAgain, onSet
           </tbody>
         </table>
         {result.cycles > 0 && <p className="note">{t('result.uncertaintyHint', lang)}</p>}
-      </section>
-
-      <div className="actions">
-        <button type="button" className="btn btn-primary btn-block" onClick={onViva}>
-          {t('result.toViva', lang)}
+        <button type="button" className="btn btn-quiet" onClick={save}>
+          {t('result.saveSamples', lang)}
         </button>
-        <button type="button" className="btn btn-secondary btn-block" onClick={onRecord}>
+        <button type="button" className="btn btn-quiet" onClick={onRecord}>
           {t('result.toRecord', lang)}
         </button>
+      </section>
+
+      <div className="dock">
         <div className="actions-row">
-          <button type="button" className="btn btn-secondary" onClick={onAgain}>
-            {t('result.tryAgain', lang)}
+          <button type="button" className="btn btn-secondary" onClick={onViva}>
+            {t('result.toViva', lang)}
           </button>
-          <button type="button" className="btn btn-secondary" onClick={save}>
-            {t('result.saveSamples', lang)}
+          <button type="button" className="btn btn-primary" onClick={onAgain}>
+            {t('result.tryAgain', lang)}
           </button>
         </div>
       </div>

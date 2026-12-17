@@ -3,6 +3,9 @@ import { t } from '@airlab/content';
 import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
 import type { DeviceInfo } from '@airlab/ai';
 import type { Lang, StringKey, TierReport } from '@airlab/contracts';
+import { resetTour } from '../components/Tour';
+import { THEME_PREFS, loadTheme, saveTheme } from '../state/theme';
+import type { ThemePref } from '../state/theme';
 import { Icon } from '../components/Icon';
 import { AI_PREFS, CHIP } from '../state/ai';
 import type { AiPref } from '../state/ai';
@@ -116,7 +119,54 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
 
       {report && <p className="diag-line">{report.reason}</p>}
 
+      <ThemePicker lang={lang} />
+
       <YourPhone lang={lang} />
+
+      <section className="section">
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          onClick={() => {
+            resetTour();
+            onBack();
+          }}
+        >
+          {t('tour.replay', lang)}
+        </button>
+      </section>
     </main>
+  );
+}
+
+const THEME_LABEL: Record<ThemePref, StringKey> = {
+  auto: 'settings.themeAuto',
+  light: 'settings.themeLight',
+  dark: 'settings.themeDark',
+};
+
+function ThemePicker({ lang }: { lang: Lang }) {
+  const [theme, setTheme] = useState<ThemePref>(loadTheme);
+  return (
+    <fieldset className="choice-group">
+      <legend className="field-label">{t('settings.themeLabel', lang)}</legend>
+      <div className="choices choices-stack">
+        {THEME_PREFS.map((p) => (
+          <label key={p} className="choice">
+            <input
+              type="radio"
+              name="theme"
+              value={p}
+              checked={theme === p}
+              onChange={() => {
+                saveTheme(p);
+                setTheme(p);
+              }}
+            />
+            <span>{t(THEME_LABEL[p], lang)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

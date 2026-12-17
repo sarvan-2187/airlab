@@ -160,22 +160,24 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
         </section>
       </article>
 
-      <div className="actions no-print">
+      <div className="dock no-print">
+        <div className={isNativeApp() ? "actions" : "actions-row"}>
         {/* The Android app's WebView ignores window.print(), so the button is web only. */}
         {!isNativeApp() && (
-          <button type="button" className="btn btn-secondary btn-block" onClick={() => {
+          <button type="button" className="btn btn-secondary" onClick={() => {
               flush();
               window.print();
             }}>
             {t('record.print', lang)}
           </button>
         )}
-        <button type="button" className="btn btn-primary btn-block" onClick={() => {
+        <button type="button" className="btn btn-primary" onClick={() => {
             flush();
             onAgain();
           }}>
           {t('result.tryAgain', lang)}
         </button>
+        </div>
       </div>
     </main>
   );
