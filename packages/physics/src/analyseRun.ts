@@ -77,7 +77,7 @@ export function analyseRunDetail(allSamples: Sample[], cal: Calibration): RunDet
     }
   }
 
-  const mistakes = findMistakes({ lostFraction, cycles, radiusVariation, releaseDeg, gCorrected });
+  const mistakes = findMistakes({ lostFraction, cycles, radiusVariation, releaseDeg, theta0Deg, gCorrected });
   return {
     periodS: periodS ?? 0,
     cycles,

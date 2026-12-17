@@ -2,8 +2,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '@airlab/content';
 import type { RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
+import { Notice } from '../components/Notice';
 import { getRun, saveInterpretation } from '../state/db';
-import { figure, measured, plusMinus } from '../state/format';
+import { plusMinus } from '../state/format';
+import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -19,13 +21,14 @@ const SAVE_DELAY_MS = 400;
 /** The practical record page, built from this run. The student writes the interpretation, saved with the run. */
 export function Record({ runId, run, result, onBack, onAgain }: Props) {
   const { lang } = run.settings;
-  const ok = measured(result);
   const [note, setNote] = useState('');
   const edited = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef('');
   const noteId = useId();
   const hintId = useId();
+  const ok = result.cycles > 0;
+  const gText = ok ? `${result.gCorrected.toFixed(2)} ± ${plusMinus(result.gUncertainty)} m/s²` : '–';
 
   // Bring back a note written earlier for this run.
   useEffect(() => {
@@ -74,87 +77,145 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
     saveInterpretation(runId, latest.current).catch(() => undefined);
   }
 
+  const cells: Array<[string, string]> = [
+    ['L', `${run.settings.lengthM.toFixed(2)} m`],
+    ['T', ok ? `${result.periodS.toFixed(3)} s` : '–'],
+    ['θ₀', ok ? `${result.theta0Deg.toFixed(1)}°` : '–'],
+    [t('result.gMeasured', lang), ok ? result.gMeasured.toFixed(2) : '–'],
+    [t('result.gCorrected', lang), ok ? result.gCorrected.toFixed(2) : '–'],
+  ];
+
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const canPrint = !isNativeApp(); // the Android WebView ignores window.print()
+
+  function share() {
+    flush();
+    const lines = [
+      t('record.title', lang),
+      run.settings.demo ? t('demo.banner', lang) : '',
+      `${t('record.aim', lang)}: ${t('record.aimText', lang)}`,
+      ...cells.map(([k, v]) => `${k}: ${v}`),
+      `${t('record.result', lang)}: g = ${gText}`,
+      note ? `${t('record.interpretation', lang)}: ${note}` : '',
+    ].filter(Boolean);
+    navigator.share({ title: t('record.title', lang), text: lines.join('\n') }).catch(() => undefined);
+  }
+
   return (
-    <main className="page">
-      <header className="page-head">
-        <div className="topline">
-          <button type="button" className="btn btn-quiet" onClick={() => {
-              flush();
-              onBack();
-            }}>
-            <Icon name="back" />
-            {t('common.back', lang)}
-          </button>
-        </div>
-        <h1 className="title">{t('record.title', lang)}</h1>
+    <main className="screen screen-plain">
+      <header className="topbar no-print">
+        <button
+          type="button"
+          className="round"
+          onClick={() => {
+            flush();
+            onBack();
+          }}
+          aria-label={t('common.back', lang)}
+        >
+          <Icon name="back" className="" />
+        </button>
+        <span className="screen-sub">L = {run.settings.lengthM.toFixed(2)} m</span>
       </header>
+      <h1 className="screen-title">{t('record.title', lang)}</h1>
+      {/* Printed and shared too: a simulated run must not pass for a real practical. */}
+      {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
 
-      <article className="record-sheet">
-        <section className="section">
-          <h2 className="section-title">{t('record.aim', lang)}</h2>
-          <p className="body-text">{t('record.aimText', lang)}</p>
+      {/* Only on paper: a line for the student's name and the date of the run. */}
+      <p className="print-only print-meta">
+        <span>{t('record.name', lang)}: ______________________</span>
+        <span>
+          {t('record.date', lang)}: {new Date().toLocaleDateString()}
+        </span>
+      </p>
+
+      <article className="sheet-paper">
+        <section>
+          <h2>{t('record.aim', lang)}</h2>
+          <p>{t('record.aimText', lang)}</p>
         </section>
-
-        <section className="section">
-          <h2 className="section-title">{t('record.apparatus', lang)}</h2>
-          <p className="body-text">{t('record.apparatusText', lang)}</p>
+        <section>
+          <h2>{t('record.apparatus', lang)}</h2>
+          <p>{t('record.apparatusText', lang)}</p>
         </section>
-
-        <section className="section">
-          <h2 className="section-title">{t('record.observations', lang)}</h2>
-          <table className="obs">
+        <section>
+          <h2>{t('record.observations', lang)}</h2>
+          <table className="obs5">
+            <thead>
+              <tr>
+                {cells.map(([k]) => (
+                  <th key={k} scope="col">
+                    {k}
+                  </th>
+                ))}
+              </tr>
+            </thead>
             <tbody>
               <tr>
-                <th scope="row">L</th>
-                <td>{run.settings.lengthM.toFixed(2)}&nbsp;m</td>
-              </tr>
-              <tr>
-                <th scope="row">T</th>
-                <td>{ok ? <>{result.periodS.toFixed(3)}&nbsp;s</> : '–'}</td>
-              </tr>
-              <tr>
-                <th scope="row">θ₀</th>
-                <td>{ok ? `${result.theta0Deg.toFixed(1)}°` : '–'}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('result.gMeasured', lang)}</th>
-                <td>{ok ? <>{result.gMeasured.toFixed(2)}&nbsp;m/s²</> : '–'}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('result.gCorrected', lang)}</th>
-                <td>{ok ? <>{result.gCorrected.toFixed(2)}&nbsp;m/s²</> : '–'}</td>
+                {cells.map(([k, v]) => (
+                  <td key={k}>{v}</td>
+                ))}
               </tr>
             </tbody>
           </table>
         </section>
-
-        <section className="section">
-          <h2 className="section-title">{t('record.result', lang)}</h2>
-          <p className="body-text">
-            g = <strong className="num">
-              {figure(result.gCorrected, 2, ok)}
-              {ok && <>&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}&nbsp;m/s²</>}
-            </strong>
+        <section>
+          <h2>{t('record.result', lang)}</h2>
+          <p>
+            g = <strong className="num">{gText}</strong>
           </p>
         </section>
-
-        <section className="field">
-          <label className="section-title" htmlFor={noteId}>
-            {t('record.interpretation', lang)}
-          </label>
-          <p id={hintId} className="field-hint">
+        <section>
+          <h2>
+            <label htmlFor={noteId}>{t('record.interpretation', lang)}</label>
+          </h2>
+          <p id={hintId} className="text-muted no-print">
             {t('record.interpretationHint', lang)}
           </p>
-          <textarea id={noteId} className="input" value={note} onChange={(e) => onNote(e.target.value)} onBlur={flush} aria-describedby={hintId} />
+          <textarea
+            id={noteId}
+            className="note-box no-print"
+            value={note}
+            onChange={(e) => onNote(e.target.value)}
+            onBlur={flush}
+            aria-describedby={hintId}
+          />
+          {/* A textarea prints cut off; paper gets the text itself, with room to write by hand. */}
+          <p className="print-only print-note">{note}</p>
         </section>
       </article>
 
-      <button type="button" className="btn btn-primary btn-block" onClick={() => {
-          flush();
-          onAgain();
-        }}>
-        {t('result.tryAgain', lang)}
-      </button>
+      <div className="dock no-print">
+        {canShare && (
+          <button type="button" className="btn btn-secondary" onClick={share}>
+            {t('record.share', lang)}
+          </button>
+        )}
+        {canPrint && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              flush();
+              window.print();
+            }}
+          >
+            {t('record.print', lang)}
+          </button>
+        )}
+        {(!canShare || !canPrint) && (
+          <button
+            type="button"
+            className={`btn ${canPrint ? 'btn-secondary' : 'btn-primary'}`}
+            onClick={() => {
+              flush();
+              onAgain();
+            }}
+          >
+            {t('result.tryAgain', lang)}
+          </button>
+        )}
+      </div>
     </main>
   );
 }

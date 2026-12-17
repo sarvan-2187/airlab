@@ -1,5 +1,5 @@
 import type { TierReport } from '@airlab/contracts';
-import { loadLlm, measureSpeed, modelUrl } from './models';
+import { isCached, loadLlm, measureSpeed, modelUrl } from './models';
 
 // navigator.gpu and navigator.deviceMemory are not in TypeScript's DOM lib yet.
 type GpuNavigator = Navigator & {
@@ -9,17 +9,27 @@ type GpuNavigator = Navigator & {
 
 const CACHE_KEY = 'airlab.tier.v1';
 const MIN_TOKENS_PER_SEC = 8; // CONTEXT.md section 9
+/**
+ * The reason when the phone could run a model but none is on the phone
+ * yet. Never cached: once the student agrees and it downloads, the next check
+ * runs the speed test.
+ */
+export const NO_MODEL_DOWNLOADED = 'no model downloaded';
 const SPEED_PROMPT = 'Count from 1 to 20, separated by spaces.'; // about 30 tokens
 
 let pending: Promise<TierReport> | undefined;
 
-/** WebGPU check plus a short speed test; cached after the first call. */
+/**
+ * WebGPU check plus a short speed test; cached after the first call.
+ * It never downloads a model: see download.ts for the student's yes.
+ */
 export function detectTier(): Promise<TierReport> {
   pending ??= (async () => {
     const saved = globalThis.localStorage?.getItem(CACHE_KEY);
     if (saved) return JSON.parse(saved) as TierReport;
     const report = await probe();
-    globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(report));
+    if (report.reason === NO_MODEL_DOWNLOADED) pending = undefined;
+    else globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(report));
     return report;
   })();
   return pending;
@@ -37,25 +47,49 @@ async function probe(): Promise<TierReport> {
   const adapter = await nav.gpu.requestAdapter().catch(() => null);
   if (!adapter) return { tier: 'basic', reason: 'no WebGPU adapter' };
 
-  // Full (Gemma 4 E2B, about 2 GB) is never picked here: plan.md B3.3 turns it
-  // on only after the phone shows 8 tok/s or more, and the 2 GB download needs
-  // the student's yes first. deviceMemory goes in the reason for that decision.
+  // No download here: a model is fetched only after the student's yes
+  // (CONTEXT.md section 9). Full is used only if it is on the phone and passes
+  // the same speed test (plan.md B3.3); otherwise Lite, if it is there.
+  const [full, lite] = await Promise.all([cached('full'), cached('lite')]);
+  if (!full && !lite) return { tier: 'basic', reason: NO_MODEL_DOWNLOADED };
   const memory = nav.deviceMemory ? `${nav.deviceMemory} GB` : 'memory unknown';
+  let fullReason = '';
+  if (full) {
+    const report = await speedTest('full', memory);
+    if (report.tier === 'full') return report;
+    fullReason = `Full: ${report.reason}; `;
+  }
+  if (!lite) return { tier: 'basic', reason: `${fullReason}Lite not downloaded` };
+  const report = await speedTest('lite', memory);
+  return { ...report, reason: fullReason + report.reason };
+}
+
+/** Loads one model and times about 30 tokens. Its tier if fast enough, else Basic. */
+async function speedTest(id: 'lite' | 'full', memory: string): Promise<TierReport> {
+  const name = id === 'full' ? 'Full' : 'Lite';
   let llm;
   try {
-    llm = await loadLlm(modelUrl('lite'));
+    llm = await loadLlm(modelUrl(id));
   } catch (e) {
-    return { tier: 'basic', reason: `Lite model failed to load: ${(e as Error).message}` };
+    return { tier: 'basic', reason: `${name} model failed to load: ${(e as Error).message}` };
   }
   try {
     const { tokensPerSec } = await measureSpeed(llm, SPEED_PROMPT);
     const rounded = Math.round(tokensPerSec * 10) / 10;
     return tokensPerSec >= MIN_TOKENS_PER_SEC
-      ? { tier: 'lite', reason: `speed test ${rounded} tok/s, ${memory}`, tokensPerSec: rounded }
+      ? { tier: id, reason: `speed test ${rounded} tok/s, ${memory}`, tokensPerSec: rounded }
       : { tier: 'basic', reason: `speed test ${rounded} tok/s, below ${MIN_TOKENS_PER_SEC}`, tokensPerSec: rounded };
   } catch (e) {
     return { tier: 'basic', reason: `speed test failed: ${(e as Error).message}` };
   } finally {
     llm.close();
+  }
+}
+
+async function cached(id: 'lite' | 'full'): Promise<boolean> {
+  try {
+    return await isCached(modelUrl(id));
+  } catch {
+    return false; // no Cache Storage (not HTTPS): nothing can be downloaded either
   }
 }

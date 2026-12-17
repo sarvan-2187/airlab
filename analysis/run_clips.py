@@ -34,6 +34,13 @@ MAX_SECONDS = 30.0
 MAX_LOST_FRACTION = 0.10
 MIN_CYCLES = 5
 MAX_RADIUS_VARIATION = 0.05
+RADIUS_ALLOWANCE_PER_COS = 0.4      # extra spread allowed on wide swings, see radius_limit
+
+
+def radius_limit(theta0_deg):
+    """out_of_plane limit: 5% near vertical, 5.4% at 8 deg, 7.4% at 20, 19% at 50.
+    Real in-plane swings spread more when wide; tuned on IRIS and the circling clips."""
+    return MAX_RADIUS_VARIATION + RADIUS_ALLOWANCE_PER_COS * (1 - math.cos(math.radians(theta0_deg)))
 WIDE_RELEASE_DEG = 10.0
 STRONG_RELEASE_DEG = 20.0
 G_RANGE = (9.4, 10.2)
@@ -260,7 +267,8 @@ def find_mistakes(r: Result) -> list:
         add("bob_lost", r.lost_fraction)
     if r.cycles < MIN_CYCLES:
         add("too_few", r.cycles)
-    if r.radius_variation is not None and r.radius_variation > MAX_RADIUS_VARIATION:
+    swing = r.theta0_deg if r.theta0_deg is not None else (r.release_deg or 0.0)
+    if r.radius_variation is not None and r.radius_variation > radius_limit(swing):
         add("out_of_plane", r.radius_variation)
     if r.release_deg is not None and r.release_deg > WIDE_RELEASE_DEG:
         add("wide_release", r.release_deg, "strong" if r.release_deg > STRONG_RELEASE_DEG else "warn")

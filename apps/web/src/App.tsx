@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { analyseRun } from '@airlab/physics';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { WIDE_RELEASE_DEG, analyseRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
@@ -9,12 +9,16 @@ import { Result } from './screens/Result';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
 import { Viva } from './screens/Viva';
-import { DEMO_LENGTH_M } from './camera/demoPendulum';
+import { TabBar } from './components/TabBar';
+import type { Tab } from './components/TabBar';
+import { DEMO_LENGTH_M, DEMO_RELEASE_DEG } from './camera/demoPendulum';
 import { loadAiPref, saveAiPref } from './state/ai';
+import { clearDecline } from './state/aiDownload';
 import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
+import { matchBrowserBars } from './state/theme';
 import type { Settings } from './state/settings';
 
 /** The run before this one, when the student pressed Swing again: for the before and after card. */
@@ -23,7 +27,7 @@ type Analysed = { runId: string; run: RecordedRun; result: RunResult; previous?:
 
 type MainScreen =
   | { name: 'setup' }
-  | { name: 'live'; settings: Settings }
+  | { name: 'live'; settings: Settings; video?: File }
   | ({ name: 'result' } & Analysed)
   | ({ name: 'viva' } & Analysed)
   | ({ name: 'record' } & Analysed);
@@ -43,12 +47,27 @@ export function App() {
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
   const [screen, setScreen] = useState<Screen>(() => firstScreen(saved));
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
+  /** The latest analysed run, so the bottom bar can reach its result, viva and record. */
+  const [latest, setLatest] = useState<Analysed | null>(null);
 
   // CONTEXT.md section 9: the phone check runs on first launch and is cached.
   // Skipped when the student chose Basic, so no model is downloaded.
   useEffect(() => {
     if (loadAiPref() !== 'basic') detectTier().catch(() => undefined);
   }, []);
+
+  // The phone's status bar takes the colour at the top of the open screen.
+  useEffect(() => {
+    matchBrowserBars();
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    dark.addEventListener('change', matchBrowserBars);
+    return () => dark.removeEventListener('change', matchBrowserBars);
+  }, [screen.name]);
+
+  // Each screen opens at its top, not where the last one was scrolled to.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
 
   // Set by Swing again; cleared when the student goes back to Setup.
   const againFrom = useRef<Previous | null>(null);
@@ -60,13 +79,15 @@ export function App() {
     againFrom.current = { run: a.run, result: a.result };
     // In the demo the student "fixes" the release: a wide run is followed by a careful one.
     const { settings } = a.run;
-    setScreen({ name: 'live', settings: settings.demo === 'wide' ? { ...settings, demo: 'careful' } : settings });
+    const wide = settings.demo !== undefined && (settings.demoDeg ?? DEMO_RELEASE_DEG[settings.demo]) > WIDE_RELEASE_DEG;
+    setScreen({ name: 'live', settings: wide ? { ...settings, demo: 'careful', demoDeg: DEMO_RELEASE_DEG.careful } : settings });
   }, []);
   const onRecorded = useCallback((run: RecordedRun) => {
     const result = analyseRun(run.samples, run.calibration);
     const runId = newRunId();
     const previous = againFrom.current ?? undefined;
     setScreen({ name: 'result', runId, run, result, previous });
+    setLatest({ runId, run, result, previous });
     // Saved in the background; if storage is blocked or full the run still shows.
     saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
   }, []);
@@ -76,6 +97,32 @@ export function App() {
   // The camera test page stays as a developer check (docs/plan.md risk table).
   if (window.location.pathname.replace(/\/+$/, '') === '/camera-test') return <CameraTest />;
 
+  const main = screen.name === 'settings' ? screen.from : screen;
+  const lang =
+    main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
+  const active: Tab = main.name === 'setup' || main.name === 'live' ? 'lab' : main.name === 'result' ? 'runs' : main.name;
+  const pickTab = (tab: Tab) => {
+    if (tab === 'lab') return toSetup();
+    // The tab shows the run on screen, else the latest one.
+    let a: Analysed | null = latest;
+    if ('run' in main) {
+      const { name: _n, ...rest } = main;
+      a = rest;
+    }
+    if (!a) return;
+    if (tab === 'runs') setScreen({ name: 'result', ...a });
+    else if (tab === 'viva') setScreen({ name: 'viva', ...a });
+    else setScreen({ name: 'record', ...a });
+  };
+
+  return (
+    <>
+      {renderScreen()}
+      <TabBar lang={lang} active={active} hasRun={latest !== null} clear={screen.name === 'live'} onPick={pickTab} />
+    </>
+  );
+
+  function renderScreen() {
   switch (screen.name) {
     case 'settings':
       return (
@@ -84,6 +131,7 @@ export function App() {
           pref={aiPref}
           onChange={(p) => {
             saveAiPref(p);
+            if (p !== 'basic') clearDecline();
             setAiPref(p);
           }}
           onBack={() => setScreen(screen.from)}
@@ -93,18 +141,19 @@ export function App() {
       return (
         <Setup
           initial={saved}
+          aiPref={aiPref}
           onSettings={openSettings}
-          onContinue={(settings) => {
+          onContinue={(settings, video) => {
             if (!settings.demo) {
               saveSettings(settings);
               setSaved(settings);
             }
-            setScreen({ name: 'live', settings });
+            setScreen({ name: 'live', settings, video });
           }}
         />
       );
     case 'live':
-      return <Live settings={screen.settings} onRecorded={onRecorded} onBack={toSetup} />;
+      return <Live settings={screen.settings} video={screen.video} onRecorded={onRecorded} onBack={toSetup} />;
     case 'result': {
       const { name: _name, ...a } = screen;
       return (
@@ -115,7 +164,6 @@ export function App() {
           aiPref={aiPref}
           onSettings={openSettings}
           onViva={() => setScreen({ name: 'viva', ...a })}
-          onRecord={() => setScreen({ name: 'record', ...a })}
           onAgain={() => swingAgain(a)}
           onSetup={toSetup}
         />
@@ -144,5 +192,6 @@ export function App() {
         />
       );
     }
+  }
   }
 }

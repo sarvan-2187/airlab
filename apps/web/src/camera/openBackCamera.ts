@@ -42,9 +42,9 @@ function devFake(): DemoKind | undefined {
 }
 
 /** The back camera, or the simulated pendulum in demo mode. */
-export async function openBackCamera(demo?: DemoKind): Promise<MediaStream> {
+export async function openBackCamera(demo?: DemoKind, demoDeg?: number): Promise<MediaStream> {
   const fake = demo ?? devFake();
-  if (fake) return openDemoPendulum(fake);
+  if (fake) return openDemoPendulum(fake, demo ? demoDeg : undefined);
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('no getUserMedia', 'NotFoundError');
   return navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChangeEvent, PointerEvent } from "react";
+import type { PointerEvent } from "react";
 import { t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from "@airlab/physics";
@@ -12,6 +12,7 @@ import {
   supportsFrameCallback,
 } from "../camera/openBackCamera";
 import { releaseDemoBob } from "../camera/demoPendulum";
+import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
 import { analysisSize, fitAnalysisSize } from "../state/run";
@@ -29,7 +30,6 @@ const MARK_OK = "#4ade80";
 const MARK_LOST = "#ff8f85";
 const MARK_GUIDE = "rgba(74, 222, 128, 0.9)";
 const DEG = 180 / Math.PI;
-const GAUGE_MAX_DEG = 45; // the gauge runs 0° to 45°; wider still reads at the end
 
 /** Which band the held bob is in, from the same thresholds the wide_release rule uses. */
 function gaugeZone(angleDeg: number): "good" | "wide" | "tooWide" {
@@ -50,6 +50,8 @@ type Source = "camera" | "video";
 
 type Props = {
   settings: Settings;
+  /** A recorded swing picked on the Lab screen: tracked in place of the camera. */
+  video?: File;
   onRecorded(run: RecordedRun): void;
   onBack(): void;
 };
@@ -94,11 +96,10 @@ function newEngine(): Engine {
   };
 }
 
-export function Live({ settings, onRecorded, onBack }: Props) {
+export function Live({ settings, video, onRecorded, onBack }: Props) {
   const { lang } = settings;
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoUrlRef = useRef<string | null>(null);
   const frameCbRef = useRef<number | null>(null);
@@ -115,7 +116,8 @@ export function Live({ settings, onRecorded, onBack }: Props) {
   const [phase, setPhaseState] = useState<Phase>(() =>
     supportsFrameCallback() ? "starting" : "error",
   );
-  const [source, setSource] = useState<Source>("camera");
+  const [source, setSource] = useState<Source>(video ? "video" : "camera");
+  const videoFileRef = useRef(video);
   const [errorKey, setErrorKey] = useState<StringKey | null>(() =>
     supportsFrameCallback() ? null : "camera.unsupported",
   );
@@ -123,6 +125,8 @@ export function Live({ settings, onRecorded, onBack }: Props) {
   const tickRef = useRef<VideoFrameRequestCallback | null>(null);
   const [notice, setNotice] = useState<StringKey | null>(null);
   const [size, setSize] = useState({ width: 320, height: 240 });
+  /** Demo only: the 3D view, shown once the pivot and bob are set (taps need the flat view). */
+  const [view, setView] = useState<"2d" | "3d">("3d");
   const [live, setLive] = useState(NO_READING);
 
   const setPhase = useCallback((p: Phase) => {
@@ -364,7 +368,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     if (!video || !supportsFrameCallback()) return;
     const gen = sourceGen.current;
     try {
-      const stream = await openBackCamera(settingsRef.current.demo);
+      const stream = await openBackCamera(settingsRef.current.demo, settingsRef.current.demoDeg);
       if (gen !== sourceGen.current) {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
@@ -417,23 +421,16 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     setPhase("starting");
   }
 
-  function onPickVideo(ev: ChangeEvent<HTMLInputElement>) {
-    const file = ev.currentTarget.files?.[0];
-    ev.currentTarget.value = ""; // so the same file can be picked again
-    if (!file) return;
-    switchTo("video");
-    void startVideo(file);
-  }
-
   function onUseCamera() {
     switchTo("camera");
     void startCamera();
   }
 
   useEffect(() => {
-    void startCamera();
+    if (videoFileRef.current) void startVideo(videoFileRef.current);
+    else void startCamera();
     return closeSource;
-  }, [startCamera, closeSource]);
+  }, [startCamera, startVideo, closeSource]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -527,40 +524,49 @@ export function Live({ settings, onRecorded, onBack }: Props) {
   else if (phase === "recording")
     status = { key: "live.recording", tone: "rec" };
   const tapping = phase === "tapPivot" || phase === "tapBob";
+  const calibrated = phase === "ready" || phase === "recording";
+  const show3d = Boolean(settings.demo) && view === "3d" && calibrated;
+
+  const zoneNow = live.angleDeg === null ? null : gaugeZone(live.angleDeg);
+  let note: { text: string; tone?: string } = {
+    text: `${live.msPerFrame.toFixed(1)} ms · ${live.fps.toFixed(0)} fps`,
+  };
+  if (phase === "ready" && zoneNow) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneNow };
+  else if (show3d) note = { text: t("demo.view3dHint", lang) };
+  else if (settings.demo) note = { text: t("demo.banner", lang) };
 
   return (
-    <main className="live" lang={lang}>
-      <div className="live-bar">
-        {phase !== "recording" ? (
-          <button type="button" className="btn btn-quiet" onClick={onBack}>
-            <Icon name="back" />
-            {t("common.back", lang)}
-          </button>
+    <main className={`live${show3d ? " live-3d" : ""}`} lang={lang}>
+      {show3d && <Demo3D lang={lang} />}
+      <div className="topbar">
+        {phase === "recording" ? (
+          <span className="pill rec-pill">
+            <span className="dot" aria-hidden="true" />
+            {t(settings.demo ? "live.demoTag" : "live.recording", lang)}
+          </span>
         ) : (
-          <span />
-        )}
-        {(phase === "tapBob" || phase === "ready") && (
-          <button type="button" className="btn btn-quiet" onClick={recalibrate}>
-            {t("live.recalibrate", lang)}
+          <button type="button" className="round" onClick={onBack} aria-label={t("common.back", lang)}>
+            <Icon name="back" />
           </button>
+        )}
+        {settings.demo && (
+          <div className="seg" role="group" aria-label={t("demo.viewLabel", lang)}>
+            {(["2d", "3d"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} disabled={!calibrated} onClick={() => setView(v)}>
+                {t(v === "2d" ? "demo.view2d" : "demo.view3d", lang)}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
-      <div>
-        {settings.demo && <p className="demo-tag">{t("demo.banner", lang)}</p>}
-        <div aria-live="polite">
-          {status && (
-            <p
-              className={`status${status.tone === "error" ? " status-error" : ""}${status.tone === "rec" ? " status-rec" : ""}`}
-            >
-              {status.tone === "error" && <Icon name="alert" />}
-              {status.tone === "rec" && (
-                <span className="rec-dot" aria-hidden="true" />
-              )}
-              {t(status.key, lang)}
-            </p>
-          )}
-        </div>
+      <div aria-live="polite">
+        {status && status.tone !== "rec" && (
+          <p className={`pill status-pill${status.tone === "error" ? " is-error" : ""}`}>
+            {status.tone === "error" && <Icon name="alert" />}
+            {t(status.key, lang)}
+          </p>
+        )}
       </div>
 
       <div className="stage-wrap">
@@ -569,6 +575,8 @@ export function Live({ settings, onRecorded, onBack }: Props) {
           style={{
             aspectRatio: `${size.width} / ${size.height}`,
             ["--ar" as string]: size.width / size.height,
+            // Hidden, not removed, in 3D: the tracker still reads this view.
+            visibility: show3d ? "hidden" : "visible",
           }}
         >
           <video ref={videoRef} className="stage-layer" playsInline muted onEnded={() => finishRecording("done")} />
@@ -587,11 +595,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
                   {t(errorKey, lang)}
                 </Notice>
                 {source === "camera" && errorKey !== "camera.unsupported" && (
-                  <button
-                    type="button"
-                    className="btn btn-panel btn-block"
-                    onClick={onUseCamera}
-                  >
+                  <button type="button" className="btn btn-primary btn-block" onClick={onUseCamera}>
                     {t("common.retry", lang)}
                   </button>
                 )}
@@ -601,108 +605,55 @@ export function Live({ settings, onRecorded, onBack }: Props) {
         </div>
       </div>
 
-      {phase === "ready" && live.angleDeg !== null && (
-        <div className={`readout gauge gauge-${gaugeZone(live.angleDeg)}`}>
-          <div>
-            <p className="readout-label">{t("gauge.label", lang)}</p>
-            <p className="readout-value">
-              {Math.round(live.angleDeg)}
-              <span className="unit">°</span>
-            </p>
+      {phase !== "error" ? (
+        <section className="lcard" aria-label={t("live.swings", lang)}>
+          <div className="stat">
+            <span className="label">{t("live.swings", lang)}</span>
+            <span className="stat-value">
+              {live.swings}/{TARGET_SWINGS}
+            </span>
           </div>
-          <div className="gauge-track" aria-hidden="true">
-            <span className="gauge-ok" style={{ width: `${(WIDE_RELEASE_DEG / GAUGE_MAX_DEG) * 100}%` }} />
-            <span
-              className="gauge-mark"
-              style={{ left: `${(Math.min(live.angleDeg, GAUGE_MAX_DEG) / GAUGE_MAX_DEG) * 100}%` }}
-            />
+          <div className={`stat${phase === "ready" && zoneNow ? ` stat-${zoneNow}` : ""}`}>
+            <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
+            <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
           </div>
-          <p className="gauge-hint" aria-live="polite">
-            {t(`gauge.${gaugeZone(live.angleDeg)}`, lang)}
+          <div className="stat">
+            <span className="label">{t("live.period", lang)}</span>
+            <span className="stat-value">{live.periodS === null ? "–" : `${live.periodS.toFixed(2)} s`}</span>
+          </div>
+          <div className="progress" aria-hidden="true">
+            <span style={{ width: `${(Math.min(live.swings, TARGET_SWINGS) / TARGET_SWINGS) * 100}%` }} />
+          </div>
+          <p className={`lcard-note${note.tone ? ` ${note.tone}` : ""}`} aria-live={note.tone ? "polite" : undefined}>
+            {note.text}
           </p>
-        </div>
-      )}
-      {phase !== "error" && !(phase === "ready" && live.angleDeg !== null) && (
-        <div className="readout">
-          <div>
-            <p className="readout-label">{t("live.swings", lang)}</p>
-            <p className="readout-value">
-              {live.swings}
-              <span className="of"> / {TARGET_SWINGS}</span>
-            </p>
-            <div className="ticks" aria-hidden="true">
-              {Array.from({ length: TARGET_SWINGS }, (_, i) => (
-                <span key={i} className={i < live.swings ? "on" : undefined} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="readout-label">{t("live.period", lang)}</p>
-            <p className="readout-value small">
-              {live.periodS === null ? "–" : live.periodS.toFixed(2)}
-              {live.periodS !== null && <span className="unit">&nbsp;s</span>}
-            </p>
-          </div>
-          <p
-            className="diag"
-            aria-label={`${t("cameraTest.msPerFrame", lang)} ${live.msPerFrame.toFixed(1)} ms, ${t("cameraTest.fps", lang)} ${live.fps.toFixed(0)}`}
-          >
-            {live.msPerFrame.toFixed(1)}&nbsp;ms · {live.fps.toFixed(0)}
-            &nbsp;fps
-          </p>
-        </div>
+        </section>
+      ) : (
+        <span />
       )}
 
-      <div className="live-actions">
-        {phase === "recording" && (
-          <button
-            type="button"
-            className="btn btn-panel btn-block"
-            onClick={() => finishRecording("done")}
-          >
-            {t("live.stop", lang)}
+      <div className={`live-actions${phase === "tapBob" || phase === "ready" ? " with-round" : ""}`}>
+        {phase === "recording" ? (
+          <button type="button" className="btn btn-danger btn-block" onClick={() => finishRecording("done")}>
+            <span className="stop-sq" aria-hidden="true" />
+            {t("live.stopAnalyse", lang)}
           </button>
-        )}
-        {phase !== "recording" && phase !== "error" && (
+        ) : (
           <button
             type="button"
-            className="btn btn-panel btn-block"
+            className="btn btn-primary btn-block"
             disabled={phase !== "ready"}
             onClick={() => void startRecording()}
           >
             {t("live.start", lang)}
           </button>
         )}
-        {errorKey !== "camera.unsupported" && (
-          // Hidden, not removed, during a run: the picture must not change size while it is tracked.
-          <div
-            className="live-source"
-            style={{ visibility: phase === "recording" ? "hidden" : "visible" }}
-          >
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => fileRef.current?.click()}
-            >
-              {t("live.useVideo", lang)}
-            </button>
-            {source === "video" && (
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={onUseCamera}
-              >
-                {t("cameraTest.start", lang)}
-              </button>
-            )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="video/mp4"
-              hidden
-              onChange={onPickVideo}
-            />
-          </div>
+        {(phase === "tapBob" || phase === "ready") && (
+          <button type="button" className="round" onClick={recalibrate} aria-label={t("live.recalibrate", lang)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8" />
+            </svg>
+          </button>
         )}
       </div>
     </main>
