@@ -12,6 +12,7 @@
     "playground": "vite playground --host"
   },
   "dependencies": {
+    "@airlab/content": "*",
     "@airlab/contracts": "*",
     "@mediapipe/tasks-genai": "^0.10.30"
   },
