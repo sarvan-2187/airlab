@@ -117,11 +117,11 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 ### Track B (prompt B1)
 
-- [ ] **B1.1 Python reference pipeline.** `analysis/run_clips.py` as prompt B1 task 1, run on the synthetic clips; `results.csv`; fixtures exported to `packages/physics/test/fixtures/`.
+- [x] **B1.1 Python reference pipeline.** `analysis/run_clips.py` as prompt B1 task 1, run on the synthetic clips; `results.csv`; fixtures exported to `packages/physics/test/fixtures/`.
   Done when: on the synthetic 10° clip, corrected g is within 0.5% of the value used to render it, and the 45° clip is flagged `wide_release`.
-- [ ] **B1.2 Physics core.** `period.ts` (zero crossings, interpolated), `correction.ts` (AGM, five iterations), θ₀ as the mean per-cycle peak, g measured and corrected. Test first.
+- [x] **B1.2 Physics core.** `period.ts` (zero crossings, interpolated), `correction.ts` (AGM, five iterations), θ₀ as the mean per-cycle peak, g measured and corrected. Test first.
   Done when: Vitest passes AGM² at 5°, 10°, 45°, 60° against the `CONTEXT.md` table (0.999, 0.996, 0.925, 0.868), the period from a synthetic sine, and the interpolation test.
-- [ ] **B1.3 Mistake rules and real `analyseRun`.** `rules.ts` in the order `bob_lost`, `too_few`, `out_of_plane`, `wide_release`, `length_suspect`; `analyseRun.ts` replaces the stub, same signature.
+- [x] **B1.3 Mistake rules and real `analyseRun`.** `rules.ts` in the order `bob_lost`, `too_few`, `out_of_plane`, `wide_release`, `length_suspect`; `analyseRun.ts` replaces the stub, same signature.
   Done when: each rule has a firing and a not-firing test, rule order is tested, fixtures match Python within 0.5% for g and exactly for the main mistake, and `analyseRun` runs under 200 ms on a 30 s series.
 - [ ] **B1.4 Morpheus external check.** Prompt B1 task 3. Licence first: stop if it does not allow this use.
   Done when: `analysis/morpheus/report.md` shows lost-frame share, release-angle order, and corrected period spread against raw period spread.

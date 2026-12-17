@@ -1,0 +1,20 @@
+{
+  "clip": "synth_L0.50m_30deg.mp4",
+  "lengthM": 0.5,
+  "pivot": {
+    "x": 160.0,
+    "y": 20.0
+  },
+  "bobHsv": [
+    15,
+    255,
+    255
+  ],
+  "truth": {
+    "g": 9.81,
+    "releaseDeg": 30.0,
+    "periodS": 1.443198,
+    "pxPerM": 190.0,
+    "fps": 30
+  }
+}

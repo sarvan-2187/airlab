@@ -14,7 +14,10 @@ pip install -r requirements.txt
 ```bash
 python run_clips.py      # every clip with a file in calib/; writes results.csv and prints the metrics
 python -m unittest       # tests; renders the synthetic clips if they are missing
+python export_fixtures.py  # writes packages/physics/test/fixtures/*.json for the TypeScript parity tests
 ```
+
+Rerun `export_fixtures.py` whenever `run_clips.py` or a threshold changes, then `npm test -w packages/physics`. The TypeScript must match within 0.5% for g and exactly for the mistakes.
 
 `run_clips.py` tracks the bob at 320×240, finds the period from interpolated zero crossings, corrects g for the release angle and applies the five rules in `CONTEXT.md` section 8. Like the app, it stops at 10 full swings or 30 s.
 
