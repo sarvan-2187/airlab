@@ -4,13 +4,14 @@ Instructions for coding agents (Claude Code and others) working on AirLab. Read 
 
 ## Two parallel tracks
 
-Two Claude Code accounts work at the same time, on separate machines, in separate folders.
+Three Claude Code accounts work at the same time, on separate machines, in separate folders (split agreed Dec 17; prompts in `docs/prompts-3-accounts.md`).
 
 | Track | Account | Owns | Builds |
 | --- | --- | --- | --- |
 | **App** | Account A | `apps/web/` | Screens, camera, tracking, PWA, Vercel deploy, Capacitor APK |
-| **Core** | Account B | `packages/physics/`, `packages/ai/`, `packages/content/`, `analysis/` | Physics engine, mistake rules, AI tiers and voice, copy and viva bank, Python reference and accuracy |
-| Shared | Both, by agreement | `packages/contracts/`, root config, `docs/` | Types, mocks, workspace config, plans |
+| **Core: physics** | Account B | `packages/physics/`, `analysis/` | Physics engine, mistake rules, Python reference, datasets and accuracy |
+| **Core: AI and content** | Account C (from Dec 17) | `packages/ai/`, `packages/content/` | AI tiers and voice, copy and viva bank |
+| Shared | All accounts, by agreement | `packages/contracts/`, root config, `docs/` | Types, mocks, workspace config, plans |
 
 **The rule that makes this work:** each track writes only inside its own folders. The two tracks meet only through `packages/contracts/`. The App track never imports a package's internals, only its public `src/index.ts`.
 
