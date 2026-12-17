@@ -1,0 +1,23 @@
+{
+ "_note": "Pivot taps: where the strings leave the clamp, read by eye from frame 1500 of the 640x360 transcode (x, y in 640x360 pixels). check.py converts them to the 320x180 analysis frame.",
+ "iris_p20_01": [342, 32],
+ "iris_p20_02": [332, 33],
+ "iris_p20_03": [333, 33],
+ "iris_p20_04": [324, 34],
+ "iris_p20_05": [323, 36],
+ "iris_p20_06": [335, 35],
+ "iris_p20_07": [338, 35],
+ "iris_p20_08": [337, 36],
+ "iris_p20_09": [336, 37],
+ "iris_p20_10": [337, 38],
+ "iris_p45_01": [344, 20],
+ "iris_p45_02": [338, 25],
+ "iris_p45_03": [336, 27],
+ "iris_p45_04": [333, 30],
+ "iris_p45_05": [336, 30],
+ "iris_p45_06": [342, 34],
+ "iris_p45_07": [345, 38],
+ "iris_p45_08": [344, 39],
+ "iris_p45_09": [341, 38],
+ "iris_p45_10": [342, 39]
+}

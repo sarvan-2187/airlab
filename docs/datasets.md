@@ -25,32 +25,25 @@ The bob-and-wire problem with the virtual pendulum does not apply here: the trac
 
 ## How to use IRIS
 
-1. Download only the single-pendulum folders, not all 28 GB:
-   ```bash
-   pip install huggingface_hub
-   huggingface-cli download rasulkhanbayov/IRIS --repo-type dataset \
-     --include "Pendulum/pendulum_20/*" "Pendulum/pendulum_45/*" "Pendulum/parameters.json" \
-     --local-dir analysis/clips/iris
-   ```
-   Add `pendulum_90` later; 90° is far outside the student range but good for the correction test.
-2. The clips are 4K and 16:9. `run_clips.py` already scales a non-4:3 clip to fit 320×240 (so 320×180). Give the pivot and the bob tap in that frame.
-3. Each clip is about 150 s; the app stops at 10 swings or 30 s. Cut several 30 s windows per clip, so one clip gives a large-angle run (start) and smaller-angle runs (later, as it dies down).
-4. True g: use the value IRIS reports, or 9.81 m/s² if it gives none, and say which in `analysis/metrics.md`.
-5. Expected labels: `pendulum_20` first window → `wide_release` (warn), `pendulum_45` → `wide_release` (strong). Late windows as the swing dies below 10° → `none`.
-6. Never commit the clips. Credit IRIS in the README. CC BY-NC means non-commercial only; a hackathon prototype is fine, a paid product later is not.
+Done in B-2 (Dec 17). Results in `analysis/iris/report.md`; steps in `analysis/README.md`.
+
+1. Each take is about 650 MB at 4K. Download one at a time and transcode to 640×360 (`ffmpeg -vf scale=640:360:flags=area -c:v libx264 -crf 16`), then delete the 4K file. Twenty takes need about 70 MB after transcoding.
+2. The camera moved between takes, so each take has its own pivot tap in `analysis/iris/taps.json`, read from `analysis/iris/sheet.py`.
+3. Each take gives four runs: 1 s before the release, then every 30 s as the swing dies down.
+
+What it showed:
+
+- **Tracking works on real footage:** at most 0.1% of frames lost in 80 runs from 20 takes.
+- **The correction works, but not perfectly, on a real rope:** inside one take, raw g changes 4.4% as the swing dies down, corrected g 1.1% (median of 20 takes).
+- **Absolute g reads about 4% low with the listed 0.50 m** (median 9.44 m/s²). The length that fits a normal g is 0.519 m, so the 0.50 m is probably not measured to the centre of the ball. This is the student mistake `length_suspect` is for. IRIS cannot prove absolute g; only our own runs, measured to the centre of the bob, can.
+- **Release angles read above the setting** (mean 25.4° for "20°", 49.8° for "45°").
+- **`out_of_plane` fires on 16 of 80 runs, nearly all wide swings,** because the pivot-to-bob distance varies up to 9.4% there. On a real 45° release it can take the place of `wide_release` as the main mistake. **This is a demo risk:** settle it when tuning the 5% limit (B-4).
 
 ## Synthetic mistake clips (for the rules)
 
 The 26 filmed clips cannot be made without a pendulum. `analysis/make_synthetic.py` already simulates the real equation of motion. Extend it so each rule has clips:
 
-| Rule | How to fake it |
-| --- | --- |
-| `wide_release` | Already: angles 20°, 30°, 45° at 0.5 m and 1.0 m |
-| `too_few` | Bob stops (held still) after 3 swings |
-| `out_of_plane` | Add a small sideways swing so the bob traces an ellipse; or squash the x axis to mimic a phone turned 30° |
-| `bob_lost` | Dim the frame, add noise, or put orange patches on the wall |
-| `length_suspect` | Copy a clean calibration file with `lengthM` + 0.10 |
-| Clean | 5° and 8° at both lengths, with sensor noise and slight blur |
+Done in B-2: `python make_synthetic.py --mistakes` renders a labelled clip for every rule (table in `analysis/README.md`). On Dec 17, 17 of 20 synthetic clips got the right main mistake. The misses: the clean 10° clip (the known false alarm) and both phone-turned clips (the rule cannot see a turned phone).
 
 Synthetic results test the code. Report them separately and never in the pitch line as real accuracy.
 

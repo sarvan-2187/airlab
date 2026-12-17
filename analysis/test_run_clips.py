@@ -1,5 +1,6 @@
 """Tests for run_clips.py. Run from analysis/: python -m unittest"""
 
+import csv
 import json
 import math
 import unittest
@@ -176,3 +177,19 @@ class SyntheticVideo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MistakeSet(unittest.TestCase):
+    def test_every_rule_has_clips_and_names_are_unique(self):
+        names = [syn.clip_name(L, d, v, n) for L, d, v, n, _ in syn.MISTAKE_SET]
+        self.assertEqual(len(names), len(set(names)))
+        labels = {label for *_, label in syn.MISTAKE_SET}
+        self.assertTrue({"none", "too_few", "out_of_plane", "wide_release", "bob_lost"} <= labels)
+        for _, _, variant, _, _ in syn.MISTAKE_SET:
+            self.assertIn(variant, syn.VARIANTS)
+
+    def test_mistake_set_is_in_labels_csv(self):
+        with open(rc.LABELS, newline="", encoding="utf-8") as f:
+            rows = {r["clip"]: r["mistake"] for r in csv.DictReader(f)}
+        for L, d, v, n, label in syn.MISTAKE_SET:
+            self.assertEqual(rows.get(syn.clip_name(L, d, v, n)), label)

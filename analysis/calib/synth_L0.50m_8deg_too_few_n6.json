@@ -1,0 +1,26 @@
+{
+  "clip": "synth_L0.50m_8deg_too_few_n6.mp4",
+  "lengthM": 0.5,
+  "pivot": {
+    "x": 160.0,
+    "y": 20.0
+  },
+  "bobHsv": [
+    15,
+    254,
+    253
+  ],
+  "bob": {
+    "x": 173.22,
+    "y": 114.08
+  },
+  "truth": {
+    "variant": "too_few",
+    "noise": 6,
+    "g": 9.81,
+    "releaseDeg": 8,
+    "periodS": 1.420234,
+    "pxPerM": 190.0,
+    "fps": 30
+  }
+}
