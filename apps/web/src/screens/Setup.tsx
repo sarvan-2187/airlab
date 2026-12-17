@@ -4,6 +4,7 @@ import { t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
 import { DEMO_LENGTH_M } from '../camera/demoPendulum';
 import type { DemoKind } from '../camera/demoPendulum';
+import { AiDownload } from '../components/AiDownload';
 import { Icon } from '../components/Icon';
 import { LANGS, parseLengthM } from '../state/settings';
 import type { Settings } from '../state/settings';
@@ -12,6 +13,8 @@ type Props = {
   initial: Partial<Settings>;
   onContinue(settings: Settings): void;
   onSettings(): void;
+  /** False when the student chose Basic: then no download is offered. */
+  aiEnabled: boolean;
 };
 
 const DEMOS: readonly DemoKind[] = ['wide', 'careful'];
@@ -31,7 +34,7 @@ function PlacementDrawing() {
   );
 }
 
-export function Setup({ initial, onContinue, onSettings }: Props) {
+export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
   const demoId = useId();
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? String(initial.lengthM) : '');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
@@ -63,6 +66,8 @@ export function Setup({ initial, onContinue, onSettings }: Props) {
         </div>
         <h1 className="title">{t('setup.title', lang)}</h1>
       </header>
+
+      <AiDownload lang={lang} enabled={aiEnabled} />
 
       <form className="section" style={{ gap: 'var(--s-6)' }} onSubmit={submit} noValidate>
         <div className="field">

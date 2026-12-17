@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { detectTier, speak } from '../src/index';
-import { clearTierCache } from '../src/detectTier';
+import { detectTier, liteDownloadOffered, speak } from '../src/index';
+import { clearTierCache, LITE_NOT_DOWNLOADED } from '../src/detectTier';
 import { listVoices, pickVoice } from '../src/speech';
 
 afterEach(() => {
@@ -20,6 +20,26 @@ describe('detectTier', () => {
     await expect(detectTier()).resolves.toEqual({ tier: 'basic', reason: 'no WebGPU adapter' });
     await detectTier();
     expect(requestAdapter).toHaveBeenCalledTimes(1);
+  });
+
+  it('never downloads the model by itself, and asks again next time', async () => {
+    const requestAdapter = vi.fn(async () => ({}));
+    const fetch = vi.fn(async () => {
+      throw new Error('no download expected');
+    });
+    vi.stubGlobal('navigator', { gpu: { requestAdapter } });
+    vi.stubGlobal('caches', { open: async () => ({ match: async () => undefined }) });
+    vi.stubGlobal('fetch', fetch);
+    await expect(detectTier()).resolves.toEqual({ tier: 'basic', reason: LITE_NOT_DOWNLOADED });
+    await expect(liteDownloadOffered()).resolves.toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+    // Not cached as the final answer: the check runs again after a download.
+    expect(requestAdapter).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers no download when the phone has no WebGPU', async () => {
+    vi.stubGlobal('navigator', {});
+    await expect(liteDownloadOffered()).resolves.toBe(false);
   });
 });
 

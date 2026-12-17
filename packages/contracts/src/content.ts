@@ -147,4 +147,11 @@ export type StringKey =
   | 'compare.correction'
   | 'compare.note'
   | 'result.uncertainty'
-  | 'result.uncertaintyHint';
+  | 'result.uncertaintyHint'
+  | 'ai.download.title'
+  | 'ai.download.body'
+  | 'ai.download.yes'
+  | 'ai.download.no'
+  | 'ai.download.progress'
+  | 'ai.download.failed'
+  | 'ai.download.done';

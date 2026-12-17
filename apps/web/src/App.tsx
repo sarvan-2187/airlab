@@ -11,6 +11,7 @@ import { Setup } from './screens/Setup';
 import { Viva } from './screens/Viva';
 import { DEMO_LENGTH_M } from './camera/demoPendulum';
 import { loadAiPref, saveAiPref } from './state/ai';
+import { clearDecline } from './state/aiDownload';
 import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
@@ -84,6 +85,7 @@ export function App() {
           pref={aiPref}
           onChange={(p) => {
             saveAiPref(p);
+            if (p !== 'basic') clearDecline();
             setAiPref(p);
           }}
           onBack={() => setScreen(screen.from)}
@@ -93,6 +95,7 @@ export function App() {
       return (
         <Setup
           initial={saved}
+          aiEnabled={aiPref !== 'basic'}
           onSettings={openSettings}
           onContinue={(settings) => {
             if (!settings.demo) {

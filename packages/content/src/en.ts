@@ -136,6 +136,13 @@ export const EN: Record<StringKey, string> = {
   'compare.note': 'A smaller swing needs a smaller correction, so measured g lands closer to the true value.',
   'result.uncertainty': 'Uncertainty in g',
   'result.uncertaintyHint': 'From 1 mm on the string length and how much your swings differ in time.',
+  'ai.download.title': 'Add the AI helper?',
+  'ai.download.body': 'It explains your result in plain words. It is a 700 MB download, only once, and then it works offline. Use Wi-Fi.',
+  'ai.download.yes': 'Download 700 MB',
+  'ai.download.no': 'Not now',
+  'ai.download.progress': 'Downloading the AI helper',
+  'ai.download.failed': 'The download stopped. Check your connection and try again.',
+  'ai.download.done': 'The AI helper is ready.',
 };
 
 /** The viva questions. Which option is right is set once for all languages, in viva.ts. */
