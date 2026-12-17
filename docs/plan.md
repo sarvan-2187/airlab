@@ -282,7 +282,7 @@ Added to the prototype on Dec 17. Requirements: `docs/PRD.md` section 6.7. Promp
 
 - [x] **B-6 L–T² fit.** N5, N6 and N7. Done when: tests pass and `analysis/lt2.md` holds the precision table.
 - [ ] **B-7 Graph screen.** N5 to N8. Done when: three saved runs at different lengths draw a graph on the phone.
-- [ ] **B-8 Show the working.** N10. Done when: the printed figures give the same g by hand.
+- [x] **B-8 Show the working.** N10. Done when: the printed figures give the same g by hand.
 
 ### Account A
 

@@ -6,6 +6,7 @@ import { isNativeApp } from './state/platform';
 import { applyTheme, loadTheme } from './state/theme';
 import './index.css';
 import './ui.css';
+import './graph.css';
 
 // The service worker caches the app so a second visit works offline.
 // Skipped in dev (no worker is built) and inside the Android app.

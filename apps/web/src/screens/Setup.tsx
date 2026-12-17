@@ -20,6 +20,8 @@ type Props = {
   /** video: a recorded swing the student picked instead of the camera. */
   onContinue(settings: Settings, video?: File): void;
   onSettings(): void;
+  /** Opens the L–T² graph from saved runs. */
+  onGraph(): void;
   aiPref: AiPref;
 };
 
@@ -63,7 +65,7 @@ function LabScene() {
   );
 }
 
-export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
+export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Props) {
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
   const [source, setSource] = useState<Source>('camera');
@@ -235,6 +237,10 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
             </div>
           )}
         </section>
+
+        <button type="button" className="link-btn graph-open" onClick={onGraph}>
+          {t('graph.open', lang)}
+        </button>
 
         <input ref={fileRef} type="file" accept="video/mp4" hidden onChange={onPickVideo} />
         <div className="dock">

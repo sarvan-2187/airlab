@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { t } from '@airlab/content';
+import { t, workingSteps } from '@airlab/content';
 import type { RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
@@ -85,6 +85,8 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
     [t('result.gCorrected', lang), ok ? result.gCorrected.toFixed(2) : '–'],
   ];
 
+  const working = workingSteps(result, run.settings.lengthM);
+
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const canPrint = !isNativeApp(); // the Android WebView ignores window.print()
 
@@ -95,6 +97,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
       run.settings.demo ? t('demo.banner', lang) : '',
       `${t('record.aim', lang)}: ${t('record.aimText', lang)}`,
       ...cells.map(([k, v]) => `${k}: ${v}`),
+      ...(working.length ? [t('working.title', lang), ...working.map((w) => `${w.label}: ${w.line}`)] : []),
       `${t('record.result', lang)}: g = ${gText}`,
       note ? `${t('record.interpretation', lang)}: ${note}` : '',
     ].filter(Boolean);
@@ -159,6 +162,19 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
             </tbody>
           </table>
         </section>
+        {working.length > 0 && (
+          <section>
+            <h2>{t('working.title', lang)}</h2>
+            <ol className="working">
+              {working.map((w) => (
+                <li key={w.label}>
+                  <span className="text-muted">{w.label}</span>
+                  <span className="num">{w.line}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         <section>
           <h2>{t('record.result', lang)}</h2>
           <p>

@@ -1,0 +1,29 @@
+/* L–T² graph screen. Uses the tokens in ui.css and index.css only. */
+.lt-chart { margin: 0; }
+.lt-chart svg { display: block; width: 100%; height: auto; }
+.lt-grid { stroke: var(--track); stroke-width: 1; }
+.lt-axis { stroke: var(--muted-2); stroke-width: 1.5; }
+.lt-tick { font-size: 11px; fill: var(--muted-2); font-variant-numeric: tabular-nums; }
+.lt-label { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.lt-mark { stroke: var(--muted-2); stroke-width: 1; stroke-dasharray: 4 4; }
+.lt-fit { stroke: var(--accent-ink); stroke-width: 2; }
+.lt-point { fill: var(--accent); stroke: var(--sheet); stroke-width: 1.5; }
+.lt-seconds { fill: none; stroke: var(--accent-ink); stroke-width: 2; }
+.graph-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.graph-figures dt { font-size: 12px; font-weight: 600; color: var(--muted-2); }
+.graph-figures dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.graph-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.graph-list label { min-height: 48px; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--track); font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.graph-list li:last-child label { border-bottom: 0; }
+.graph-list input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.graph-list small { color: var(--muted-2); font-size: 13px; }
+.graph-open { align-self: center; }
+@media print {
+  .graph-list, .graph-actions { display: none !important; }
+  .scard, .gcard { box-shadow: none; break-inside: avoid; }
+}
+
+/* The working on the practical record (B-8). */
+.working { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.working li { display: flex; flex-direction: column; gap: 1px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.working .text-muted { font-size: 12px; }

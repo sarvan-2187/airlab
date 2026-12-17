@@ -61,3 +61,9 @@ export async function saveInterpretation(id: string, interpretation: string): Pr
   const saved = await getRun(id);
   if (saved) await saveRun({ ...saved, interpretation });
 }
+
+/** Every saved run, newest first. */
+export async function listRuns(): Promise<SavedRun[]> {
+  const all = await request<SavedRun[]>('readonly', (s) => s.getAll() as IDBRequest<SavedRun[]>);
+  return all.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+}

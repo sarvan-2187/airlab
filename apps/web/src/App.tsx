@@ -8,6 +8,7 @@ import { Record } from './screens/Record';
 import { Result } from './screens/Result';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
+import { LengthGraph } from './screens/LengthGraph';
 import { Viva } from './screens/Viva';
 import { TabBar } from './components/TabBar';
 import type { Tab } from './components/TabBar';
@@ -27,6 +28,7 @@ type Analysed = { runId: string; run: RecordedRun; result: RunResult; previous?:
 
 type MainScreen =
   | { name: 'setup' }
+  | { name: 'graph' }
   | { name: 'live'; settings: Settings; video?: File }
   | ({ name: 'result' } & Analysed)
   | ({ name: 'viva' } & Analysed)
@@ -100,7 +102,7 @@ export function App() {
   const main = screen.name === 'settings' ? screen.from : screen;
   const lang =
     main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
-  const active: Tab = main.name === 'setup' || main.name === 'live' ? 'lab' : main.name === 'result' ? 'runs' : main.name;
+  const active: Tab = main.name === 'setup' || main.name === 'live' || main.name === 'graph' ? 'lab' : main.name === 'result' ? 'runs' : main.name;
   const pickTab = (tab: Tab) => {
     if (tab === 'lab') return toSetup();
     // The tab shows the run on screen, else the latest one.
@@ -137,12 +139,15 @@ export function App() {
           onBack={() => setScreen(screen.from)}
         />
       );
+    case 'graph':
+      return <LengthGraph lang={saved.lang ?? 'en'} onBack={toSetup} />;
     case 'setup':
       return (
         <Setup
           initial={saved}
           aiPref={aiPref}
           onSettings={openSettings}
+          onGraph={() => setScreen({ name: 'graph' })}
           onContinue={(settings, video) => {
             if (!settings.demo) {
               saveSettings(settings);

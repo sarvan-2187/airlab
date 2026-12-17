@@ -3,6 +3,8 @@ import { EN } from './en';
 import { explain } from './templates';
 
 export { vivaFor } from './viva';
+export { workingSteps } from './working';
+export type { WorkingStep } from './working';
 
 /** UI text. English for every language: the prototype translates only the viva. */
 export function t(key: StringKey, _lang: Lang = 'en'): string {
