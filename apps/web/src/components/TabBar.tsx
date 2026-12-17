@@ -15,16 +15,18 @@ type Props = {
   active: Tab;
   /** Result, Viva and Record need a finished run. */
   hasRun: boolean;
-  dark?: boolean;
+  /** Nothing scrolls behind the bar on this screen, so the edge needs no blur. */
+  clear?: boolean;
   onPick(tab: Tab): void;
 };
 
 /** The one place to move between screens, always under the thumb (docs/design.md). */
-export function TabBar({ lang, active, hasRun, dark = false, onPick }: Props) {
+export function TabBar({ lang, active, hasRun, clear = false, onPick }: Props) {
   const tabs: Tab[] = ['lab', 'runs', 'viva', 'record'];
   return (
-    <nav className={`tabbar no-print${dark ? ' tabbar-dark' : ''}`} aria-label={t('tab.label', lang)}>
+    <nav className={`tabbar no-print${clear ? ' tabbar-clear' : ''}`} aria-label={t('tab.label', lang)}>
       <div className="tabbar-glass">
+        <span className="tab-lens" style={{ ['--i' as string]: tabs.indexOf(active) }} aria-hidden="true" />
         {tabs.map((tab) => {
           const locked = tab !== 'lab' && !hasRun;
           return (

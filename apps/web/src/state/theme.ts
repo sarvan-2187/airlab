@@ -29,3 +29,10 @@ export function saveTheme(pref: ThemePref): void {
   }
   applyTheme(pref);
 }
+
+/** Colours the browser's own bars like the top of the open screen, so no pale strip shows in the dark. */
+export function matchBrowserBars(): void {
+  const top = document.querySelector('.band, .live, .lab') ?? document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  meta?.setAttribute('content', getComputedStyle(top).backgroundColor);
+}

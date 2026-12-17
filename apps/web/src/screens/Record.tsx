@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '@airlab/content';
 import type { RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
+import { Notice } from '../components/Notice';
 import { getRun, saveInterpretation } from '../state/db';
 import { plusMinus } from '../state/format';
 import { isNativeApp } from '../state/platform';
@@ -91,6 +92,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
     flush();
     const lines = [
       t('record.title', lang),
+      run.settings.demo ? t('demo.banner', lang) : '',
       `${t('record.aim', lang)}: ${t('record.aimText', lang)}`,
       ...cells.map(([k, v]) => `${k}: ${v}`),
       `${t('record.result', lang)}: g = ${gText}`,
@@ -116,6 +118,8 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
         <span className="screen-sub">L = {run.settings.lengthM.toFixed(2)} m</span>
       </header>
       <h1 className="screen-title">{t('record.title', lang)}</h1>
+      {/* Printed and shared too: a simulated run must not pass for a real practical. */}
+      {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
 
       {/* Only on paper: a line for the student's name and the date of the run. */}
       <p className="print-only print-meta">

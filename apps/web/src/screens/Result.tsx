@@ -198,6 +198,7 @@ export function Result({ run, result, previous, onViva, onAgain, onSetup, onSett
         )}
       </header>
       <h1 className="screen-title">{t('result.title', lang)}</h1>
+      {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
 
       <section className="gcard" aria-label={t('result.gCorrected', lang)}>
         <div className="hero-top">
