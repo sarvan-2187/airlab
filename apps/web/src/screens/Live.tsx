@@ -10,6 +10,7 @@ import {
   openBackCamera,
   supportsFrameCallback,
 } from "../camera/openBackCamera";
+import { releaseDemoBob } from "../camera/demoPendulum";
 import { keepScreenOn } from "../camera/wakeLock";
 import { analysisSize } from "../state/run";
 import type { RecordedRun } from "../state/run";
@@ -33,7 +34,12 @@ const MARK_OK = "#4ade80";
 const MARK_LOST = "#ff8f85";
 
 type Phase =
-  "starting" | "tapPivot" | "tapBob" | "ready" | "recording" | "error";
+  | "starting"
+  | "tapPivot"
+  | "tapBob"
+  | "ready"
+  | "recording"
+  | "error";
 
 type Props = {
   settings: Settings;
@@ -293,7 +299,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     if (!video || !supportsFrameCallback()) return;
     const gen = cameraGen.current;
     try {
-      const stream = await openBackCamera();
+      const stream = await openBackCamera(settingsRef.current.demo);
       if (gen !== cameraGen.current) {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
@@ -375,6 +381,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     e.releaseWakeLock = await keepScreenOn();
     e.recording = true;
     setPhase("recording");
+    if (settingsRef.current.demo) releaseDemoBob();
   }
 
   function recalibrate() {
@@ -419,18 +426,21 @@ export function Live({ settings, onRecorded, onBack }: Props) {
         )}
       </div>
 
-      <div aria-live="polite">
-        {status && (
-          <p
-            className={`status${status.tone === "error" ? " status-error" : ""}${status.tone === "rec" ? " status-rec" : ""}`}
-          >
-            {status.tone === "error" && <Icon name="alert" />}
-            {status.tone === "rec" && (
-              <span className="rec-dot" aria-hidden="true" />
-            )}
-            {t(status.key, lang)}
-          </p>
-        )}
+      <div>
+        {settings.demo && <p className="demo-tag">{t("demo.banner", lang)}</p>}
+        <div aria-live="polite">
+          {status && (
+            <p
+              className={`status${status.tone === "error" ? " status-error" : ""}${status.tone === "rec" ? " status-rec" : ""}`}
+            >
+              {status.tone === "error" && <Icon name="alert" />}
+              {status.tone === "rec" && (
+                <span className="rec-dot" aria-hidden="true" />
+              )}
+              {t(status.key, lang)}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="stage-wrap">

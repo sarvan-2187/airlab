@@ -2,6 +2,8 @@ import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
+import { DEMO_LENGTH_M } from '../camera/demoPendulum';
+import type { DemoKind } from '../camera/demoPendulum';
 import { Icon } from '../components/Icon';
 import { LANGS, parseLengthM } from '../state/settings';
 import type { Settings } from '../state/settings';
@@ -11,6 +13,8 @@ type Props = {
   onContinue(settings: Settings): void;
   onSettings(): void;
 };
+
+const DEMOS: readonly DemoKind[] = ['wide', 'careful'];
 
 /** A line drawing of the placement: phone on the left, about 1.5 m from the swing, facing it square on. */
 function PlacementDrawing() {
@@ -28,6 +32,7 @@ function PlacementDrawing() {
 }
 
 export function Setup({ initial, onContinue, onSettings }: Props) {
+  const demoId = useId();
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? String(initial.lengthM) : '');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
   const [showError, setShowError] = useState(false);
@@ -117,6 +122,23 @@ export function Setup({ initial, onContinue, onSettings }: Props) {
           {t('setup.continue', lang)}
         </button>
       </form>
+
+      <section className="section" aria-labelledby={demoId}>
+        <h2 id={demoId} className="field-label">
+          {t('demo.heading', lang)}
+        </h2>
+        <p className="field-hint">{t('demo.hint', lang)}</p>
+        {DEMOS.map((demo) => (
+          <button
+            key={demo}
+            type="button"
+            className="btn btn-secondary btn-block"
+            onClick={() => onContinue({ lengthM: DEMO_LENGTH_M, lang, demo })}
+          >
+            {t(`demo.${demo}`, lang)}
+          </button>
+        ))}
+      </section>
     </main>
   );
 }

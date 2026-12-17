@@ -9,6 +9,7 @@ import { Result } from './screens/Result';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
 import { Viva } from './screens/Viva';
+import { DEMO_LENGTH_M } from './camera/demoPendulum';
 import { loadAiPref, saveAiPref } from './state/ai';
 import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
@@ -27,9 +28,18 @@ type MainScreen =
 
 type Screen = MainScreen | { name: 'settings'; from: MainScreen };
 
+/** A judge's link straight into the demo: /?demo=wide or /?demo=careful. */
+function firstScreen(saved: Partial<Settings>): MainScreen {
+  const demo = new URLSearchParams(window.location.search).get('demo');
+  if (demo === 'wide' || demo === 'careful') {
+    return { name: 'live', settings: { lengthM: DEMO_LENGTH_M, lang: saved.lang ?? 'en', demo } };
+  }
+  return { name: 'setup' };
+}
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'setup' });
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
+  const [screen, setScreen] = useState<Screen>(() => firstScreen(saved));
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
 
   // CONTEXT.md section 9: the phone check runs on first launch and is cached.
@@ -71,8 +81,10 @@ export function App() {
           initial={saved}
           onSettings={openSettings}
           onContinue={(settings) => {
-            saveSettings(settings);
-            setSaved(settings);
+            if (!settings.demo) {
+              saveSettings(settings);
+              setSaved(settings);
+            }
             setScreen({ name: 'live', settings });
           }}
         />

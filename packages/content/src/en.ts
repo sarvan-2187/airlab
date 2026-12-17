@@ -115,4 +115,10 @@ export const EN: Record<StringKey, string> = {
   'record.result': 'Result',
   'record.interpretation': 'Interpretation',
   'record.interpretationHint': 'In your own words, why did your g come out this way? What would you change next time?',
+
+  'demo.heading': 'No pendulum? Try the demo',
+  'demo.hint': 'A simulated 1.00 m pendulum stands in for the camera. You still tap the pivot and the bob, and AirLab measures it like a real one.',
+  'demo.wide': 'Demo: wide release, 45°',
+  'demo.careful': 'Demo: careful release, 8°',
+  'demo.banner': 'Demo: this is a simulated 1.00 m pendulum, not your camera.',
 };

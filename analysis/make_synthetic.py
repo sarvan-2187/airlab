@@ -182,6 +182,7 @@ def render(
             "variant": variant,
             "noise": noise,
             "g": g,
+            "lengthM": length_m,
             "releaseDeg": release_deg,
             "periodS": round(period_s, 6),
             "pxPerM": PX_PER_M * ANALYSIS_SCALE,

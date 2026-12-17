@@ -57,7 +57,7 @@ python make_synthetic.py --length 0.5 --angle 8 --variant circling --noise 6
 | `occluded` | A door frame hides the far end of the swing | `bob_lost` |
 | `dim` | 22% brightness plus sensor noise | `none`: the tracker should still cope |
 
-`--noise` adds sensor noise and a slight blur. The bob colour in the calibration file is sampled from the first frame where the bob is, like the student's tap. For `length_suspect`, copy a clean calibration file and add 0.10 m to `lengthM` (two are in `calib/`, ending `_len10cm`).
+`--noise` adds sensor noise and a slight blur. The bob colour in the calibration file is sampled from the first frame where the bob is, like the student's tap. For `length_suspect`, copy a clean calibration file and add 0.10 m to `lengthM` and leave `truth.lengthM` as the real length (two are in `calib/`, ending `_len10cm`).
 
 **Known limit:** a phone turned 30° is not caught. The pivot-to-bob distance changes only 0.4% at 8° and 3.3% at 30°, under the 5% limit. It does read the angle about 11% small. The two `turned` clips stay labelled `out_of_plane`, so the miss shows in the metrics.
 

@@ -127,4 +127,10 @@ export type StringKey =
   // settings
   | 'settings.title'
   | 'settings.aiTier'
-  | 'settings.language';
+  | 'settings.language'
+  // demo mode: a simulated pendulum instead of the camera
+  | 'demo.heading'
+  | 'demo.hint'
+  | 'demo.wide'
+  | 'demo.careful'
+  | 'demo.banner';

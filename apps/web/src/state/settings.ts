@@ -1,6 +1,8 @@
 import type { Lang } from '@airlab/contracts';
+import type { DemoKind } from '../camera/demoPendulum';
 
-export type Settings = { lengthM: number; lang: Lang };
+/** demo: the run uses the simulated pendulum instead of the camera. Never saved. */
+export type Settings = { lengthM: number; lang: Lang; demo?: DemoKind };
 
 export const LANGS: readonly Lang[] = ['en', 'hi', 'te', 'ta'];
 export const LENGTH_MIN_M = 0.2;
@@ -35,7 +37,7 @@ export function loadSettings(): Partial<Settings> {
 
 export function saveSettings(settings: Settings): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lengthM: settings.lengthM, lang: settings.lang }));
   } catch {
     // Private mode or storage full: the run still works, the settings are just not remembered.
   }

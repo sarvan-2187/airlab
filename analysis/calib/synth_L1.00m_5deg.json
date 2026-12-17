@@ -12,6 +12,7 @@
   ],
   "truth": {
     "g": 9.81,
+    "lengthM": 1.0,
     "releaseDeg": 5,
     "periodS": 2.007022,
     "pxPerM": 190.0,

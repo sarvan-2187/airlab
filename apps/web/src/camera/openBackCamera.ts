@@ -1,5 +1,6 @@
 import type { StringKey } from '@airlab/contracts';
-import { isFakeCameraRequested, openFakePendulum } from './fakePendulum';
+import { openDemoPendulum } from './demoPendulum';
+import type { DemoKind } from './demoPendulum';
 
 // Back camera at 640x480, 30 fps. Errors map to copy keys so the screen can
 // say what went wrong and what to do.
@@ -35,8 +36,15 @@ export function cameraErrorKey(err: unknown): StringKey {
   }
 }
 
-export async function openBackCamera(): Promise<MediaStream> {
-  if (isFakeCameraRequested()) return openFakePendulum();
+/** In dev, ?fake=1 swaps the camera for the wide-release demo pendulum. */
+function devFake(): DemoKind | undefined {
+  return import.meta.env.DEV && new URLSearchParams(window.location.search).get('fake') === '1' ? 'wide' : undefined;
+}
+
+/** The back camera, or the simulated pendulum in demo mode. */
+export async function openBackCamera(demo?: DemoKind): Promise<MediaStream> {
+  const fake = demo ?? devFake();
+  if (fake) return openDemoPendulum(fake);
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('no getUserMedia', 'NotFoundError');
   return navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
 }
