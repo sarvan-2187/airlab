@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyseRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
@@ -17,7 +17,9 @@ import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
 import type { Settings } from './state/settings';
 
-type Analysed = { runId: string; run: RecordedRun; result: RunResult };
+/** The run before this one, when the student pressed Swing again: for the before and after card. */
+type Previous = { run: RecordedRun; result: RunResult };
+type Analysed = { runId: string; run: RecordedRun; result: RunResult; previous?: Previous };
 
 type MainScreen =
   | { name: 'setup' }
@@ -48,11 +50,23 @@ export function App() {
     if (loadAiPref() !== 'basic') detectTier().catch(() => undefined);
   }, []);
 
-  const toSetup = useCallback(() => setScreen({ name: 'setup' }), []);
+  // Set by Swing again; cleared when the student goes back to Setup.
+  const againFrom = useRef<Previous | null>(null);
+  const toSetup = useCallback(() => {
+    againFrom.current = null;
+    setScreen({ name: 'setup' });
+  }, []);
+  const swingAgain = useCallback((a: Analysed) => {
+    againFrom.current = { run: a.run, result: a.result };
+    // In the demo the student "fixes" the release: a wide run is followed by a careful one.
+    const { settings } = a.run;
+    setScreen({ name: 'live', settings: settings.demo === 'wide' ? { ...settings, demo: 'careful' } : settings });
+  }, []);
   const onRecorded = useCallback((run: RecordedRun) => {
     const result = analyseRun(run.samples, run.calibration);
     const runId = newRunId();
-    setScreen({ name: 'result', runId, run, result });
+    const previous = againFrom.current ?? undefined;
+    setScreen({ name: 'result', runId, run, result, previous });
     // Saved in the background; if storage is blocked or full the run still shows.
     saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
   }, []);
@@ -97,11 +111,12 @@ export function App() {
         <Result
           run={a.run}
           result={a.result}
+          previous={a.previous}
           aiPref={aiPref}
           onSettings={openSettings}
           onViva={() => setScreen({ name: 'viva', ...a })}
           onRecord={() => setScreen({ name: 'record', ...a })}
-          onAgain={() => setScreen({ name: 'live', settings: a.run.settings })}
+          onAgain={() => swingAgain(a)}
           onSetup={toSetup}
         />
       );
@@ -125,7 +140,7 @@ export function App() {
           run={a.run}
           result={a.result}
           onBack={() => setScreen({ name: 'result', ...a })}
-          onAgain={() => setScreen({ name: 'live', settings: a.run.settings })}
+          onAgain={() => swingAgain(a)}
         />
       );
     }

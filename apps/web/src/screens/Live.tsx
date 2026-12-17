@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { ChangeEvent, PointerEvent } from "react";
 import { t } from "@airlab/content";
-import type { Sample, StringKey } from "@airlab/contracts";
+import type { StringKey } from "@airlab/contracts";
+import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from "@airlab/physics";
 import { createFrameStats } from "../camera/frameStats";
 import { Icon } from "../components/Icon";
 import { Notice } from "../components/Notice";
@@ -11,20 +12,14 @@ import {
   supportsFrameCallback,
 } from "../camera/openBackCamera";
 import { releaseDemoBob } from "../camera/demoPendulum";
+import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
-import { analysisSize } from "../state/run";
+import { analysisSize, fitAnalysisSize } from "../state/run";
 import type { RecordedRun } from "../state/run";
 import type { Settings } from "../state/settings";
-import { createSwingCounter } from "../tracking/swings";
-import type { SwingCounter } from "../tracking/swings";
-import { createTracker, MIN_TARGET_SAT, sampleHsv } from "../tracking/tracker";
-import type { Hsv, Point, Tracker } from "../tracking/tracker";
+import { createFrameRun, TARGET_SWINGS } from "../tracking/frameRun";
+import type { FrameRun } from "../tracking/frameRun";
 
-/** Stop after this many full swings or this many seconds, whichever comes first. */
-const TARGET_SWINGS = 10;
-const MAX_RUN_S = 30;
-/** After this many frames without the bob, search the whole frame instead of near the last position. */
-const LOST_FRAMES_BEFORE_FULL_SEARCH = 5;
 const UI_REFRESH_MS = 200;
 /** The overlay canvas is drawn at this multiple of the analysis frame so marks stay sharp on screen. */
 const OVERLAY_SCALE = 3;
@@ -32,6 +27,15 @@ const HALO = "rgba(16, 22, 37, 0.85)";
 const MARK = "#f3f4f1";
 const MARK_OK = "#4ade80";
 const MARK_LOST = "#ff8f85";
+const MARK_GUIDE = "rgba(74, 222, 128, 0.9)";
+const DEG = 180 / Math.PI;
+const GAUGE_MAX_DEG = 45; // the gauge runs 0° to 45°; wider still reads at the end
+
+/** Which band the held bob is in, from the same thresholds the wide_release rule uses. */
+function gaugeZone(angleDeg: number): "good" | "wide" | "tooWide" {
+  if (angleDeg <= WIDE_RELEASE_DEG) return "good";
+  return angleDeg <= STRONG_RELEASE_DEG ? "wide" : "tooWide";
+}
 
 type Phase =
   | "starting"
@@ -40,6 +44,9 @@ type Phase =
   | "ready"
   | "recording"
   | "error";
+
+/** Where the frames come from. Both go through the same tracker and analysis. */
+type Source = "camera" | "video";
 
 type Props = {
   settings: Settings;
@@ -52,22 +59,23 @@ type Engine = {
   width: number;
   height: number;
   ctx: CanvasRenderingContext2D | null;
-  tracker: Tracker | null;
+  run: FrameRun | null;
   frame: ImageData | null;
-  pivot: Point | null;
-  target: Hsv | null;
-  last: Point | null;
-  lostStreak: number;
-  found: boolean;
-  recording: boolean;
-  startMediaT: number | null;
-  samples: Sample[];
-  counter: SwingCounter;
-  swings: number;
-  periodS: number | null;
+  source: Source;
+  looping: boolean; // frames are arriving: always for the camera, only during a run for a video
+  firstFrameT: number; // media time of a video's first frame
   stats: ReturnType<typeof createFrameStats>;
   lastUiUpdate: number;
   releaseWakeLock: () => void;
+};
+
+const NO_READING = {
+  found: false,
+  swings: 0,
+  periodS: null as number | null,
+  angleDeg: null as number | null, // bob's angle from vertical, shown before Start
+  msPerFrame: 0,
+  fps: 0,
 };
 
 function newEngine(): Engine {
@@ -75,19 +83,11 @@ function newEngine(): Engine {
     width: 320,
     height: 240,
     ctx: null,
-    tracker: null,
+    run: null,
     frame: null,
-    pivot: null,
-    target: null,
-    last: null,
-    lostStreak: 0,
-    found: false,
-    recording: false,
-    startMediaT: null,
-    samples: [],
-    counter: createSwingCounter(),
-    swings: 0,
-    periodS: null,
+    source: "camera",
+    looping: false,
+    firstFrameT: 0,
     stats: createFrameStats(),
     lastUiUpdate: 0,
     releaseWakeLock: () => undefined,
@@ -98,11 +98,13 @@ export function Live({ settings, onRecorded, onBack }: Props) {
   const { lang } = settings;
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const videoUrlRef = useRef<string | null>(null);
   const frameCbRef = useRef<number | null>(null);
   const engine = useRef<Engine>(newEngine());
   const phaseRef = useRef<Phase>("starting");
-  const cameraGen = useRef(0); // bumps on every stop, so a camera that opens late is closed again
+  const sourceGen = useRef(0); // bumps on every stop, so a camera or video that opens late is dropped
   const onRecordedRef = useRef(onRecorded);
   const settingsRef = useRef(settings);
   useEffect(() => {
@@ -113,6 +115,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
   const [phase, setPhaseState] = useState<Phase>(() =>
     supportsFrameCallback() ? "starting" : "error",
   );
+  const [source, setSource] = useState<Source>("camera");
   const [errorKey, setErrorKey] = useState<StringKey | null>(() =>
     supportsFrameCallback() ? null : "camera.unsupported",
   );
@@ -120,13 +123,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
   const tickRef = useRef<VideoFrameRequestCallback | null>(null);
   const [notice, setNotice] = useState<StringKey | null>(null);
   const [size, setSize] = useState({ width: 320, height: 240 });
-  const [live, setLive] = useState({
-    found: false,
-    swings: 0,
-    periodS: null as number | null,
-    msPerFrame: 0,
-    fps: 0,
-  });
+  const [live, setLive] = useState(NO_READING);
 
   const setPhase = useCallback((p: Phase) => {
     phaseRef.current = p;
@@ -154,10 +151,30 @@ export function Live({ settings, onRecorded, onBack }: Props) {
       draw();
       g.stroke();
     };
-    if (e.pivot && e.last && e.target) {
-      const p = e.pivot;
-      const b = e.last;
-      const colour = e.found ? MARK : MARK_LOST;
+    const run = e.run;
+    if (!run) return;
+    if (phaseRef.current === "ready" && run.pivot && run.last) {
+      // The 10° either side of vertical where a release gives a true g.
+      const p = run.pivot;
+      const r = Math.hypot(run.last.x - p.x, run.last.y - p.y);
+      const a = WIDE_RELEASE_DEG / DEG;
+      g.setLineDash([4, 4]);
+      stroke(
+        () => {
+          g.moveTo(p.x, p.y);
+          g.lineTo(p.x - r * Math.sin(a), p.y + r * Math.cos(a));
+          g.moveTo(p.x, p.y);
+          g.lineTo(p.x + r * Math.sin(a), p.y + r * Math.cos(a));
+        },
+        MARK_GUIDE,
+        1.25,
+      );
+      g.setLineDash([]);
+    }
+    if (run.pivot && run.last && run.target) {
+      const p = run.pivot;
+      const b = run.last;
+      const colour = run.found ? MARK : MARK_LOST;
       stroke(
         () => {
           g.moveTo(p.x, p.y);
@@ -168,12 +185,12 @@ export function Live({ settings, onRecorded, onBack }: Props) {
       );
       stroke(
         () => g.arc(b.x, b.y, 9, 0, Math.PI * 2),
-        e.found ? MARK_OK : MARK_LOST,
+        run.found ? MARK_OK : MARK_LOST,
         2.25,
       );
     }
-    if (e.pivot) {
-      const { x, y } = e.pivot;
+    if (run.pivot) {
+      const { x, y } = run.pivot;
       stroke(
         () => {
           g.moveTo(x - 7, y);
@@ -187,154 +204,236 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     }
   }, []);
 
+  const showReading = useCallback(() => {
+    const e = engine.current;
+    if (!e.run) return;
+    const { fps, msPerFrame } = e.stats.snapshot();
+    const { found, swings, periodS, pivot, last } = e.run;
+    const angleDeg =
+      found && pivot && last
+        ? Math.abs(Math.atan2(last.x - pivot.x, last.y - pivot.y)) * DEG
+        : null;
+    setLive({ found, swings, periodS, angleDeg, msPerFrame, fps });
+  }, []);
+
+  /** Draws the current picture into the analysis frame and tracks it. True once the run is complete. */
+  const processFrame = useCallback(
+    (mediaTimeS: number) => {
+      const video = videoRef.current;
+      const e = engine.current;
+      if (!video || !e.ctx || !e.run) return false;
+      e.ctx.drawImage(video, 0, 0, e.width, e.height);
+      e.frame = e.ctx.getImageData(0, 0, e.width, e.height);
+      const done = e.run.push(e.frame, mediaTimeS);
+      drawOverlay();
+      return done;
+    },
+    [drawOverlay],
+  );
+
+  const stopFrames = useCallback(() => {
+    engine.current.looping = false;
+    if (frameCbRef.current !== null)
+      videoRef.current?.cancelVideoFrameCallback(frameCbRef.current);
+    frameCbRef.current = null;
+  }, []);
+
+  const startFrames = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || !tickRef.current) return;
+    engine.current.looping = true;
+    frameCbRef.current = video.requestVideoFrameCallback(tickRef.current);
+  }, []);
+
+  const closeSource = useCallback(() => {
+    sourceGen.current++;
+    stopFrames();
+    videoRef.current?.pause();
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
+    videoUrlRef.current = null;
+    const e = engine.current;
+    e.releaseWakeLock();
+    e.releaseWakeLock = () => undefined;
+    e.run = null;
+    e.frame = null;
+  }, [stopFrames]);
+
+  const fail = useCallback(
+    (key: StringKey) => {
+      closeSource();
+      drawOverlay();
+      setErrorKey(key);
+      setPhase("error");
+    },
+    [closeSource, drawOverlay, setPhase],
+  );
+
   const finishRecording = useCallback(
     (reason: "done" | "hidden") => {
       const e = engine.current;
-      if (!e.recording) return;
-      e.recording = false;
+      const { run } = e;
+      if (!run?.recording) return;
+      run.stop();
       e.releaseWakeLock();
       e.releaseWakeLock = () => undefined;
-      if (reason === "hidden") {
-        // Frames stopped while the page was hidden, so the timing has a gap: ask for a new run.
-        setNotice("live.incomplete");
+      if (reason === "done") {
+        const current = settingsRef.current;
+        onRecordedRef.current({
+          settings: current,
+          calibration: { pivot: run.pivot!, lengthM: current.lengthM },
+          frame: { width: e.width, height: e.height },
+          samples: run.samples,
+        });
+        return;
+      }
+      // Frames stopped while the page was hidden, so the timing has a gap: ask for a new run.
+      setNotice("live.incomplete");
+      const video = videoRef.current;
+      if (e.source === "camera" || !video) {
         setPhase("ready");
         return;
       }
-      const current = settingsRef.current;
-      onRecordedRef.current({
-        settings: current,
-        calibration: { pivot: e.pivot!, lengthM: current.lengthM },
-        frame: { width: e.width, height: e.height },
-        samples: e.samples,
-      });
+      stopFrames();
+      run.rewind();
+      setPhase("starting");
+      const gen = sourceGen.current;
+      showFirstFrame(video)
+        .then((firstFrameT) => {
+          if (gen !== sourceGen.current) return;
+          e.firstFrameT = firstFrameT;
+          processFrame(firstFrameT);
+          showReading();
+          setPhase("ready");
+        })
+        .catch(() => {
+          if (gen === sourceGen.current) fail("live.videoError");
+        });
     },
-    [setPhase],
+    [fail, processFrame, setPhase, showReading, stopFrames],
   );
 
   const onFrame = useCallback(
     (_now: number, meta: VideoFrameCallbackMetadata) => {
       const video = videoRef.current;
       const e = engine.current;
-      if (!video || !e.ctx || !e.tracker) return;
+      if (!video || !e.looping) return;
 
       const t0 = performance.now();
-      e.ctx.drawImage(video, 0, 0, e.width, e.height);
-      const frame = e.ctx.getImageData(0, 0, e.width, e.height);
-      e.frame = frame;
-
-      let hit: Point | null = null;
-      if (e.target) {
-        const near =
-          e.lostStreak < LOST_FRAMES_BEFORE_FULL_SEARCH ? e.last : null;
-        hit = e.tracker.find(frame, e.target, near);
-        if (hit) {
-          e.last = { x: hit.x, y: hit.y };
-          e.lostStreak = 0;
-        } else {
-          e.lostStreak++;
-        }
-        e.found = hit !== null;
-      }
+      const done = processFrame(meta.mediaTime);
       e.stats.record(
         meta.mediaTime,
         meta.presentedFrames,
         performance.now() - t0,
       );
-
-      if (e.recording && e.pivot) {
-        if (e.startMediaT === null) e.startMediaT = meta.mediaTime;
-        const tS = meta.mediaTime - e.startMediaT;
-        // A lost frame keeps the last known position so the JSON stays numeric; found = false marks it.
-        const pos = e.last ?? e.pivot;
-        e.samples.push({ t: tS, x: pos.x, y: pos.y, found: hit !== null });
-        if (hit) {
-          const state = e.counter.push(
-            tS,
-            Math.atan2(hit.x - e.pivot.x, hit.y - e.pivot.y),
-          );
-          e.swings = state.swings;
-          e.periodS = state.periodS;
-        }
-        if (e.swings >= TARGET_SWINGS || tS >= MAX_RUN_S)
-          finishRecording("done");
-      }
-
-      drawOverlay();
+      if (done) finishRecording("done");
 
       if (t0 - e.lastUiUpdate > UI_REFRESH_MS) {
         e.lastUiUpdate = t0;
-        const s = e.stats.snapshot();
-        setLive({
-          found: e.found,
-          swings: e.swings,
-          periodS: e.periodS,
-          msPerFrame: s.msPerFrame,
-          fps: s.fps,
-        });
+        showReading();
       }
 
-      if (streamRef.current && tickRef.current)
+      if (e.looping && tickRef.current)
         frameCbRef.current = video.requestVideoFrameCallback(tickRef.current);
     },
-    [drawOverlay, finishRecording],
+    [finishRecording, processFrame, showReading],
   );
   useEffect(() => {
     tickRef.current = onFrame;
   }, [onFrame]);
 
-  const stopCamera = useCallback(() => {
-    cameraGen.current++;
-    const video = videoRef.current;
-    if (video && frameCbRef.current !== null)
-      video.cancelVideoFrameCallback(frameCbRef.current);
-    frameCbRef.current = null;
-    streamRef.current?.getTracks().forEach((tr) => tr.stop());
-    streamRef.current = null;
-    engine.current.releaseWakeLock();
-    engine.current.recording = false;
+  /** A fresh analysis canvas and tracker for a source that has just opened. */
+  const prepare = useCallback((dims: { width: number; height: number }) => {
+    const work = document.createElement("canvas");
+    work.width = dims.width;
+    work.height = dims.height;
+    const e = engine.current;
+    e.width = dims.width;
+    e.height = dims.height;
+    e.ctx = work.getContext("2d", { willReadFrequently: true });
+    e.run = createFrameRun(dims.width, dims.height);
+    e.stats = createFrameStats();
+    setSize(dims);
+    setLive(NO_READING);
+    if (!e.ctx) throw new Error("no 2d context");
   }, []);
 
   const startCamera = useCallback(async () => {
     const video = videoRef.current;
     if (!video || !supportsFrameCallback()) return;
-    const gen = cameraGen.current;
+    const gen = sourceGen.current;
     try {
       const stream = await openBackCamera(settingsRef.current.demo);
-      if (gen !== cameraGen.current) {
+      if (gen !== sourceGen.current) {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
       }
       streamRef.current = stream;
       video.srcObject = stream;
       await video.play();
-      if (gen !== cameraGen.current) return;
+      if (gen !== sourceGen.current) return;
 
-      const dims = analysisSize(video.videoWidth, video.videoHeight);
-      const work = document.createElement("canvas");
-      work.width = dims.width;
-      work.height = dims.height;
-      const e = engine.current;
-      e.width = dims.width;
-      e.height = dims.height;
-      e.ctx = work.getContext("2d", { willReadFrequently: true });
-      e.tracker = createTracker(dims.width, dims.height);
-      setSize(dims);
-      if (!e.ctx) throw new Error("no 2d context");
-
-      frameCbRef.current = video.requestVideoFrameCallback(onFrame);
-      setPhase(e.pivot ? (e.target ? "ready" : "tapBob") : "tapPivot");
+      prepare(analysisSize(video.videoWidth, video.videoHeight));
+      engine.current.source = "camera";
+      startFrames();
+      setPhase("tapPivot");
     } catch (err) {
-      if (gen !== cameraGen.current) return; // stopped while opening: not an error
-      stopCamera();
-      setErrorKey(cameraErrorKey(err));
-      setPhase("error");
+      if (gen !== sourceGen.current) return; // stopped while opening: not an error
+      fail(cameraErrorKey(err));
     }
-  }, [onFrame, setPhase, stopCamera]);
+  }, [fail, prepare, setPhase, startFrames]);
+
+  const startVideo = useCallback(
+    async (file: File) => {
+      const video = videoRef.current;
+      if (!video) return;
+      const gen = sourceGen.current;
+      const url = URL.createObjectURL(file);
+      videoUrlRef.current = url;
+      try {
+        const firstFrameT = await openVideoFile(video, url);
+        if (gen !== sourceGen.current) return;
+        prepare(fitAnalysisSize(video.videoWidth, video.videoHeight));
+        const e = engine.current;
+        e.source = "video";
+        e.firstFrameT = firstFrameT;
+        processFrame(firstFrameT);
+        setPhase("tapPivot");
+      } catch {
+        if (gen === sourceGen.current) fail("live.videoError");
+      }
+    },
+    [fail, prepare, processFrame, setPhase],
+  );
+
+  /** Closes what is open and shows the opening state for the next source. */
+  function switchTo(next: Source) {
+    closeSource();
+    drawOverlay();
+    setSource(next);
+    setErrorKey(null);
+    setNotice(null);
+    setPhase("starting");
+  }
+
+  function onPickVideo(ev: ChangeEvent<HTMLInputElement>) {
+    const file = ev.currentTarget.files?.[0];
+    ev.currentTarget.value = ""; // so the same file can be picked again
+    if (!file) return;
+    switchTo("video");
+    void startVideo(file);
+  }
+
+  function onUseCamera() {
+    switchTo("camera");
+    void startCamera();
+  }
 
   useEffect(() => {
     void startCamera();
-    return stopCamera;
-  }, [startCamera, stopCamera]);
+    return closeSource;
+  }, [startCamera, closeSource]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -348,23 +447,26 @@ export function Live({ settings, onRecorded, onBack }: Props) {
     const canvas = ev.currentTarget;
     const rect = canvas.getBoundingClientRect();
     const e = engine.current;
+    const { run } = e;
+    if (!run) return;
     const x = ((ev.clientX - rect.left) / rect.width) * e.width;
     const y = ((ev.clientY - rect.top) / rect.height) * e.height;
     setNotice(null);
 
     if (phaseRef.current === "tapPivot") {
-      e.pivot = { x, y };
+      run.setPivot({ x, y });
       setPhase("tapBob");
     } else if (phaseRef.current === "tapBob" && e.frame) {
-      const target = sampleHsv(e.frame, x, y);
-      if (target.s < MIN_TARGET_SAT) {
+      if (!run.setBob(e.frame, { x, y })) {
         // Too pale or grey to track by colour: the student needs a coloured bob.
         setNotice("live.bobNotFound");
         return;
       }
-      e.target = target;
-      e.last = { x, y };
-      e.lostStreak = 0;
+      if (e.source === "video") {
+        // The video is paused, so no new frame will come to find the bob in.
+        processFrame(e.firstFrameT);
+        showReading();
+      }
       setPhase("ready");
     }
     drawOverlay();
@@ -372,24 +474,34 @@ export function Live({ settings, onRecorded, onBack }: Props) {
 
   async function startRecording() {
     const e = engine.current;
-    e.samples = [];
-    e.counter = createSwingCounter();
-    e.swings = 0;
-    e.periodS = null;
-    e.startMediaT = null;
+    const { run } = e;
+    const video = videoRef.current;
+    if (!run || !video) return;
+    const gen = sourceGen.current;
     setNotice(null);
-    e.releaseWakeLock = await keepScreenOn();
-    e.recording = true;
+    const release = await keepScreenOn();
+    if (gen !== sourceGen.current) {
+      release();
+      return;
+    }
+    e.releaseWakeLock = release;
+    run.start();
     setPhase("recording");
-    if (settingsRef.current.demo) releaseDemoBob();
+    if (e.source === "video") {
+      // The paused first frame is the release, so it is the first sample.
+      processFrame(e.firstFrameT);
+      startFrames();
+      try {
+        await video.play();
+      } catch {
+        if (gen === sourceGen.current && run.recording) fail("live.videoError");
+      }
+    }
+    else if (settingsRef.current.demo) releaseDemoBob();
   }
 
   function recalibrate() {
-    const e = engine.current;
-    e.pivot = null;
-    e.target = null;
-    e.last = null;
-    e.found = false;
+    engine.current.run?.clearCalibration();
     setNotice(null);
     setPhase("tapPivot");
     drawOverlay();
@@ -397,13 +509,21 @@ export function Live({ settings, onRecorded, onBack }: Props) {
 
   const bobLost = (phase === "ready" || phase === "recording") && !live.found;
   let status: { key: StringKey; tone: "plain" | "error" | "rec" } | null = null;
-  if (phase === "starting") status = { key: "camera.starting", tone: "plain" };
+  if (phase === "starting")
+    status = {
+      key: source === "video" ? "common.loading" : "camera.starting",
+      tone: "plain",
+    };
   else if (notice) status = { key: notice, tone: "error" };
   else if (phase === "tapPivot")
     status = { key: "live.tapPivot", tone: "plain" };
   else if (phase === "tapBob") status = { key: "live.tapBob", tone: "plain" };
   else if (bobLost) status = { key: "live.bobNotFound", tone: "error" };
-  else if (phase === "ready") status = { key: "live.ready", tone: "plain" };
+  else if (phase === "ready")
+    status = {
+      key: source === "video" ? "live.videoReady" : "live.ready",
+      tone: "plain",
+    };
   else if (phase === "recording")
     status = { key: "live.recording", tone: "rec" };
   const tapping = phase === "tapPivot" || phase === "tapBob";
@@ -451,7 +571,7 @@ export function Live({ settings, onRecorded, onBack }: Props) {
             ["--ar" as string]: size.width / size.height,
           }}
         >
-          <video ref={videoRef} className="stage-layer" playsInline muted />
+          <video ref={videoRef} className="stage-layer" playsInline muted onEnded={() => finishRecording("done")} />
           <canvas
             ref={overlayRef}
             className={`stage-layer${tapping ? " stage-tap" : ""}`}
@@ -466,15 +586,11 @@ export function Live({ settings, onRecorded, onBack }: Props) {
                 <Notice kind="error" live="assertive">
                   {t(errorKey, lang)}
                 </Notice>
-                {errorKey !== "camera.unsupported" && (
+                {source === "camera" && errorKey !== "camera.unsupported" && (
                   <button
                     type="button"
                     className="btn btn-panel btn-block"
-                    onClick={() => {
-                      setErrorKey(null);
-                      setPhase("starting");
-                      void startCamera();
-                    }}
+                    onClick={onUseCamera}
                   >
                     {t("common.retry", lang)}
                   </button>
@@ -485,7 +601,28 @@ export function Live({ settings, onRecorded, onBack }: Props) {
         </div>
       </div>
 
-      {phase !== "error" && (
+      {phase === "ready" && live.angleDeg !== null && (
+        <div className={`readout gauge gauge-${gaugeZone(live.angleDeg)}`}>
+          <div>
+            <p className="readout-label">{t("gauge.label", lang)}</p>
+            <p className="readout-value">
+              {Math.round(live.angleDeg)}
+              <span className="unit">°</span>
+            </p>
+          </div>
+          <div className="gauge-track" aria-hidden="true">
+            <span className="gauge-ok" style={{ width: `${(WIDE_RELEASE_DEG / GAUGE_MAX_DEG) * 100}%` }} />
+            <span
+              className="gauge-mark"
+              style={{ left: `${(Math.min(live.angleDeg, GAUGE_MAX_DEG) / GAUGE_MAX_DEG) * 100}%` }}
+            />
+          </div>
+          <p className="gauge-hint" aria-live="polite">
+            {t(`gauge.${gaugeZone(live.angleDeg)}`, lang)}
+          </p>
+        </div>
+      )}
+      {phase !== "error" && !(phase === "ready" && live.angleDeg !== null) && (
         <div className="readout">
           <div>
             <p className="readout-label">{t("live.swings", lang)}</p>
@@ -516,28 +653,58 @@ export function Live({ settings, onRecorded, onBack }: Props) {
         </div>
       )}
 
-      {phase !== "error" && (
-        <div className="live-actions">
-          {phase === "recording" ? (
+      <div className="live-actions">
+        {phase === "recording" && (
+          <button
+            type="button"
+            className="btn btn-panel btn-block"
+            onClick={() => finishRecording("done")}
+          >
+            {t("live.stop", lang)}
+          </button>
+        )}
+        {phase !== "recording" && phase !== "error" && (
+          <button
+            type="button"
+            className="btn btn-panel btn-block"
+            disabled={phase !== "ready"}
+            onClick={() => void startRecording()}
+          >
+            {t("live.start", lang)}
+          </button>
+        )}
+        {errorKey !== "camera.unsupported" && (
+          // Hidden, not removed, during a run: the picture must not change size while it is tracked.
+          <div
+            className="live-source"
+            style={{ visibility: phase === "recording" ? "hidden" : "visible" }}
+          >
             <button
               type="button"
-              className="btn btn-panel btn-block"
-              onClick={() => finishRecording("done")}
+              className="btn btn-quiet"
+              onClick={() => fileRef.current?.click()}
             >
-              {t("live.stop", lang)}
+              {t("live.useVideo", lang)}
             </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-panel btn-block"
-              disabled={phase !== "ready"}
-              onClick={() => void startRecording()}
-            >
-              {t("live.start", lang)}
-            </button>
-          )}
-        </div>
-      )}
+            {source === "video" && (
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={onUseCamera}
+              >
+                {t("cameraTest.start", lang)}
+              </button>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="video/mp4"
+              hidden
+              onChange={onPickVideo}
+            />
+          </div>
+        )}
+      </div>
     </main>
   );
 }

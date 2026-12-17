@@ -65,6 +65,7 @@ export function mockRunResult(): RunResult {
     theta0Deg: 44.0,
     gMeasured: 9.07,
     gCorrected: 9.78,
+    gUncertainty: 0.03,
     agmSquared: 0.928,
     biasPercent: 7.2,
     radiusVariation: 0.012,

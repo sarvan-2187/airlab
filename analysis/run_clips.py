@@ -67,6 +67,7 @@ class Result:
     theta0_deg: Optional[float] = None      # mean per-cycle peak, used in the correction
     g_measured: Optional[float] = None
     g_corrected: Optional[float] = None
+    g_uncertainty: Optional[float] = None   # ± on g_corrected: dL/L + 2 dT/T
     agm_squared: Optional[float] = None
     radius_variation: Optional[float] = None
     lost_fraction: float = 1.0
@@ -186,6 +187,24 @@ def period_from_crossings(cross):
     return float(cross[2 * cycles] - cross[0]) / cycles, cycles
 
 
+LENGTH_LEAST_COUNT_M = 0.001  # metre scale
+
+
+def period_error(cross, cycles):
+    """Standard error of the mean period, from each full swing's own period. 0 under two swings."""
+    periods = np.array([cross[2 * i + 2] - cross[2 * i] for i in range(cycles)])
+    if len(periods) < 2:
+        return 0.0
+    return float(np.std(periods, ddof=1) / math.sqrt(len(periods)))
+
+
+def g_uncertainty(g, length_m, period_s, period_err_s):
+    """Maximum error on g, as in the CBSE practical record: dg/g = dL/L + 2 dT/T."""
+    if g <= 0 or length_m <= 0 or period_s <= 0:
+        return 0.0
+    return g * (LENGTH_LEAST_COUNT_M / length_m + 2 * period_err_s / period_s)
+
+
 def trim_run(samples, pivot):
     """Cut the clip where the app would stop recording: 10 full swings or 30 s."""
     if not samples:
@@ -225,6 +244,7 @@ def analyse(samples, pivot, length_m) -> Result:
         if length_m is not None:
             r.g_measured = 4 * math.pi**2 * length_m / r.period_s**2
             r.g_corrected = r.g_measured / r.agm_squared
+            r.g_uncertainty = g_uncertainty(r.g_corrected, length_m, r.period_s, period_error(cross, r.cycles))
     r.mistakes = find_mistakes(r)
     return r
 

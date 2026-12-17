@@ -43,6 +43,7 @@ def main() -> None:
                 "theta0Deg": r.theta0_deg,
                 "gMeasured": r.g_measured,
                 "gCorrected": r.g_corrected,
+                "gUncertainty": r.g_uncertainty,
                 "agmSquared": r.agm_squared,
                 "radiusVariation": r.radius_variation,
                 "lostFraction": r.lost_fraction,

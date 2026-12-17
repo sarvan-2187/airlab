@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mockRunResult } from '@airlab/contracts';
 import type { Lang, Mistake, MistakeId, RunResult, StringKey } from '@airlab/contracts';
 import { EN } from '../src/en';
-import { explanationTemplate, t, vivaFor } from '../src/index';
+import { explanationTemplate, t } from '../src/index';
 
 const LANGS: Lang[] = ['en', 'hi', 'te', 'ta'];
 
@@ -124,16 +124,5 @@ describe('explanationTemplate', () => {
   it('uses the first mistake when there are several', () => {
     const both = { ...mockRunResult(), mistakes: [MISTAKES.out_of_plane, MISTAKES.wide_release] };
     expect(explanationTemplate(both, 'en')).toBe(explanationTemplate(resultWith(MISTAKES.out_of_plane), 'en'));
-  });
-});
-
-describe('vivaFor (stub until the viva bank lands)', () => {
-  it('returns questions in the asked language with three options', () => {
-    const qs = vivaFor('wide_release', 'ta');
-    expect(qs.length).toBeGreaterThan(0);
-    for (const q of qs) {
-      expect(q.lang).toBe('ta');
-      expect(q.options).toHaveLength(3);
-    }
   });
 });
