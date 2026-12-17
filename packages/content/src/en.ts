@@ -1,0 +1,118 @@
+import type { StringKey } from '@airlab/contracts';
+
+// Every piece of English text in the app. The Record type makes a missing key
+// a type error. Copy rules are in AGENTS.md: plain words for Class 11, short
+// sentences, numbers with units. Language names stay in their own script so a
+// student can find theirs.
+export const EN: Record<StringKey, string> = {
+  'app.name': 'AirLab',
+  'app.tagline': 'Your phone watches, measures and teaches.',
+
+  'common.back': 'Back',
+  'common.next': 'Next',
+  'common.retry': 'Try again',
+  'common.loading': 'Loading',
+  'common.error': 'Something went wrong. Try again.',
+
+  'lang.en': 'English',
+  'lang.hi': 'हिन्दी',
+  'lang.te': 'తెలుగు',
+  'lang.ta': 'தமிழ்',
+
+  'setup.title': 'Set up your pendulum',
+  'setup.lengthLabel': 'String length',
+  'setup.lengthHint': 'In metres, from the hanging point to the centre of the bob.',
+  'setup.lengthError': 'Enter a length from 0.2 m to 3.0 m.',
+  'setup.languageLabel': 'Viva language',
+  'setup.placementHint': 'Prop the phone about 1.5 m away, so the bob swings left and right across the screen.',
+  'setup.continue': 'Open the camera',
+
+  'camera.starting': 'Starting the camera',
+  'camera.denied': 'AirLab cannot use the camera. Allow the camera in your settings, then try again.',
+  'camera.notFound': 'No camera was found on this device.',
+  'camera.unsupported': 'This browser cannot time camera frames. Use Chrome on Android.',
+  'camera.inUse': 'Another app is using the camera. Close it, then try again.',
+
+  'cameraTest.title': 'Camera test',
+  'cameraTest.start': 'Start the camera',
+  'cameraTest.stop': 'Stop',
+  'cameraTest.fps': 'Frames per second',
+  'cameraTest.dropped': 'Dropped frames',
+  'cameraTest.msPerFrame': 'Time to process one frame',
+  'cameraTest.resolution': 'Camera size',
+  'cameraTest.frames': 'Frames',
+
+  'live.tapPivot': 'Tap the point the string hangs from.',
+  'live.tapBob': 'Now tap the bob.',
+  'live.ready': 'Press Start, then release the bob.',
+  'live.start': 'Start',
+  'live.stop': 'Stop',
+  'live.recording': 'Recording',
+  'live.swings': 'Full swings',
+  'live.period': 'Period',
+  // Shown after a tap that found no colour and also when the bob goes missing mid-run.
+  'live.bobNotFound': 'Bob not found. Use brighter light and keep the bob in view.',
+  'live.incomplete': 'The run stopped because you left the app. Start again.',
+  'live.recalibrate': 'Set pivot and bob again',
+
+  'result.title': 'Your result',
+  'result.gMeasured': 'Measured g',
+  'result.gCorrected': 'Corrected g',
+  'result.period': 'Period',
+  // Labels theta0Deg, the mean peak angle, which is a little below the release angle.
+  'result.releaseAngle': 'Average swing angle',
+  'result.cycles': 'Full swings',
+  'result.mainMistake': 'Main mistake',
+  'result.noMistake': 'No mistakes found',
+  'result.explanation': 'What happened',
+  'result.tryAgain': 'Swing again',
+  'result.toViva': 'Start the viva',
+  'result.toRecord': 'Open practical record',
+  'result.saveSamples': 'Save run data',
+
+  'mistake.bob_lost.title': 'Bob lost',
+  'mistake.bob_lost.advice': 'Use brighter light and put a plain wall behind the bob.',
+  'mistake.too_few.title': 'Too few full swings',
+  'mistake.too_few.advice': 'Let it swing for 10 full swings before you stop.',
+  'mistake.out_of_plane.title': 'Bob circling or phone turned',
+  'mistake.out_of_plane.advice': 'Let the bob go without a push, and point the phone straight at the swing.',
+  'mistake.wide_release.title': 'Wide release',
+  'mistake.wide_release.advice': 'Release the bob below 10° next time.',
+  'mistake.length_suspect.title': 'Check the string length',
+  'mistake.length_suspect.advice': 'Measure from the hanging point to the centre of the bob, then swing again.',
+
+  'ai.chipFull': 'AI: Full',
+  'ai.chipLite': 'AI: Lite',
+  'ai.chipBasic': 'AI: Basic',
+  'ai.thinking': 'Writing the explanation',
+  'ai.notLoaded': 'The AI model did not load, so this is the standard explanation.',
+  'ai.downloadAsk': 'The AI model is a large download, up to about 2 GB. Use Wi-Fi. Download it now?',
+  'ai.downloadYes': 'Download the model',
+  'ai.downloadNo': 'Continue without it',
+
+  'viva.title': 'Viva',
+  'viva.correct': 'Correct',
+  'viva.wrong': 'Not quite',
+  'viva.next': 'Next question',
+  'viva.speak': 'Read it aloud',
+  'viva.noVoice': 'This phone has no voice for this language. Read the question on the screen.',
+  'viva.done': 'Open practical record',
+
+  'settings.open': 'Settings',
+  'settings.title': 'Settings',
+  'settings.aiLabel': 'AI level',
+  'settings.aiHint': 'AI only rewords the explanation. Your numbers and mistakes always come from the physics.',
+  'settings.aiAuto': 'Automatic',
+  'settings.aiTier': 'AI level',
+  'settings.language': 'Viva language',
+
+  'record.title': 'Practical record',
+  'record.aim': 'Aim',
+  'record.aimText': 'To find the acceleration due to gravity, g, using a simple pendulum.',
+  'record.apparatus': 'Apparatus',
+  'record.apparatusText': 'String, bob, firm support, metre scale, and a phone running AirLab to time the swings.',
+  'record.observations': 'Observations',
+  'record.result': 'Result',
+  'record.interpretation': 'Interpretation',
+  'record.interpretationHint': 'In your own words, why did your g come out this way? What would you change next time?',
+};
