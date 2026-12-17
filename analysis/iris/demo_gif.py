@@ -20,7 +20,7 @@ from pathlib import Path
 
 import cv2
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
@@ -39,9 +39,10 @@ CARD_HOLD_S = 4.5
 LOCAL_G = 9.78                # the app's reference g (Result.tsx)
 
 # Dark theme tokens from apps/web/src/ui.css and index.css
-BG, INK, MUTED = "#14181f", "#f5f7fa", "#b7c0cc"
-GLASS, GLASS_EDGE, GLASS_ON = "#1b2029", "#3a404b", "#3a3f4a"
-TRACK, ACCENT, ACCENT_INK = "#2c3442", "#2748a7", "#9db4ff"
+BG, INK, MUTED = "#0f131a", "#f5f7fa", "#b7c0cc"
+GLASS_TOP, GLASS_LOW, GLASS_EDGE, LENS = "#2a3345", "#1d2535", "#474e5e", "#444b5a"
+TRACK, ACCENT, ACCENT_INK = "#333a49", "#2748a7", "#a9bdff"
+TAB_OFF = "#a9b3c4"
 DANGER, REC_DOT, OK_DOT = "#d70015", "#ff4d4d", "#34d07a"
 TRACK_RING, WARN, WARN_BG = "#3fc56b", "#f5c46b", "#33270f"
 OK_BADGE, OK_BADGE_BG = "#8be0ad", "#143021"
@@ -83,13 +84,28 @@ def paste_rounded(base, img, xy, radius):
     base.paste(img, xy, mask)
 
 
-def tabbar(d, active):
-    d.rounded_rectangle((32, 1538, 748, 1660), 61, fill="#1a1e26", outline=GLASS_EDGE, width=2)
+def glass(img, box, radius, top=GLASS_TOP, low=GLASS_LOW):
+    """Glass panel from ui.css (--g-fill, --g-rim): a soft vertical gradient with a light rim."""
+    x0, y0, x1, y1 = (round(v) for v in box)
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    a, b = ImageColor.getrgb(top), ImageColor.getrgb(low)
+    grad = Image.new("RGB", (w, h))
+    gd = ImageDraw.Draw(grad)
+    for y in range(h):
+        f = y / max(h - 1, 1)
+        gd.line((0, y, w, y), fill=tuple(round(p + (q - p) * f) for p, q in zip(a, b)))
+    paste_rounded(img, grad, (x0, y0), radius)
+    ImageDraw.Draw(img).rounded_rectangle(box, radius, outline=GLASS_EDGE, width=2)
+
+
+def tabbar(img, active):
+    glass(img, (32, 1538, 748, 1660), 61, "#2b3446", "#232b3d")
+    d = ImageDraw.Draw(img)
     xs = {"Lab": 123, "Runs": 301, "Viva": 479, "Record": 657}
     ax = xs[active]
-    d.rounded_rectangle((ax - 81, 1546, ax + 81, 1652), 53, fill=GLASS_ON)
+    d.rounded_rectangle((ax - 81, 1546, ax + 81, 1652), 53, fill=LENS, outline="#596070", width=2)
     for name, x in xs.items():
-        c = INK if name == active else "#6b7383"
+        c = ACCENT_INK if name == active else TAB_OFF
         y = 1580
         if name == "Lab":
             d.line((x - 11, y - 18, x + 11, y - 18), fill=c, width=4)
@@ -140,13 +156,13 @@ def live_screen(cam, cycles, period, recording, theta_deg):
     d = ImageDraw.Draw(img)
     label = "Recording" if recording else "Analysing"
     pw = 94 + d.textlength(label, font=font(26, 650)) + 30
-    d.rounded_rectangle((32, 32, 32 + pw, 120), 44, fill="#262b35", outline=GLASS_EDGE, width=2)
+    glass(img, (32, 32, 32 + pw, 120), 44)
     d.ellipse((63, 67, 81, 85), fill=REC_DOT if recording else OK_DOT)
     d.text((94, 76), label, fill=INK, font=font(26, 650), anchor="lm")
 
     paste_rounded(img, cam, (24, 342), 48)
 
-    d.rounded_rectangle((24, 1087, 756, 1383), 56, fill="#1a1f29", outline=GLASS_EDGE, width=3)
+    glass(img, (24, 1087, 756, 1383), 56)
     for x, lab, val in (
         (58, "Full swings", f"{cycles}/10"),
         (285, "Angle now", f"{abs(theta_deg):.1f}°"),
@@ -163,12 +179,12 @@ def live_screen(cam, cycles, period, recording, theta_deg):
     d.rounded_rectangle((24, 1405, 756, 1515), 55, fill=DANGER)
     d.rounded_rectangle((234, 1447, 262, 1475), 6, fill="white")
     d.text((278, 1461), "Stop and analyse", fill="white", font=font(32, 700), anchor="lm")
-    tabbar(d, "Lab")
+    tabbar(img, "Lab")
     return img
 
 
 def result_screen(r):
-    img = Image.new("RGB", (W2, H2), "#12151c")
+    img = Image.new("RGB", (W2, H2), BG)
     d = ImageDraw.Draw(img)
     top, bottom = (27, 40, 94), (36, 58, 150)                         # blue band, ui.css --band
     for y in range(660):
@@ -176,16 +192,16 @@ def result_screen(r):
         d.line((0, y, W2, y), fill=tuple(round(a + (b - a) * f) for a, b in zip(top, bottom)))
     d.polygon([(0, 520), (120, 500), (260, 560), (400, 610), (560, 640), (780, 650), (780, 660), (0, 660)], fill="#1e2f78")
 
-    d.ellipse((33, 25, 119, 111), fill="#3a4a85", outline="#5a6aa5", width=2)
+    d.ellipse((33, 25, 119, 111), fill="#445282", outline="#6270a0", width=2)
     d.line((84, 52, 68, 68), fill="white", width=4)
     d.line((68, 68, 84, 84), fill="white", width=4)
     d.text((336, 66), f"L = {check.ROPE_M:.2f} m", fill="white", font=font(30, 650), anchor="mm")
-    d.rounded_rectangle((553, 25, 748, 111), 43, fill="#3a4a85", outline="#5a6aa5", width=2)
+    d.rounded_rectangle((553, 25, 748, 111), 43, fill="#445282", outline="#6270a0", width=2)
     d.ellipse((582, 60, 598, 76), fill=OK_DOT)
     d.text((610, 68), "AI: Basic", fill="white", font=font(26, 650), anchor="lm")
     d.text((34, 162), "Your result", fill="white", font=font(42, 750), anchor="lm")
 
-    d.rounded_rectangle((24, 216, 756, 802), 56, fill="#1d2433", outline="#39425a", width=2)
+    glass(img, (24, 216, 756, 802), 56, "#1c2746", "#1a212c")
     d.text((66, 276), "Corrected g", fill="#a9b3c4", font=font(26, 450), anchor="lm")
     gtxt = f"{r.g_corrected:.2f}"
     d.text((66, 360), gtxt, fill="white", font=font(78, 750), anchor="lm")
@@ -230,11 +246,11 @@ def result_screen(r):
     for i, line in enumerate(lines):
         d.text((62, 1277 + i * 43), line, fill=INK, font=font(28), anchor="lm")
 
-    d.rounded_rectangle((32, 1414, 380, 1524), 55, fill="#1b1f28", outline=GLASS_EDGE, width=2)
+    glass(img, (32, 1414, 380, 1524), 55, "#323b4e", "#283043")
     d.text((206, 1469), "Start the viva", fill=ACCENT_INK, font=font(32, 700), anchor="mm")
     d.rounded_rectangle((400, 1414, 748, 1524), 55, fill=ACCENT)
     d.text((574, 1469), "Swing again", fill="white", font=font(32, 700), anchor="mm")
-    tabbar(d, "Runs")
+    tabbar(img, "Runs")
     return img
 
 
