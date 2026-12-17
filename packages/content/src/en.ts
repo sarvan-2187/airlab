@@ -55,6 +55,9 @@ export const EN: Record<StringKey, string> = {
   'live.bobNotFound': 'Bob not found. Use brighter light and keep the bob in view.',
   'live.incomplete': 'The run stopped because you left the app. Start again.',
   'live.recalibrate': 'Set pivot and bob again',
+  'live.useVideo': 'Use a video',
+  'live.videoReady': 'Press Start to play the video.',
+  'live.videoError': 'This video cannot be opened. Choose an .mp4 file.',
 
   'result.title': 'Your result',
   'result.gMeasured': 'Measured g',

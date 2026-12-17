@@ -66,6 +66,9 @@ export type StringKey =
   | 'live.bobNotFound'
   | 'live.incomplete'
   | 'live.recalibrate'
+  | 'live.useVideo'
+  | 'live.videoReady'
+  | 'live.videoError'
   // result
   | 'result.title'
   | 'result.gMeasured'
