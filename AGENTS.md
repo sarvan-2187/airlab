@@ -13,6 +13,8 @@ Three Claude Code accounts work at the same time, on separate machines, in separ
 | **Core: AI and content** | Account C (from Dec 17) | `packages/ai/`, `packages/content/` | AI tiers and voice, copy and viva bank |
 | Shared | All accounts, by agreement | `packages/contracts/`, root config, `docs/` | Types, mocks, workspace config, plans |
 
+**Exception for the Dec 17 additions (until the Dec 20 freeze):** Account A has almost no usage left, so B and C also edit named files in `apps/web`. The file list in `docs/prompts-3-accounts.md`, "Dec 17 additions", says who owns which file. Nobody edits a file on another account's list. B and C may add the `StringKey` entries those prompts need.
+
 **The rule that makes this work:** each track writes only inside its own folders. The two tracks meet only through `packages/contracts/`. The App track never imports a package's internals, only its public `src/index.ts`.
 
 ## Ground rules

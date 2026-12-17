@@ -268,6 +268,29 @@ Only bugs that break the demo get fixed. Anything else goes into `docs/FINALE.md
 
 ---
 
+## Dec 17 additions: coach, comparison, graph, working
+
+Added to the prototype on Dec 17. Requirements: `docs/PRD.md` section 6.7. Prompts and file ownership: `docs/prompts-3-accounts.md`, "Dec 17 additions". All on `main` by Dec 19, 14:00.
+
+### Account C
+
+- [ ] **C-6 Coach before release.** N1 and N2. Done when: the arc turns red above 10° and the line is heard in all four languages on the phone.
+- [ ] **C-7 Before and after card.** N3 and N4. Done when: tests cover fixed, not fixed, a new mistake and no full swing.
+- [ ] **C-8 Live angle curve.** N9. Done when: tracking stays under 10 ms a frame on the phone with the curve on.
+
+### Account B
+
+- [ ] **B-6 L–T² fit.** N5, N6 and N7. Done when: tests pass and `analysis/lt2.md` holds the precision table.
+- [ ] **B-7 Graph screen.** N5 to N8. Done when: three saved runs at different lengths draw a graph on the phone.
+- [ ] **B-8 Show the working.** N10. Done when: the printed figures give the same g by hand.
+
+### Account A
+
+- [ ] **A-6 Phone check.** Done by a person with the checklist; Claude only fixes one failure.
+- [ ] **A-7 Release build.** Done when: the signed APK from the frozen `main` runs on a phone that never had the app.
+
+---
+
 ## Risky unknowns
 
 | Unknown | Test | When | Fallback |
