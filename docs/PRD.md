@@ -1,6 +1,6 @@
 # AirLab: Product Requirements Document
 
-Version 1.0, Dec 17, 2026. Owner: Team WeLoveIQOO.
+Version 1.1, Dec 17, 2026 (adds sections 6.7, 13 and 14). Owner: Team WeLoveIQOO.
 Source of truth for scope and physics: `CONTEXT.md`. This PRD restates it as requirements, adds acceptance criteria, and records the decisions taken on Dec 17 (no lab access, three Claude accounts).
 
 ---
@@ -38,6 +38,7 @@ Many schools ban phones in class, so the product story is teacher-led demos and 
 3. The right main mistake named for most runs, with few false alarms on clean runs.
 4. Viva in English, Hindi, Telugu and Tamil, spoken where a voice exists.
 5. Works in airplane mode after the first visit. Web link plus Android APK.
+6. Catch a wide release before it happens, show the improvement after a retry, and draw the L–T² graph from the CBSE practical list (section 6.7).
 
 ### Non-goals (no debate)
 
@@ -136,6 +137,45 @@ Measured Dec 16 on the OPPO (`docs/ai-results.md`): Lite 19.5 to 27 tok/s but po
 - Record screen: aim, apparatus, observation table (L, T, θ₀, measured g, corrected g), result, empty interpretation box.
 - Runs and records saved in IndexedDB. Past runs listed.
 
+### 6.7 Additions agreed Dec 17 (build before Dec 20, in this order)
+
+State on Dec 17: what is already on `main`, and what is missing.
+
+| # | Feature | Already built | Missing |
+| --- | --- | --- | --- |
+| 1 | Coach before the mistake | Live angle, dashed 10° guide, written hint while the bob is held | Red arc above 10°, spoken "bring it lower" in the student's language |
+| 2 | Before and after card | A small table after Swing again | Side-by-side card with large numbers, and the "You fixed it" line |
+| 3 | L–T² graph | Nothing. Runs are saved in IndexedDB but never listed | All of it |
+| 4 | Live angle curve and working | Nothing | All of it |
+
+| ID | Requirement | Acceptance |
+| --- | --- | --- |
+| N1 | Before Start, an arc from vertical to the bob is green up to 10° and red above it. The limit is `WIDE_RELEASE_DEG` from `packages/physics` | Holding the bob at 8°, then 15°, changes the arc; text says the same, so colour is not the only signal |
+| N2 | Above 10° for 0.7 s, the phone says "bring it lower" in en, hi, te or ta; back under 10°, it says once that the student can let go. At least 4 s between lines, three warnings at most, silent once Start is pressed | Unit test on the timing; heard in four languages on the phone. With no voice, the line shows as text |
+| N3 | After a retry, both runs side by side: release angle and measured g, large | Shown after Swing again |
+| N4 | "You fixed it" shows only when the first run had a mistake and the retry has none. Otherwise the card names what is still wrong | Unit tests: fixed, not fixed, a new mistake, no full swing |
+| N5 | L–T² graph from saved runs at 3 or more lengths. T² is first corrected for the swing angle (T² × AGM²) | Straight-line fit tested on computed points; g from the slope within 0.5% |
+| N6 | The graph gives g from the slope and the length of a second's pendulum (L at T² = 4 s²) | Matches g/π² on computed points |
+| N7 | The intercept may say "measured about X cm too short or too long", only when it is over 1 cm, over twice its own error, and the lengths span at least 0.40 m. Otherwise the app says it cannot tell or that the length looks right | Tests on both sides of each limit |
+| N8 | Simulated runs never enter a student's graph. An example graph is labelled as simulated | Test on the run filter |
+| N9 | The angle curve draws live during the run, last 6 seconds | Tracking stays under 10 ms a frame on the phone |
+| N10 | The record shows the working: total time, T, T², g, correction, corrected g, all from `RunResult` | Redoing it by hand from the printed figures gives the same g within 0.01 m/s² |
+
+**Why the graph.** In CBSE's 2026-27 Class 11 list, experiment 7 of Section A is to plot the L–T² graph of a simple pendulum and use it to find the effective length of a second's pendulum. Students record at least 8 experiments, 4 from each section, so this one is a choice, not compulsory for everyone. Source: https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Physics_SecP2_2026-27.pdf
+
+**How precise the intercept is (simulated Dec 17, not yet measured).** 20,000 random graphs per row, g = 9.78 m/s²:
+
+| Lengths | Error per reading | Smallest offset seen reliably | Spread in g (m/s²) |
+| --- | --- | --- | --- |
+| 0.40, 0.60, 0.80, 1.00 m | 2 mm, 2 ms | about 0.8 cm | ± 0.06 |
+| 0.50, 0.75, 1.00 m | 2 mm, 2 ms | about 1.1 cm | ± 0.07 |
+| 0.40, 0.60, 0.80, 1.00 m | 5 mm, 2 ms | about 1.7 cm | ± 0.12 |
+| 0.80, 0.90, 1.00 m | 2 mm, 2 ms | about 3.5 cm | ± 0.19 |
+
+So with careful measuring and well-spread lengths, it should catch "measured to the top of the bob" for a bob about 4 cm across or bigger. A negative intercept means the typed lengths are too short. Do not claim more than this until our own runs show it.
+
+**If time runs out,** cut N9 first, then N10, then N7. N1 to N4 are never cut.
+
 ## 7. Non-functional requirements
 
 | Area | Requirement |
@@ -178,6 +218,7 @@ The tracks meet only through `packages/contracts` and the public `src/index.ts` 
 | Dec 17 | Real `analyseRun` on `main`; English copy; video-file input started; datasets downloaded |
 | Dec 18 | Explainer Basic and Lite; viva bank in four languages; app runs on recorded clips end to end |
 | Dec 19 | Thresholds tuned; metrics and pitch line; APK tested; README |
+| Dec 19, 14:00 | All section 6.7 features on `main`; the rest of the day is phone testing |
 | Dec 20, 12:00 | Code freeze, `v0.1.0` tag |
 | Dec 20, 18:00 | Five links submitted (portal closes 23:59) |
 
@@ -199,3 +240,27 @@ The tracks meet only through `packages/contracts` and the public `src/index.ts` 
 3. Is on-device AI weighted in Round 2 scoring?
 4. Public repo, or private shared with evaluators?
 5. **New:** is a demo on recorded and public-dataset footage acceptable if a live pendulum is not available?
+
+## 13. Promised and not yet working
+
+Our shortlisting text mentions hand tracking, a printed marker, the mic and the accelerometer. None of them work in the prototype. The deck and the demo video must say so, so no judge thinks they can try them.
+
+| Promised | State on Dec 20 | Put this in the deck |
+| --- | --- | --- |
+| Hand tracking (pushed release) | Not built | Next: spotting a pushed release |
+| Printed marker | Not built; the student types the length | Next: a printed marker that measures the string |
+| Mic and accelerometer experiments | Not built | Next: spring oscillation, then experiments that use the mic and accelerometer |
+
+Deck rules:
+
+1. One slide with two columns, **Working today** and **Next**. Nothing sits in both.
+2. **Working today** lists only what is on `main` and passed on a phone. Move the section 6.7 features there one by one, as each passes.
+3. No screenshot, mock-up or present-tense sentence shows a "Next" feature as if it works.
+4. Every other slide that mentions a "Next" feature carries the word "Next" beside it.
+
+## 14. Finale order (only if shortlisted, Dec 22 to 25)
+
+1. **Pushed release.** Promised in the shortlisting text, so it comes first.
+2. **Spring oscillation** as experiment two. It reuses the bob tracker, so it costs less than the mic or accelerometer ones.
+3. **Printed marker** for automatic length.
+4. **Kannada viva** and voice, for Bengaluru.

@@ -83,10 +83,16 @@ One experiment, the simple pendulum, done properly end to end.
 | Viva | Question bank in English, Hindi, Telugu, Tamil; LLM personalises | More questions |
 | Spoken output | Browser speech: English plus Hindi, Telugu or Tamil | All four |
 | Practical record | Screen built from the student's run | Export as PDF |
+| Coach before release (added Dec 17) | Angle arc turns red above 10°, and the phone says "bring it lower" in the student's language | Yes |
+| Before and after card (added Dec 17) | First run and retry side by side, with "You fixed it" only when the rules agree | Yes |
+| L–T² graph (added Dec 17) | 3 or more lengths: g from the slope, second's pendulum length, length check from the intercept | Yes |
+| Live angle curve and working (added Dec 17) | The curve draws during the swing; T and g are worked out step by step in the record | Yes |
 | On-device AI tiers | Lite and Basic; Full if stable | Full on the iQOO 16 |
 | Analyse a recorded video | Stretch goal | Yes |
 | Hand tracking (pushed release) | No | Yes |
-| Second experiment | No | Speed of sound (mic) or free fall (accelerometer) |
+| Second experiment | No | Spring oscillation (reuses the bob tracker); speed of sound or free fall later |
+
+The four rows marked "added Dec 17" joined the prototype that day. Requirements are in `docs/PRD.md` section 6.7, prompts in `docs/prompts-3-accounts.md`. Nothing else joins the prototype column.
 
 **Out of scope, no debate:** teacher dashboard, accounts, cloud sync, any backend server, analytics.
 

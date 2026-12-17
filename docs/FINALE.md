@@ -2,9 +2,12 @@
 
 Ideas parked until after Dec 20, 18:00 IST. One line each: the idea and why.
 
-- ArUco marker for automatic pivot and length
-- Hand tracking to catch a pushed release
-- Second experiment: speed of sound (mic) or free fall (accelerometer)
+Order if shortlisted: pushed release, spring oscillation, printed marker, Kannada viva. Prompts are in `docs/prompts-3-accounts.md`, "Finale".
+
+- Pushed release: our shortlisting text promised it, so it comes first. Try it from the bob's path before adding hand tracking: a bob let go from rest should not swing higher on the far side than where it was held
+- Spring oscillation as the second experiment: it reuses the bob tracker, so it costs less than the mic or accelerometer ones
+- ArUco marker for automatic pivot and length: it removes the typing step and the length mistake
+- Speed of sound (mic) or free fall (accelerometer): our shortlisting text mentions both sensors; after the spring
 - PDF export of the practical record
 - Full AI tier showcase on the iQOO 16
 - Tamil (and Hindi, Telugu) for the UI and explanations, not only the viva: the prototype keeps UI and explanations in English to stay in scope
