@@ -1,44 +1,75 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { analyseRun } from '@airlab/physics';
+import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
 import { Live } from './screens/Live';
 import { Record } from './screens/Record';
 import { Result } from './screens/Result';
+import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
 import { Viva } from './screens/Viva';
+import { loadAiPref, saveAiPref } from './state/ai';
+import type { AiPref } from './state/ai';
+import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
 import type { Settings } from './state/settings';
 
-type Analysed = { run: RecordedRun; result: RunResult };
+type Analysed = { runId: string; run: RecordedRun; result: RunResult };
 
-type Screen =
+type MainScreen =
   | { name: 'setup' }
   | { name: 'live'; settings: Settings }
   | ({ name: 'result' } & Analysed)
   | ({ name: 'viva' } & Analysed)
   | ({ name: 'record' } & Analysed);
 
+type Screen = MainScreen | { name: 'settings'; from: MainScreen };
+
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'setup' });
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
+  const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
+
+  // CONTEXT.md section 9: the phone check runs on first launch and is cached.
+  // Skipped when the student chose Basic, so no model is downloaded.
+  useEffect(() => {
+    if (loadAiPref() !== 'basic') detectTier().catch(() => undefined);
+  }, []);
 
   const toSetup = useCallback(() => setScreen({ name: 'setup' }), []);
-  const onRecorded = useCallback(
-    (run: RecordedRun) => setScreen({ name: 'result', run, result: analyseRun(run.samples, run.calibration) }),
-    [],
-  );
+  const onRecorded = useCallback((run: RecordedRun) => {
+    const result = analyseRun(run.samples, run.calibration);
+    const runId = newRunId();
+    setScreen({ name: 'result', runId, run, result });
+    // Saved in the background; if storage is blocked or full the run still shows.
+    saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
+  }, []);
   const vivaDone = useCallback(() => setScreen((s) => (s.name === 'viva' ? { ...s, name: 'record' } : s)), []);
+  const openSettings = useCallback(() => setScreen((s) => (s.name === 'settings' ? s : { name: 'settings', from: s })), []);
 
   // The camera test page stays as a developer check (docs/plan.md risk table).
   if (window.location.pathname.replace(/\/+$/, '') === '/camera-test') return <CameraTest />;
 
   switch (screen.name) {
+    case 'settings':
+      return (
+        <SettingsScreen
+          lang={screen.from.name === 'live' ? screen.from.settings.lang : 'run' in screen.from ? screen.from.run.settings.lang : (saved.lang ?? 'en')}
+          pref={aiPref}
+          onChange={(p) => {
+            saveAiPref(p);
+            setAiPref(p);
+          }}
+          onBack={() => setScreen(screen.from)}
+        />
+      );
     case 'setup':
       return (
         <Setup
           initial={saved}
+          onSettings={openSettings}
           onContinue={(settings) => {
             saveSettings(settings);
             setSaved(settings);
@@ -49,37 +80,40 @@ export function App() {
     case 'live':
       return <Live settings={screen.settings} onRecorded={onRecorded} onBack={toSetup} />;
     case 'result': {
-      const { run, result } = screen;
+      const { name: _name, ...a } = screen;
       return (
         <Result
-          run={run}
-          result={result}
-          onViva={() => setScreen({ name: 'viva', run, result })}
-          onRecord={() => setScreen({ name: 'record', run, result })}
-          onAgain={() => setScreen({ name: 'live', settings: run.settings })}
+          run={a.run}
+          result={a.result}
+          aiPref={aiPref}
+          onSettings={openSettings}
+          onViva={() => setScreen({ name: 'viva', ...a })}
+          onRecord={() => setScreen({ name: 'record', ...a })}
+          onAgain={() => setScreen({ name: 'live', settings: a.run.settings })}
           onSetup={toSetup}
         />
       );
     }
     case 'viva': {
-      const { run, result } = screen;
+      const { name: _name, ...a } = screen;
       return (
         <Viva
-          lang={run.settings.lang}
-          mistake={result.mistakes[0]?.id ?? 'none'}
+          lang={a.run.settings.lang}
+          mistake={a.result.mistakes[0]?.id ?? 'none'}
           onDone={vivaDone}
-          onBack={() => setScreen({ name: 'result', run, result })}
+          onBack={() => setScreen({ name: 'result', ...a })}
         />
       );
     }
     case 'record': {
-      const { run, result } = screen;
+      const { name: _name, ...a } = screen;
       return (
         <Record
-          run={run}
-          result={result}
-          onBack={() => setScreen({ name: 'result', run, result })}
-          onAgain={() => setScreen({ name: 'live', settings: run.settings })}
+          runId={a.runId}
+          run={a.run}
+          result={a.result}
+          onBack={() => setScreen({ name: 'result', ...a })}
+          onAgain={() => setScreen({ name: 'live', settings: a.run.settings })}
         />
       );
     }

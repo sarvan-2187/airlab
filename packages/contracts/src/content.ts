@@ -108,6 +108,12 @@ export type StringKey =
   | 'viva.speak'
   | 'viva.noVoice'
   | 'viva.done'
+  // settings
+  | 'settings.open'
+  | 'settings.title'
+  | 'settings.aiLabel'
+  | 'settings.aiHint'
+  | 'settings.aiAuto'
   // practical record
   | 'record.title'
   | 'record.aim'

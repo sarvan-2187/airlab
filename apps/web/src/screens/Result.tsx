@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { explanationTemplate, t } from '@airlab/content';
-import { createExplainer, detectTier } from '@airlab/ai';
-import type { AiTier, Lang, Mistake, RunResult, StringKey } from '@airlab/contracts';
+import { createExplainer } from '@airlab/ai';
+import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
+import { CHIP, tierFor } from '../state/ai';
+import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
 import type { RecordedRun } from '../state/run';
 
@@ -14,13 +16,13 @@ type Props = {
   onRecord(): void;
   onAgain(): void;
   onSetup(): void;
+  onSettings(): void;
+  aiPref: AiPref;
 };
 
 type Explanation =
   | { state: 'loading' }
   | { state: 'ready'; text: string; tier: AiTier; modelMissing: boolean };
-
-const CHIP: Record<AiTier, StringKey> = { full: 'ai.chipFull', lite: 'ai.chipLite', basic: 'ai.chipBasic' };
 
 /** The figure behind a mistake, with its unit. */
 function mistakeFigure(m: Mistake): string {
@@ -38,14 +40,14 @@ function mistakeFigure(m: Mistake): string {
 }
 
 /** Gets the explanation: AI rewrite when a model is there, the template otherwise. Never empty. */
-function useExplanation(result: RunResult, lang: Lang): Explanation {
+function useExplanation(result: RunResult, lang: Lang, pref: AiPref): Explanation {
   const [exp, setExp] = useState<Explanation>({ state: 'loading' });
   useEffect(() => {
     let alive = true;
     void (async () => {
       let tier: AiTier = 'basic';
       try {
-        tier = (await detectTier()).tier;
+        tier = await tierFor(pref);
         const explainer = await createExplainer(tier);
         const text = await explainer.explain(result, lang);
         if (alive) setExp({ state: 'ready', text, tier: explainer.tier, modelMissing: explainer.tier !== tier });
@@ -56,7 +58,7 @@ function useExplanation(result: RunResult, lang: Lang): Explanation {
     return () => {
       alive = false;
     };
-  }, [result, lang]);
+  }, [result, lang, pref]);
   return exp;
 }
 
@@ -115,9 +117,9 @@ function GScale({ measured, corrected }: { measured: number; corrected: number }
   );
 }
 
-export function Result({ run, result, onViva, onRecord, onAgain, onSetup }: Props) {
+export function Result({ run, result, onViva, onRecord, onAgain, onSetup, onSettings, aiPref }: Props) {
   const { lang } = run.settings;
-  const explanation = useExplanation(result, lang);
+  const explanation = useExplanation(result, lang, aiPref);
   const main = result.mistakes[0];
   const found = run.samples.filter((s) => s.found).length;
 
@@ -134,7 +136,11 @@ export function Result({ run, result, onViva, onRecord, onAgain, onSetup }: Prop
             <Icon name="back" />
             {t('common.back', lang)}
           </button>
-          {explanation.state === 'ready' && <span className={`chip${explanation.tier === 'basic' ? '' : ' chip-ai'}`}>{t(CHIP[explanation.tier], lang)}</span>}
+          {explanation.state === 'ready' && (
+            <button type="button" className="chip-btn" onClick={onSettings} aria-label={`${t(CHIP[explanation.tier], lang)}, ${t('settings.open', lang)}`}>
+              <span className={`chip${explanation.tier === 'basic' ? '' : ' chip-ai'}`}>{t(CHIP[explanation.tier], lang)}</span>
+            </button>
+          )}
         </div>
         <h1 className="title">{t('result.title', lang)}</h1>
       </header>
