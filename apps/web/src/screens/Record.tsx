@@ -3,7 +3,7 @@ import { t } from '@airlab/content';
 import type { RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { getRun, saveInterpretation } from '../state/db';
-import { plusMinus } from '../state/format';
+import { figure, measured, plusMinus } from '../state/format';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -19,6 +19,7 @@ const SAVE_DELAY_MS = 400;
 /** The practical record page, built from this run. The student writes the interpretation, saved with the run. */
 export function Record({ runId, run, result, onBack, onAgain }: Props) {
   const { lang } = run.settings;
+  const ok = measured(result);
   const [note, setNote] = useState('');
   const edited = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -109,19 +110,19 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
               </tr>
               <tr>
                 <th scope="row">T</th>
-                <td>{result.periodS.toFixed(3)}&nbsp;s</td>
+                <td>{ok ? <>{result.periodS.toFixed(3)}&nbsp;s</> : '–'}</td>
               </tr>
               <tr>
                 <th scope="row">θ₀</th>
-                <td>{result.theta0Deg.toFixed(1)}°</td>
+                <td>{ok ? `${result.theta0Deg.toFixed(1)}°` : '–'}</td>
               </tr>
               <tr>
                 <th scope="row">{t('result.gMeasured', lang)}</th>
-                <td>{result.gMeasured.toFixed(2)}&nbsp;m/s²</td>
+                <td>{ok ? <>{result.gMeasured.toFixed(2)}&nbsp;m/s²</> : '–'}</td>
               </tr>
               <tr>
                 <th scope="row">{t('result.gCorrected', lang)}</th>
-                <td>{result.gCorrected.toFixed(2)}&nbsp;m/s²</td>
+                <td>{ok ? <>{result.gCorrected.toFixed(2)}&nbsp;m/s²</> : '–'}</td>
               </tr>
             </tbody>
           </table>
@@ -131,9 +132,8 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
           <h2 className="section-title">{t('record.result', lang)}</h2>
           <p className="body-text">
             g = <strong className="num">
-              {result.gCorrected.toFixed(2)}
-              {result.cycles > 0 && <>&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}</>}
-              &nbsp;m/s²
+              {figure(result.gCorrected, 2, ok)}
+              {ok && <>&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}&nbsp;m/s²</>}
             </strong>
           </p>
         </section>

@@ -7,7 +7,7 @@ import { Notice } from '../components/Notice';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
-import { plusMinus, signed } from '../state/format';
+import { figure, measured, plusMinus, signed } from '../state/format';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -64,6 +64,10 @@ function useExplanation(result: RunResult, lang: Lang, pref: AiPref): Explanatio
   }, [result, lang, pref]);
   return exp;
 }
+
+/** The scale is only drawn for values near the expected g; far-off values would crowd it. */
+const SCALE_MIN = 7;
+const SCALE_MAX = 12.5;
 
 /**
  * A number line in m/s². It shows how far the large-angle correction moved g:
@@ -162,6 +166,8 @@ export function Result({ run, result, previous, onViva, onRecord, onAgain, onSet
   const explanation = useExplanation(result, lang, aiPref);
   const main = result.mistakes[0];
   const found = run.samples.filter((s) => s.found).length;
+  const ok = measured(result);
+  const onScale = ok && [result.gMeasured, result.gCorrected].every((g) => g >= SCALE_MIN && g <= SCALE_MAX);
 
   function save() {
     const now = new Date();
@@ -190,20 +196,20 @@ export function Result({ run, result, previous, onViva, onRecord, onAgain, onSet
           <div className="figure">
             <span className="figure-label">{t('result.gCorrected', lang)}</span>
             <span className="figure-value">
-              {result.gCorrected.toFixed(2)}
-              {result.cycles > 0 && <span className="unit pm">&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}</span>}
-              <span className="unit">&nbsp;m/s²</span>
+              {figure(result.gCorrected, 2, ok)}
+              {ok && <span className="unit pm">&nbsp;±&nbsp;{plusMinus(result.gUncertainty)}</span>}
+              {ok && <span className="unit">&nbsp;m/s²</span>}
             </span>
           </div>
           <div className="figure">
             <span className="figure-label">{t('result.gMeasured', lang)}</span>
             <span className="figure-value secondary">
-              {result.gMeasured.toFixed(2)}
-              <span className="unit">&nbsp;m/s²</span>
+              {figure(result.gMeasured, 2, ok)}
+              {ok && <span className="unit">&nbsp;m/s²</span>}
             </span>
           </div>
         </div>
-        <GScale measured={result.gMeasured} corrected={result.gCorrected} />
+        {onScale && <GScale measured={result.gMeasured} corrected={result.gCorrected} />}
       </section>
 
       {previous && previous.result.cycles > 0 && result.cycles > 0 && (
@@ -251,13 +257,13 @@ export function Result({ run, result, previous, onViva, onRecord, onAgain, onSet
             </tr>
             <tr>
               <th scope="row">{t('result.period', lang)}</th>
-              <td>{result.periodS.toFixed(3)}&nbsp;s</td>
+              <td>{ok ? <>{result.periodS.toFixed(3)}&nbsp;s</> : '–'}</td>
             </tr>
             <tr>
               <th scope="row">{t('result.releaseAngle', lang)}</th>
-              <td>{result.theta0Deg.toFixed(1)}°</td>
+              <td>{ok ? `${result.theta0Deg.toFixed(1)}°` : '–'}</td>
             </tr>
-            {result.cycles > 0 && (
+            {ok && (
               <tr>
                 <th scope="row">{t('result.uncertainty', lang)}</th>
                 <td>±&nbsp;{plusMinus(result.gUncertainty)}&nbsp;m/s²</td>
@@ -275,7 +281,7 @@ export function Result({ run, result, previous, onViva, onRecord, onAgain, onSet
             </tr>
           </tbody>
         </table>
-        {result.cycles > 0 && <p className="note">{t('result.uncertaintyHint', lang)}</p>}
+        {ok && <p className="note">{t('result.uncertaintyHint', lang)}</p>}
       </section>
 
       <div className="actions">

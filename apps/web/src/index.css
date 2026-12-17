@@ -263,6 +263,8 @@ textarea.input { min-height: 8rem; padding: var(--s-3) var(--s-4); font-size: va
 .status {
   margin: 0 var(--gutter); padding: var(--s-3) var(--s-4); border-radius: var(--radius);
   background: var(--panel-raised); font-size: var(--t-status); line-height: 1.27; font-weight: 600; min-height: 56px;
+  /* Room for two lines, so the picture keeps its size between the pivot tap (two-line prompt) and the bob tap (one line). */
+  min-height: calc(2lh + 2 * var(--s-3));
   display: flex; align-items: center; gap: var(--s-3);
 }
 .status .icon { width: 22px; height: 22px; flex: none; }
