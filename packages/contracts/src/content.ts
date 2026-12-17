@@ -155,6 +155,8 @@ export type StringKey =
   | 'viva.pick'
   | 'viva.question'
   | 'viva.of'
+  | 'live.autoFound'
+  | 'live.useFound'
   // setup stepper
   | 'setup.lengthLess'
   | 'setup.lengthMore'

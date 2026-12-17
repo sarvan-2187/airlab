@@ -208,6 +208,8 @@ export const EN: Record<StringKey, string> = {
   'viva.pick': 'Pick an answer',
   'viva.question': 'Question',
   'viva.of': 'of',
+  'live.autoFound': 'AirLab found the pivot and bob. Check the green marks. If they are wrong, tap the pivot yourself.',
+  'live.useFound': 'Use these points',
 };
 
 /** The viva questions. Which option is right is set once for all languages, in viva.ts. */

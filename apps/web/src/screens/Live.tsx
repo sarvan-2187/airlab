@@ -22,9 +22,13 @@ import { analysisSize, fitAnalysisSize } from "../state/run";
 import type { RecordedRun } from "../state/run";
 import type { Settings } from "../state/settings";
 import { createFrameRun, TARGET_SWINGS } from "../tracking/frameRun";
+import { detectPoints } from "../tracking/autoDetect";
+import type { Detection } from "../tracking/autoDetect";
 import type { FrameRun } from "../tracking/frameRun";
 
 const UI_REFRESH_MS = 200;
+/** How often to look for the pivot and bob while the student has not tapped. */
+const GUESS_EVERY_MS = 500;
 /** The overlay canvas is drawn at this multiple of the analysis frame so marks stay sharp on screen. */
 const OVERLAY_SCALE = 3;
 const HALO = "rgba(16, 22, 37, 0.85)";
@@ -140,6 +144,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   // The frame callback re-schedules itself through this ref.
   const tickRef = useRef<VideoFrameRequestCallback | null>(null);
   const [notice, setNotice] = useState<StringKey | null>(null);
+  // Suggested pivot and bob, found in the picture. The student confirms them or taps by hand.
+  const guessRef = useRef<Detection | null>(null);
+  const guessOff = useRef(false); // the student chose to tap by hand
+  const lastTry = useRef(-Infinity);
+  const [hasGuess, setHasGuess] = useState(false);
   const [size, setSize] = useState({ width: 320, height: 240 });
   /** Demo only: the 3D view, shown once the pivot and bob are set (taps need the flat view). */
   const [view, setView] = useState<"2d" | "3d">("3d");
@@ -204,6 +213,17 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         stroke(arc, wide ? ARC_WIDE : MARK_OK, 3);
       }
     }
+    const guess = guessRef.current;
+    if (guess && phaseRef.current === "tapPivot") {
+      g.setLineDash([3, 3]);
+      stroke(() => {
+        g.moveTo(guess.pivot.x, guess.pivot.y);
+        g.lineTo(guess.bob.x, guess.bob.y);
+      }, MARK_GUIDE, 1.25);
+      g.setLineDash([]);
+      stroke(() => g.arc(guess.pivot.x, guess.pivot.y, 5, 0, Math.PI * 2), MARK_GUIDE, 2);
+      stroke(() => g.arc(guess.bob.x, guess.bob.y, 11, 0, Math.PI * 2), MARK_GUIDE, 2);
+    }
     if (run.pivot && run.last && run.target) {
       const p = run.pivot;
       const b = run.last;
@@ -236,6 +256,17 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       );
     }
   }, []);
+
+  /** Looks for the pivot and bob in the latest frame, once, while the student has not tapped. */
+  const tryGuess = useCallback(() => {
+    const e = engine.current;
+    if (phaseRef.current !== "tapPivot" || guessOff.current || guessRef.current || !e.frame) return;
+    const found = detectPoints(e.frame);
+    if (!found) return;
+    guessRef.current = found;
+    setHasGuess(true);
+    drawOverlay();
+  }, [drawOverlay]);
 
   const showReading = useCallback(() => {
     const e = engine.current;
@@ -367,6 +398,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         if (say) void speak(coachLine(say, voice), voice);
       }
 
+      if (t0 - lastTry.current > GUESS_EVERY_MS) {
+        lastTry.current = t0;
+        tryGuess();
+      }
+
       if (t0 - e.lastUiUpdate > UI_REFRESH_MS) {
         e.lastUiUpdate = t0;
         showReading();
@@ -375,7 +411,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       if (e.looping && tickRef.current)
         frameCbRef.current = video.requestVideoFrameCallback(tickRef.current);
     },
-    [finishRecording, processFrame, showReading],
+    [finishRecording, processFrame, showReading, tryGuess],
   );
   useEffect(() => {
     tickRef.current = onFrame;
@@ -394,6 +430,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     // The demo bob cannot be moved by hand, so one spoken warning is enough there.
     e.coach = createCoach(settingsRef.current.demo ? 1 : undefined);
     coachShow.current = null;
+    guessRef.current = null;
+    guessOff.current = false;
+    setHasGuess(false);
     e.stats = createFrameStats();
     setSize(dims);
     setLive(NO_READING);
@@ -441,11 +480,12 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         e.firstFrameT = firstFrameT;
         processFrame(firstFrameT);
         setPhase("tapPivot");
+        tryGuess();
       } catch {
         if (gen === sourceGen.current) fail("live.videoError");
       }
     },
-    [fail, prepare, processFrame, setPhase],
+    [fail, prepare, processFrame, setPhase, tryGuess],
   );
 
   /** Closes what is open and shows the opening state for the next source. */
@@ -479,6 +519,35 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [finishRecording]);
 
+  /** Forgets the suggestion. off: the student wants to tap, so stop looking. */
+  function dropGuess(off: boolean) {
+    guessRef.current = null;
+    guessOff.current = off;
+    lastTry.current = -Infinity;
+    setHasGuess(false);
+  }
+
+  /** Takes the suggested points, exactly as if the student had tapped them. */
+  function acceptGuess() {
+    const e = engine.current;
+    const guess = guessRef.current;
+    if (!e.run || !guess || !e.frame) return;
+    dropGuess(true);
+    e.run.setPivot(guess.pivot);
+    if (!e.run.setBob(e.frame, guess.bob)) {
+      e.run.clearCalibration();
+      setNotice("live.bobNotFound");
+      drawOverlay();
+      return;
+    }
+    if (e.source === "video") {
+      processFrame(e.firstFrameT);
+      showReading();
+    }
+    setPhase("ready");
+    drawOverlay();
+  }
+
   function onTap(ev: PointerEvent<HTMLCanvasElement>) {
     const canvas = ev.currentTarget;
     const rect = canvas.getBoundingClientRect();
@@ -490,6 +559,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     setNotice(null);
 
     if (phaseRef.current === "tapPivot") {
+      dropGuess(true);
       run.setPivot({ x, y });
       setPhase("tapBob");
     } else if (phaseRef.current === "tapBob" && e.frame) {
@@ -539,6 +609,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
 
   function recalibrate() {
     engine.current.run?.clearCalibration();
+    dropGuess(false);
     engine.current.coach.reset();
     coachShow.current = null;
     stopSpeaking();
@@ -556,7 +627,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     };
   else if (notice) status = { key: notice, tone: "error" };
   else if (phase === "tapPivot")
-    status = { key: "live.tapPivot", tone: "plain" };
+    status = { key: hasGuess ? "live.autoFound" : "live.tapPivot", tone: "plain" };
   else if (phase === "tapBob") status = { key: "live.tapBob", tone: "plain" };
   else if (bobLost) status = { key: "live.bobNotFound", tone: "error" };
   else if (phase === "ready")
@@ -690,6 +761,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
           <button type="button" className="btn btn-danger btn-block" onClick={() => finishRecording("done")}>
             <span className="stop-sq" aria-hidden="true" />
             {t("live.stopAnalyse", lang)}
+          </button>
+        ) : phase === "tapPivot" && hasGuess ? (
+          <button type="button" className="btn btn-primary btn-block" onClick={acceptGuess}>
+            {t("live.useFound", lang)}
           </button>
         ) : (
           <button
