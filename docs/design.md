@@ -124,6 +124,24 @@ Why 72 px for the swing count: text read at 1.5 m needs a cap height around 7 mm
 
 Icons: authored SVG, 1.75 px stroke, round joins, 20 px. Only where they add meaning (speaker on the voice button, warning on notices). No icon tiles.
 
+### Glass
+
+One material for everything that floats: the bottom bar, the sheets, the pills, the round buttons and the secondary docked buttons. The owner asked for the iPhone look (Dec 17), so glass is used more widely here than the antislop dose cap allows. Cards that hold long text, the practical record and the answer options stay solid so they read well.
+
+| Token (`ui.css`) | Job |
+| --- | --- |
+| `--g-fill` | See-through fill. The same on every floating surface, so nothing looks like a separate strip. |
+| `--g-rim` | 1 px bright edge, strongest at the top left and bottom right. |
+| `--g-shadow` | Inner light and one soft drop shadow. |
+| `--g-lens`, `--g-lens-rim` | The highlight behind the open tab. |
+| `--g-off` | A main button that is not ready yet. |
+| `--live-ground` | Page colour of Lab and Live, with a little blue at the foot for the glass to pick up. |
+
+- Nothing opaque sits behind the bottom bar. The page runs on behind it and fades out.
+- The highlight slides to the open tab in 320 ms, and jumps when the phone asks for reduced motion.
+- With no blur support, or with reduced transparency on, the glass turns solid.
+- The browser's own bars take the colour at the top of the open screen.
+
 ## Motion
 
 MOTION 1. Only state changes move: button press (80 ms), tick fill on the swing scale (150 ms), viva answer reveal (180 ms). Everything stops under `prefers-reduced-motion`.

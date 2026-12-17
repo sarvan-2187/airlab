@@ -21,6 +21,7 @@ const PIVOT = { x: 320, y: 40 };
 const PX_PER_M = 360;
 const BOB_RADIUS_PX = 16;
 const MAX_STEP_S = 0.002;
+const MAX_CATCH_UP_S = 1;
 
 export type PendulumState = { theta: number; omega: number };
 
@@ -91,8 +92,8 @@ export function openDemoPendulum(kind: DemoKind, releaseDeg = DEMO_RELEASE_DEG[k
   const r = DEMO_LENGTH_M * PX_PER_M;
 
   const draw = (now: number) => {
-    // A hidden tab pauses drawing; do not jump the swing forward by minutes.
-    if (!held) state = advance(state, Math.min((now - last) / 1000, 0.1));
+    // Catch up after a short stall, so the swing keeps real time. A hidden tab pauses drawing: do not jump by minutes.
+    if (!held) state = advance(state, Math.min((now - last) / 1000, MAX_CATCH_UP_S));
     shared = state;
     last = now;
     const bx = PIVOT.x + r * Math.sin(state.theta);

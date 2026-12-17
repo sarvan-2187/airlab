@@ -4,7 +4,7 @@ import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
 import type { DeviceInfo } from '@airlab/ai';
 import type { Lang, StringKey, TierReport } from '@airlab/contracts';
 import { resetTour } from '../components/Tour';
-import { THEME_PREFS, loadTheme, saveTheme } from '../state/theme';
+import { THEME_PREFS, loadTheme, matchBrowserBars, saveTheme } from '../state/theme';
 import type { ThemePref } from '../state/theme';
 import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
@@ -159,6 +159,7 @@ function ThemePicker({ lang }: { lang: Lang }) {
               checked={theme === p}
               onChange={() => {
                 saveTheme(p);
+                matchBrowserBars();
                 setTheme(p);
               }}
             />

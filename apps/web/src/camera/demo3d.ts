@@ -78,8 +78,8 @@ export type ScenePalette = {
 };
 
 export const SCENE_DARK: ScenePalette = {
-  room: '#1d222b',
-  floor: '#232933',
+  room: '#0f131a',
+  floor: '#161c28',
   grid: '255, 255, 255',
   bar: ['#3b424e', '#5a6270', '#4a525e', '#3f4652'],
   string: '#e7e2d6',
@@ -87,7 +87,7 @@ export const SCENE_DARK: ScenePalette = {
 };
 
 export const SCENE_LIGHT: ScenePalette = {
-  room: '#e9ecf1',
+  room: '#eceff4',
   floor: '#dde1e8',
   grid: '20, 27, 45',
   bar: ['#8a919c', '#b9bfc9', '#a2a9b4', '#959ca7'],

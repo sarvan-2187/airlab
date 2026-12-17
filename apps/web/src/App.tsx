@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WIDE_RELEASE_DEG, analyseRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
@@ -18,6 +18,7 @@ import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
+import { matchBrowserBars } from './state/theme';
 import type { Settings } from './state/settings';
 
 /** The run before this one, when the student pressed Swing again: for the before and after card. */
@@ -54,6 +55,19 @@ export function App() {
   useEffect(() => {
     if (loadAiPref() !== 'basic') detectTier().catch(() => undefined);
   }, []);
+
+  // The phone's status bar takes the colour at the top of the open screen.
+  useEffect(() => {
+    matchBrowserBars();
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    dark.addEventListener('change', matchBrowserBars);
+    return () => dark.removeEventListener('change', matchBrowserBars);
+  }, [screen.name]);
+
+  // Each screen opens at its top, not where the last one was scrolled to.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
 
   // Set by Swing again; cleared when the student goes back to Setup.
   const againFrom = useRef<Previous | null>(null);
@@ -104,7 +118,7 @@ export function App() {
   return (
     <>
       {renderScreen()}
-      <TabBar lang={lang} active={active} hasRun={latest !== null} dark={main.name === 'live'} onPick={pickTab} />
+      <TabBar lang={lang} active={active} hasRun={latest !== null} clear={screen.name === 'live'} onPick={pickTab} />
     </>
   );
 
