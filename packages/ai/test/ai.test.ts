@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { explanationTemplate } from '@airlab/content';
 import { mockRunResult } from '@airlab/contracts';
 import { createExplainer, detectTier, speak } from '../src/index';
 import { clearTierCache } from '../src/detectTier';
@@ -53,10 +54,20 @@ describe('speech', () => {
   });
 });
 
-describe('createExplainer (stub until B2.1)', () => {
-  it('resolves with text for the asked tier', async () => {
-    const explainer = await createExplainer('lite');
-    expect(explainer.tier).toBe('lite');
-    await expect(explainer.explain(mockRunResult(), 'en')).resolves.toMatch(/m\/s²/);
+describe('createExplainer', () => {
+  it('Basic gives the explanation template for the run', async () => {
+    const explainer = await createExplainer('basic');
+    expect(explainer.tier).toBe('basic');
+    for (const result of [mockRunResult(), { ...mockRunResult(), mistakes: [] }]) {
+      await expect(explainer.explain(result, 'en')).resolves.toBe(explanationTemplate(result, 'en'));
+    }
+  });
+
+  it('reports Basic for tiers with no model yet, so template text is never labelled AI', async () => {
+    for (const tier of ['lite', 'full'] as const) {
+      const explainer = await createExplainer(tier);
+      expect(explainer.tier).toBe('basic');
+      await expect(explainer.explain(mockRunResult(), 'ta')).resolves.toBe(explanationTemplate(mockRunResult(), 'ta'));
+    }
   });
 });
