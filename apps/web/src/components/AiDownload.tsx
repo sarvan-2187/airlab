@@ -28,15 +28,26 @@ export function AiDownload({ lang, enabled }: { lang: Lang; enabled: boolean }) 
         </>
       ) : (
         <>
-          <p>{s.kind === 'failed' ? t('ai.download.failed', lang) : t('ai.download.body', lang)}</p>
+          <p>
+            {s.kind === 'failed'
+              ? t('ai.download.failed', lang)
+              : t(s.model === 'full' ? 'ai.download.bodyFull' : 'ai.download.body', lang)}
+          </p>
           <div className="actions-row">
-            <button type="button" className="btn btn-primary" onClick={startDownload}>
-              {s.kind === 'failed' ? t('common.retry', lang) : t('ai.download.yes', lang)}
+            <button type="button" className="btn btn-primary" onClick={() => startDownload(s.model)}>
+              {s.kind === 'failed'
+                ? t('common.retry', lang)
+                : t(s.model === 'full' ? 'ai.download.yesFull' : 'ai.download.yes', lang)}
             </button>
             <button type="button" className="btn btn-secondary" onClick={decline}>
               {t('ai.download.no', lang)}
             </button>
           </div>
+          {s.kind === 'offer' && s.model === 'full' && (
+            <button type="button" className="btn btn-quiet" onClick={() => startDownload('lite')}>
+              {t('ai.download.smaller', lang)}
+            </button>
+          )}
         </>
       )}
     </section>

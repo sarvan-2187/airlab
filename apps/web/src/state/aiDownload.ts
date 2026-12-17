@@ -1,13 +1,15 @@
-import { downloadLite, liteDownloadOffered } from '@airlab/ai';
+import { downloadModel, downloadOffer } from '@airlab/ai';
+import type { ModelId } from '@airlab/ai';
 
 // One download for the whole app, so leaving Setup and coming back never
-// starts a second 700 MB fetch.
+// starts a second fetch. The model offered comes from the phone's RAM,
+// processor and GPU (suggestModel in @airlab/ai).
 
 export type DownloadState =
   | { kind: 'hidden' }
-  | { kind: 'offer' }
-  | { kind: 'downloading'; percent: number | null }
-  | { kind: 'failed' }
+  | { kind: 'offer'; model: ModelId }
+  | { kind: 'downloading'; model: ModelId; percent: number | null }
+  | { kind: 'failed'; model: ModelId }
   | { kind: 'done' };
 
 const DECLINED_KEY = 'airlab.aiDownloadDeclined';
@@ -37,10 +39,11 @@ function declined(): boolean {
   }
 }
 
-/** Shows the offer if this phone can run Lite, the model is missing and the student has not said no. */
+/** Shows the offer if this phone can run a model, it is not downloaded and the student has not said no. */
 export async function checkOffer(): Promise<void> {
   if (state.kind !== 'hidden' || declined()) return;
-  if (await liteDownloadOffered()) set({ kind: 'offer' });
+  const offer = await downloadOffer();
+  if (offer && offer.model !== 'none' && state.kind === 'hidden') set({ kind: 'offer', model: offer.model });
 }
 
 export function decline(): void {
@@ -61,13 +64,13 @@ export function clearDecline(): void {
   }
 }
 
-export function startDownload(): void {
+export function startDownload(model: ModelId): void {
   if (state.kind === 'downloading') return;
-  set({ kind: 'downloading', percent: null });
-  downloadLite((loaded, total) => {
-    set({ kind: 'downloading', percent: total > 0 ? Math.floor((loaded / total) * 100) : null });
+  set({ kind: 'downloading', model, percent: null });
+  downloadModel(model, (loaded, total) => {
+    set({ kind: 'downloading', model, percent: total > 0 ? Math.floor((loaded / total) * 100) : null });
   }).then(
     () => set({ kind: 'done' }),
-    () => set({ kind: 'failed' }),
+    () => set({ kind: 'failed', model }),
   );
 }

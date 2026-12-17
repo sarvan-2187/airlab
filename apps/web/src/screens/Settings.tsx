@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { t } from '@airlab/content';
-import { detectTier } from '@airlab/ai';
+import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
+import type { DeviceInfo } from '@airlab/ai';
 import type { Lang, StringKey, TierReport } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { AI_PREFS, CHIP } from '../state/ai';
@@ -14,6 +15,54 @@ type Props = {
 };
 
 const PREF_LABEL: Record<AiPref, StringKey> = { auto: 'settings.aiAuto', lite: 'ai.chipLite', basic: 'ai.chipBasic' };
+
+const MODEL_LABEL = { full: 'device.modelFull', lite: 'device.modelLite', none: 'device.modelNone' } as const;
+
+/** What the phone reports (RAM, cores, GPU) and the AI model that suggests. */
+function YourPhone({ lang }: { lang: Lang }) {
+  const [device, setDevice] = useState<DeviceInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    describeDevice()
+      .then((d) => alive && setDevice(d))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!device) return null;
+  const suggestion = suggestModel(device);
+  const unknown = t('device.unknown', lang);
+  return (
+    <section className="section">
+      <h2 className="section-title">{t('device.title', lang)}</h2>
+      <table className="obs">
+        <tbody>
+          <tr>
+            <th scope="row">{t('device.ram', lang)}</th>
+            <td>
+              {device.ramGb === null ? unknown : `${device.ramGb} GB${device.ramGb >= 8 ? ` ${t('device.orMore', lang)}` : ''}`}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">{t('device.cores', lang)}</th>
+            <td>{device.cores ?? unknown}</td>
+          </tr>
+          <tr>
+            <th scope="row">{t('device.gpu', lang)}</th>
+            <td className="wrap">{device.webgpu ? (device.gpu ?? unknown) : t('device.noGpu', lang)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{t('device.suggested', lang)}</th>
+            <td>{t(MODEL_LABEL[suggestion.model], lang)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="note">{t('device.note', lang)}</p>
+      <p className="diag-line">{suggestion.reason}</p>
+    </section>
+  );
+}
 
 /** Settings: the AI level. Automatic uses what the phone check found; the student can force Lite or Basic. */
 export function Settings({ lang, pref, onChange, onBack }: Props) {
@@ -66,6 +115,8 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
       </fieldset>
 
       {report && <p className="diag-line">{report.reason}</p>}
+
+      <YourPhone lang={lang} />
     </main>
   );
 }

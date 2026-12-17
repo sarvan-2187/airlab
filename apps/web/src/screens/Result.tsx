@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { explanationTemplate, t } from '@airlab/content';
-import { createExplainer } from '@airlab/ai';
+import { explanationTemplate, spokenFeedback, t } from '@airlab/content';
+import { createExplainer, speak } from '@airlab/ai';
 import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
@@ -157,6 +157,32 @@ function Compare({ before, after, lang }: { before: RunResult; after: RunResult;
   );
 }
 
+/** The main mistake and the next step, read aloud in the student's language. */
+function SpokenFeedback({ result, lang }: { result: RunResult; lang: Lang }) {
+  const [voice, setVoice] = useState<'idle' | 'speaking' | 'missing'>('idle');
+  const text = spokenFeedback(result, lang);
+  async function say() {
+    setVoice('speaking');
+    setVoice((await speak(text, lang)) ? 'idle' : 'missing');
+  }
+  return (
+    <div className="feedback" lang={lang}>
+      {(lang !== 'en' || voice === 'missing') && <p className="body-text">{text}</p>}
+      <div>
+        <button type="button" className="btn btn-secondary" onClick={() => void say()} disabled={voice === 'speaking'} aria-busy={voice === 'speaking'}>
+          <Icon name="speaker" />
+          {t('viva.speak', lang)}
+        </button>
+      </div>
+      {voice === 'missing' && (
+        <Notice kind="info" live="polite">
+          {t('feedback.noVoice', lang)}
+        </Notice>
+      )}
+    </div>
+  );
+}
+
 export function Result({ run, result, previous, onViva, onRecord, onAgain, onSetup, onSettings, aiPref }: Props) {
   const { lang } = run.settings;
   const explanation = useExplanation(result, lang, aiPref);
@@ -224,6 +250,7 @@ export function Result({ run, result, previous, onViva, onRecord, onAgain, onSet
             <p className="block-title">{t('result.noMistake', lang)}</p>
           </div>
         )}
+        <SpokenFeedback result={result} lang={lang} />
       </section>
 
       <section className="section" aria-busy={explanation.state === 'loading'}>

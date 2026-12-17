@@ -4,6 +4,7 @@ import type { RunResult } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { getRun, saveInterpretation } from '../state/db';
 import { plusMinus } from '../state/format';
+import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -76,7 +77,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
   return (
     <main className="page">
       <header className="page-head">
-        <div className="topline">
+        <div className="topline no-print">
           <button type="button" className="btn btn-quiet" onClick={() => {
               flush();
               onBack();
@@ -87,6 +88,14 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
         </div>
         <h1 className="title">{t('record.title', lang)}</h1>
       </header>
+
+      {/* Only on paper: a line for the student's name and the date of the run. */}
+      <p className="print-only print-meta">
+        <span>{t('record.name', lang)}: ______________________</span>
+        <span>
+          {t('record.date', lang)}: {new Date().toLocaleDateString()}
+        </span>
+      </p>
 
       <article className="record-sheet">
         <section className="section">
@@ -145,16 +154,29 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
           <p id={hintId} className="field-hint">
             {t('record.interpretationHint', lang)}
           </p>
-          <textarea id={noteId} className="input" value={note} onChange={(e) => onNote(e.target.value)} onBlur={flush} aria-describedby={hintId} />
+          <textarea id={noteId} className="input no-print" value={note} onChange={(e) => onNote(e.target.value)} onBlur={flush} aria-describedby={hintId} />
+          {/* A textarea prints cut off; paper gets the text itself, with room to write by hand. */}
+          <p className="print-only print-note">{note}</p>
         </section>
       </article>
 
-      <button type="button" className="btn btn-primary btn-block" onClick={() => {
-          flush();
-          onAgain();
-        }}>
-        {t('result.tryAgain', lang)}
-      </button>
+      <div className="actions no-print">
+        {/* The Android app's WebView ignores window.print(), so the button is web only. */}
+        {!isNativeApp() && (
+          <button type="button" className="btn btn-secondary btn-block" onClick={() => {
+              flush();
+              window.print();
+            }}>
+            {t('record.print', lang)}
+          </button>
+        )}
+        <button type="button" className="btn btn-primary btn-block" onClick={() => {
+            flush();
+            onAgain();
+          }}>
+          {t('result.tryAgain', lang)}
+        </button>
+      </div>
     </main>
   );
 }

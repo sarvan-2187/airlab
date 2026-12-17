@@ -1,4 +1,7 @@
 export { detectTier } from './detectTier';
 export { speak } from './speech';
 export { createExplainer } from './explainer';
-export { downloadLite, liteDownloadOffered } from './download';
+export { downloadLite, downloadModel, downloadOffer, liteDownloadOffered } from './download';
+export { describeDevice, MODEL_SIZE_MB, suggestModel } from './device';
+export type { DeviceInfo, Suggestion } from './device';
+export type { ModelId } from './models';

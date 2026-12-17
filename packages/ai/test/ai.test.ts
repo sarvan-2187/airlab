@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detectTier, liteDownloadOffered, speak } from '../src/index';
-import { clearTierCache, LITE_NOT_DOWNLOADED } from '../src/detectTier';
+import { clearTierCache, NO_MODEL_DOWNLOADED } from '../src/detectTier';
 import { listVoices, pickVoice } from '../src/speech';
 
 afterEach(() => {
@@ -30,7 +30,7 @@ describe('detectTier', () => {
     vi.stubGlobal('navigator', { gpu: { requestAdapter } });
     vi.stubGlobal('caches', { open: async () => ({ match: async () => undefined }) });
     vi.stubGlobal('fetch', fetch);
-    await expect(detectTier()).resolves.toEqual({ tier: 'basic', reason: LITE_NOT_DOWNLOADED });
+    await expect(detectTier()).resolves.toEqual({ tier: 'basic', reason: NO_MODEL_DOWNLOADED });
     await expect(liteDownloadOffered()).resolves.toBe(true);
     expect(fetch).not.toHaveBeenCalled();
     // Not cached as the final answer: the check runs again after a download.
