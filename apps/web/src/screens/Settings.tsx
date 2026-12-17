@@ -116,7 +116,7 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
         </div>
       </fieldset>
 
-      {report && <p className="diag-line">{report.reason}</p>}
+      {report?.tokensPerSec !== undefined && <p className="diag-line">{report.reason}</p>}
 
       <ThemePicker lang={lang} />
 

@@ -3,8 +3,10 @@
 // the on-screen count, the live period and the auto stop; the real analysis
 // is analyseRun in @airlab/physics.
 
-/** The angle must pass this far beyond vertical before a crossing counts. */
+/** The angle must pass at least this far beyond vertical before a crossing counts. */
 const MIN_SWING_RAD = (1.5 * Math.PI) / 180;
+/** And this share of the widest angle so far: CROSSING_HYSTERESIS in packages/physics, so both count the same swings. */
+const PEAK_SHARE = 0.15;
 
 export type SwingState = {
   swings: number;          // full swings (there and back) between crossings
@@ -16,6 +18,7 @@ export type SwingCounter = { push(tS: number, thetaRad: number): SwingState };
 export function createSwingCounter(): SwingCounter {
   const crossings: number[] = [];
   let prev: { t: number; theta: number } | null = null;
+  let peak = 0;
   let side = 0;              // last side the bob was clearly on: -1, 0 or 1
   let pending: number | null = null; // interpolated time of the latest sign flip
 
@@ -24,7 +27,8 @@ export function createSwingCounter(): SwingCounter {
       if (prev && thetaRad !== 0 && Math.sign(thetaRad) !== Math.sign(prev.theta) && prev.theta !== 0) {
         pending = prev.t + ((tS - prev.t) * -prev.theta) / (thetaRad - prev.theta);
       }
-      const clear = Math.abs(thetaRad) > MIN_SWING_RAD ? Math.sign(thetaRad) : 0;
+      peak = Math.max(peak, Math.abs(thetaRad));
+      const clear = Math.abs(thetaRad) > Math.max(MIN_SWING_RAD, PEAK_SHARE * peak) ? Math.sign(thetaRad) : 0;
       if (clear !== 0) {
         if (side === 0) side = clear;
         else if (clear !== side) {

@@ -465,8 +465,7 @@ fieldset.field-stack { border: 0; margin: 0; padding: 0; min-width: 0; }
 .text, .text-muted, .reason, .hint, .lcard-note { overflow-wrap: anywhere; }
 @media (max-width: 360px) {
   .seg button, .seg label { font-size: 13px; padding: 0 2px; }
-  .stepper input { width: 58px; font-size: 16px; }
-  .stepper button { width: 40px; height: 40px; }
+  .stepper input { width: 50px; font-size: 16px; }
   .dock .btn { font-size: 15px; }
   .stat-value { font-size: 20px; }
   .obs5 { font-size: 12px; }
