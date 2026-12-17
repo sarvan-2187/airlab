@@ -254,8 +254,9 @@ These docs must be on `main` first, because the prompts read them. Then all thre
 | Dec 17 night | Phone checklist, by hand | **B-6** L–T² fit | **C-6** Coach before release |
 | Dec 18 morning | A-6 only if a check failed | **B-7** Graph screen | **C-7** Before and after card |
 | Dec 18 evening | Nothing: save the usage | **B-8** Show the working | **C-8** Live angle curve |
-| Dec 19 | Checklist again on `main`, by hand | B-4 metrics, on real clips if filmed | C-4 native fixes, README |
-| Dec 20, before 12:00 | **A-7** Release build | B-5 Release check | C-5 Release check |
+| Dec 19 | Checklist again on `main` after 14:00, then a trial signed APK, both by hand | B-4 metrics, on real clips if filmed | C-4 native fixes; update the README that exists |
+| Dec 20, before 12:00 | Nothing | B-5 Release check | C-5 Release check |
+| Dec 20, after 12:00 | Final signed APK by hand; **A-7** only if it fails | Nothing: code is frozen | Nothing: code is frozen |
 
 ### Who edits which file
 
@@ -309,7 +310,14 @@ two lines. Do not commit, merge or push. Answer in five lines or fewer.
 
 #### A-7: Release build (Dec 20, after the 12:00 freeze)
 
-First run the APK commands in `README.md`, "Run it locally", yourself. Paste this only if one fails.
+The project has no signing setup, so `assembleRelease` in `README.md` makes an unsigned APK that phones refuse to install. Make a signed one by hand, and try it once on Dec 19 so Dec 20 holds no surprise:
+
+1. Run `npm run build -w apps/web`, then `npx cap sync android` inside `apps/web`.
+2. Open `apps/web/android` in Android Studio, then Build, Generate Signed App Bundle or APK, APK.
+3. Create a key once, outside the repo. Keep the file and its password safe, and use the same key on Dec 20: a phone will not update an app signed with a different key.
+4. Choose `release`, install the APK on a phone, and upload it to a GitHub Release.
+
+Paste this only if a step fails.
 
 ```
 Account A, very little usage left. The release build failed. Fix only that and stop.

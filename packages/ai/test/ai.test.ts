@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { detectTier, liteDownloadOffered, speak } from '../src/index';
+import { detectTier, liteDownloadOffered, speak, stopSpeaking } from '../src/index';
 import { clearTierCache, NO_MODEL_DOWNLOADED } from '../src/detectTier';
 import { listVoices, pickVoice } from '../src/speech';
 
@@ -69,5 +69,45 @@ describe('speech', () => {
 
   it('speak resolves false when the browser has no speech', async () => {
     await expect(speak('hello', 'hi')).resolves.toBe(false);
+  });
+
+  /** A speech engine that never finishes a line by itself; cancel() ends it the way Chrome does. */
+  function stubEngine(getVoices: () => { lang: string }[]) {
+    const spoken: string[] = [];
+    let current: { onerror?: (e: { error: string }) => void } | undefined;
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    vi.stubGlobal('speechSynthesis', {
+      getVoices,
+      cancel: () => {
+        const u = current;
+        current = undefined;
+        u?.onerror?.({ error: 'canceled' });
+      },
+      speak: (u: { text: string }) => {
+        spoken.push(u.text);
+        current = u as typeof current;
+      },
+    });
+    return spoken;
+  }
+
+  it('stopSpeaking cuts the line short, and that is not a missing voice', async () => {
+    const spoken = stubEngine(() => [{ lang: 'ta-IN' }]);
+    const said = speak('a', 'ta');
+    await vi.waitFor(() => expect(spoken).toEqual(['a']));
+    stopSpeaking();
+    await expect(said).resolves.toBe(true);
+  });
+
+  it('stopSpeaking also drops a line that has not started yet', async () => {
+    const spoken = stubEngine(() => [{ lang: 'ta-IN' }]);
+    const said = speak('late', 'ta'); // still looking for its voice
+    stopSpeaking();
+    await expect(said).resolves.toBe(true);
+    expect(spoken).toEqual([]);
+  });
+
+  it('stopSpeaking is safe where there is no speech', () => {
+    expect(() => stopSpeaking()).not.toThrow();
   });
 });
