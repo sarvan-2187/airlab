@@ -1,51 +1,84 @@
-import { useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { t } from '@airlab/content';
-import type { Lang } from '@airlab/contracts';
-import { DEMO_LENGTH_M } from '../camera/demoPendulum';
-import type { DemoKind } from '../camera/demoPendulum';
+import type { AiTier, Lang, StringKey } from '@airlab/contracts';
+import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
+import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
 import { AiDownload } from '../components/AiDownload';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { Tour, tourSeen } from '../components/Tour';
+import { CHIP, tierFor } from '../state/ai';
+import type { AiPref } from '../state/ai';
 import { LANGS, parseLengthM } from '../state/settings';
 import type { Settings } from '../state/settings';
 
+type Source = 'camera' | 'demo' | 'video';
+
 type Props = {
   initial: Partial<Settings>;
-  onContinue(settings: Settings): void;
+  /** video: a recorded swing the student picked instead of the camera. */
+  onContinue(settings: Settings, video?: File): void;
   onSettings(): void;
-  /** False when the student chose Basic: then no download is offered. */
-  aiEnabled: boolean;
+  aiPref: AiPref;
 };
 
-const DEMOS: readonly DemoKind[] = ['wide', 'careful'];
+const SOURCES: ReadonlyArray<[Source, StringKey]> = [
+  ['camera', 'setup.sourceCamera'],
+  ['demo', 'setup.sourceDemo'],
+  ['video', 'setup.sourceVideo'],
+];
 
-/** A line drawing of the placement: phone on the left, about 1.5 m from the swing, facing it square on. */
-function PlacementDrawing() {
+function zone(deg: number): 'good' | 'wide' | 'tooWide' {
+  if (deg <= WIDE_RELEASE_DEG) return 'good';
+  return deg <= STRONG_RELEASE_DEG ? 'wide' : 'tooWide';
+}
+
+/** The tier chip in the corner: what the phone check picked for this setting. */
+function useTier(pref: AiPref): AiTier | null {
+  const [tier, setTier] = useState<AiTier | null>(null);
+  useEffect(() => {
+    let alive = true;
+    tierFor(pref)
+      .then((x) => alive && setTier(x))
+      .catch(() => alive && setTier('basic'));
+    return () => {
+      alive = false;
+    };
+  }, [pref]);
+  return tier;
+}
+
+/** The pendulum above the sheet: a rail, a string and a taped bob, in the theme's colours. */
+function LabScene() {
   return (
-    <svg viewBox="0 0 96 72" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="6" y="26" width="14" height="24" rx="3" />
-      <path d="M10 30h6" />
-      <path d="M28 38h36" strokeDasharray="2 4" />
-      <path d="M28 38l4-3M28 38l4 3M64 38l-4-3M64 38l-4 3" />
-      <path d="M62 8h30" />
-      <path d="M78 8 72 46" />
-      <circle cx="71.4" cy="50" r="4.5" fill="currentColor" />
+    <svg className="lab-scene" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect x="60" y="14" width="270" height="12" rx="6" fill="var(--scene-rail)" />
+      <path d="M136 190a160 160 0 0 0 118 0" fill="none" stroke="var(--scene-arc)" strokeWidth="2" strokeDasharray="4 8" />
+      <path d="M195 26 224 172" stroke="var(--scene-string)" strokeWidth="2" />
+      <circle cx="195" cy="26" r="4" fill="var(--scene-string)" />
+      <circle cx="227" cy="189" r="17" fill="#ff7a1a" />
+      <circle cx="221" cy="183" r="5" fill="#ffd2a8" opacity="0.7" />
     </svg>
   );
 }
 
-export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
-  const demoId = useId();
-  const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? String(initial.lengthM) : '');
+export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
+  const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
+  const [source, setSource] = useState<Source>('camera');
+  const [demoDeg, setDemoDeg] = useState(DEMO_RELEASE_DEG.wide);
   const [showError, setShowError] = useState(false);
   const [touring, setTouring] = useState(() => !tourSeen());
+  const tier = useTier(aiPref);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const lengthId = useId();
-  const hintId = useId();
+  const subId = useId();
   const errorId = useId();
+  const angleId = useId();
+  const angleHintId = useId();
+  const demo = source === 'demo';
 
   /** The stepper moves the typed length by 1 cm, starting from 1.00 m when the box is empty. */
   function nudge(deltaM: number) {
@@ -58,73 +91,90 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (demo) {
+      onContinue({ lengthM: DEMO_LENGTH_M, lang, demo: demoDeg > WIDE_RELEASE_DEG ? 'wide' : 'careful', demoDeg });
+      return;
+    }
     const lengthM = parseLengthM(lengthText);
     if (lengthM === null) {
       setShowError(true);
       inputRef.current?.focus();
       return;
     }
-    onContinue({ lengthM, lang });
+    if (source === 'video') fileRef.current?.click();
+    else onContinue({ lengthM, lang });
+  }
+
+  function onPickVideo(ev: ChangeEvent<HTMLInputElement>) {
+    const file = ev.currentTarget.files?.[0];
+    ev.currentTarget.value = '';
+    const lengthM = parseLengthM(lengthText);
+    if (file && lengthM !== null) onContinue({ lengthM, lang }, file);
   }
 
   return (
-    <main className="page" lang={lang}>
-      <header className="page-head">
-        <div className="topline">
-          <span className="brand">
+    <main className="lab" lang={lang}>
+      <form className="lab-inner" onSubmit={submit} noValidate>
+        <header className="topbar">
+          <h1 className="brand">
             <Logo />
             {t('app.name', lang)}
-          </span>
-          <button type="button" className="icon-btn" onClick={onSettings} aria-label={t('settings.open', lang)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true" focusable="false">
-              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <circle cx="16" cy="7" r="2" />
-              <circle cx="10" cy="17" r="2" />
-            </svg>
-          </button>
-        </div>
-        <h1 className="title">{t('setup.title', lang)}</h1>
-      </header>
-
-      {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
-      <AiDownload lang={lang} enabled={aiEnabled} />
-
-      <form className="setup-form" onSubmit={submit} noValidate>
-        <div className="field">
-          <label className="field-label" htmlFor={lengthId}>
-            {t('setup.lengthLabel', lang)}
-          </label>
-          <p id={hintId} className="field-hint">
-            {t('setup.lengthHint', lang)}
-          </p>
-          <div className="stepper">
-            <button type="button" className="step" aria-label={t('setup.lengthLess', lang)} onClick={() => nudge(-0.01)}>
-              −
+          </h1>
+          <span className="topbar-end">
+            {tier && (
+              <button type="button" className="pill" onClick={onSettings} aria-label={`${t(CHIP[tier], lang)}, ${t('settings.open', lang)}`}>
+                <span className="dot" aria-hidden="true" />
+                {t(CHIP[tier], lang)}
+              </button>
+            )}
+            <button type="button" className="round" onClick={onSettings} aria-label={t('settings.open', lang)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true" focusable="false">
+                <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+                <circle cx="16" cy="7" r="2" />
+                <circle cx="10" cy="17" r="2" />
+              </svg>
             </button>
-            <div className="input-wrap">
+          </span>
+        </header>
+
+        {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
+        <AiDownload lang={lang} enabled={aiPref !== 'basic'} />
+
+        <div className="lab-spacer">
+          <LabScene />
+          <p className="hint">{t(demo ? 'demo.hint' : 'setup.placementHint', lang)}</p>
+        </div>
+
+        <section className="sheet">
+          <div className="row">
+            <label className="row-label" htmlFor={lengthId}>
+              {t('setup.lengthLabel', lang)}
+              <small id={subId}>{t('setup.lengthShort', lang)}</small>
+            </label>
+            <div className="stepper">
+              <button type="button" aria-label={t('setup.lengthLess', lang)} disabled={demo} onClick={() => nudge(-0.01)}>
+                −
+              </button>
               <input
                 ref={inputRef}
                 id={lengthId}
-                className="input"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
-                enterKeyHint="next"
-                value={lengthText}
+                enterKeyHint="done"
+                value={demo ? DEMO_LENGTH_M.toFixed(2) : lengthText}
+                readOnly={demo}
                 onChange={(e) => {
                   setLengthText(e.target.value);
                   setShowError(false);
                 }}
                 aria-invalid={showError}
-                aria-describedby={showError ? `${hintId} ${errorId}` : hintId}
+                aria-describedby={showError ? `${subId} ${errorId}` : subId}
               />
-              <span className="input-suffix" aria-hidden="true">
-                m
-              </span>
+              <button type="button" aria-label={t('setup.lengthMore', lang)} disabled={demo} onClick={() => nudge(0.01)}>
+                +
+              </button>
             </div>
-            <button type="button" className="step" aria-label={t('setup.lengthMore', lang)} onClick={() => nudge(0.01)}>
-              +
-            </button>
           </div>
           {showError && (
             <p id={errorId} className="field-error" role="alert">
@@ -132,49 +182,67 @@ export function Setup({ initial, onContinue, onSettings, aiEnabled }: Props) {
               {t('setup.lengthError', lang)}
             </p>
           )}
-        </div>
 
-        <fieldset className="choice-group">
-          <legend className="field-label">{t('setup.languageLabel', lang)}</legend>
-          <div className="choices choices-seg">
-            {LANGS.map((l) => (
-              <label key={l} className="choice" lang={l}>
-                <input type="radio" name="lang" value={l} checked={lang === l} onChange={() => setLang(l)} />
-                <span>{t(`lang.${l}`, l)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset className="field-stack">
+            <legend className="label">{t('setup.languageLabel', lang)}</legend>
+            <div className="seg">
+              {LANGS.map((l) => (
+                <label key={l} lang={l}>
+                  <input type="radio" name="lang" value={l} checked={lang === l} onChange={() => setLang(l)} />
+                  {t(`lang.${l}`, l)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <div className="placement">
-          <PlacementDrawing />
-          <p>{t('setup.placementHint', lang)}</p>
-        </div>
+          <fieldset className="field-stack">
+            <legend className="label">{t('setup.sourceLabel', lang)}</legend>
+            <div className="seg">
+              {SOURCES.map(([s, key]) => (
+                <label key={s}>
+                  <input type="radio" name="source" value={s} checked={source === s} onChange={() => setSource(s)} />
+                  {t(key, lang)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <section className="section" aria-labelledby={demoId}>
-          <h2 id={demoId} className="field-label">
-            {t('demo.heading', lang)}
-          </h2>
-          <p className="field-hint">{t('demo.hint', lang)}</p>
-          {DEMOS.map((demo) => (
-            <button
-              key={demo}
-              type="button"
-              className="btn btn-secondary btn-block"
-              onClick={() => onContinue({ lengthM: DEMO_LENGTH_M, lang, demo })}
-            >
-              {t(`demo.${demo}`, lang)}
-            </button>
-          ))}
+          {demo && (
+            <div className="field-stack">
+              <div className="angle-row">
+                <label className="row-label" htmlFor={angleId}>
+                  {t('gauge.label', lang)}
+                </label>
+                <span className="angle-value" aria-hidden="true">
+                  {demoDeg}°
+                </span>
+              </div>
+              <input
+                id={angleId}
+                className="slider"
+                type="range"
+                min={DEMO_MIN_DEG}
+                max={DEMO_MAX_DEG}
+                step={1}
+                value={demoDeg}
+                onChange={(e) => setDemoDeg(Number(e.target.value))}
+                aria-valuetext={`${demoDeg}°`}
+                aria-describedby={angleHintId}
+              />
+              <p id={angleHintId} className={`angle-note angle-${zone(demoDeg)}`} aria-live="polite">
+                {t(`gauge.${zone(demoDeg)}`, lang)}
+              </p>
+            </div>
+          )}
         </section>
 
+        <input ref={fileRef} type="file" accept="video/mp4" hidden onChange={onPickVideo} />
         <div className="dock">
           <button type="submit" className="btn btn-primary btn-block">
-            {t('setup.continue', lang)}
+            {t(source === 'video' ? 'setup.sourceVideo' : 'setup.findPoints', lang)}
           </button>
         </div>
       </form>
-
     </main>
   );
 }

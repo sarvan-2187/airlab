@@ -6,6 +6,7 @@ import type { Lang, StringKey, TierReport } from '@airlab/contracts';
 import { resetTour } from '../components/Tour';
 import { THEME_PREFS, loadTheme, saveTheme } from '../state/theme';
 import type { ThemePref } from '../state/theme';
+import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { AI_PREFS, CHIP } from '../state/ai';
 import type { AiPref } from '../state/ai';
@@ -37,7 +38,7 @@ function YourPhone({ lang }: { lang: Lang }) {
   const suggestion = suggestModel(device);
   const unknown = t('device.unknown', lang);
   return (
-    <section className="section">
+    <section className="scard">
       <h2 className="section-title">{t('device.title', lang)}</h2>
       <table className="obs">
         <tbody>
@@ -84,16 +85,14 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
   }, []);
 
   return (
-    <main className="page" lang={lang}>
-      <header className="page-head">
-        <div className="topline">
-          <button type="button" className="btn btn-quiet" onClick={onBack}>
-            <Icon name="back" />
-            {t('common.back', lang)}
-          </button>
-        </div>
-        <h1 className="title">{t('settings.title', lang)}</h1>
+    <main className="screen" lang={lang}>
+      <Band heightPx={220} />
+      <header className="topbar">
+        <button type="button" className="round" onClick={onBack} aria-label={t('common.back', lang)}>
+          <Icon name="back" className="" />
+        </button>
       </header>
+      <h1 className="screen-title">{t('settings.title', lang)}</h1>
 
       <fieldset className="choice-group" aria-describedby={hintId}>
         <legend className="field-label">{t('settings.aiLabel', lang)}</legend>
@@ -123,7 +122,7 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
 
       <YourPhone lang={lang} />
 
-      <section className="section">
+      <section className="scard">
         <button
           type="button"
           className="btn btn-secondary btn-block"

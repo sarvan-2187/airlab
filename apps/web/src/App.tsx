@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { analyseRun } from '@airlab/physics';
+import { WIDE_RELEASE_DEG, analyseRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
@@ -11,7 +11,7 @@ import { Setup } from './screens/Setup';
 import { Viva } from './screens/Viva';
 import { TabBar } from './components/TabBar';
 import type { Tab } from './components/TabBar';
-import { DEMO_LENGTH_M } from './camera/demoPendulum';
+import { DEMO_LENGTH_M, DEMO_RELEASE_DEG } from './camera/demoPendulum';
 import { loadAiPref, saveAiPref } from './state/ai';
 import { clearDecline } from './state/aiDownload';
 import type { AiPref } from './state/ai';
@@ -26,7 +26,7 @@ type Analysed = { runId: string; run: RecordedRun; result: RunResult; previous?:
 
 type MainScreen =
   | { name: 'setup' }
-  | { name: 'live'; settings: Settings }
+  | { name: 'live'; settings: Settings; video?: File }
   | ({ name: 'result' } & Analysed)
   | ({ name: 'viva' } & Analysed)
   | ({ name: 'record' } & Analysed);
@@ -65,7 +65,8 @@ export function App() {
     againFrom.current = { run: a.run, result: a.result };
     // In the demo the student "fixes" the release: a wide run is followed by a careful one.
     const { settings } = a.run;
-    setScreen({ name: 'live', settings: settings.demo === 'wide' ? { ...settings, demo: 'careful' } : settings });
+    const wide = settings.demo !== undefined && (settings.demoDeg ?? DEMO_RELEASE_DEG[settings.demo]) > WIDE_RELEASE_DEG;
+    setScreen({ name: 'live', settings: wide ? { ...settings, demo: 'careful', demoDeg: DEMO_RELEASE_DEG.careful } : settings });
   }, []);
   const onRecorded = useCallback((run: RecordedRun) => {
     const result = analyseRun(run.samples, run.calibration);
@@ -126,19 +127,19 @@ export function App() {
       return (
         <Setup
           initial={saved}
-          aiEnabled={aiPref !== 'basic'}
+          aiPref={aiPref}
           onSettings={openSettings}
-          onContinue={(settings) => {
+          onContinue={(settings, video) => {
             if (!settings.demo) {
               saveSettings(settings);
               setSaved(settings);
             }
-            setScreen({ name: 'live', settings });
+            setScreen({ name: 'live', settings, video });
           }}
         />
       );
     case 'live':
-      return <Live settings={screen.settings} onRecorded={onRecorded} onBack={toSetup} />;
+      return <Live settings={screen.settings} video={screen.video} onRecorded={onRecorded} onBack={toSetup} />;
     case 'result': {
       const { name: _name, ...a } = screen;
       return (
@@ -149,7 +150,6 @@ export function App() {
           aiPref={aiPref}
           onSettings={openSettings}
           onViva={() => setScreen({ name: 'viva', ...a })}
-          onRecord={() => setScreen({ name: 'record', ...a })}
           onAgain={() => swingAgain(a)}
           onSetup={toSetup}
         />

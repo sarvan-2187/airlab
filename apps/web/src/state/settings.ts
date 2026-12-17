@@ -2,7 +2,8 @@ import type { Lang } from '@airlab/contracts';
 import type { DemoKind } from '../camera/demoPendulum';
 
 /** demo: the run uses the simulated pendulum instead of the camera. Never saved. */
-export type Settings = { lengthM: number; lang: Lang; demo?: DemoKind };
+/** demoDeg: the release angle the student picked on the demo slider. */
+export type Settings = { lengthM: number; lang: Lang; demo?: DemoKind; demoDeg?: number };
 
 export const LANGS: readonly Lang[] = ['en', 'hi', 'te', 'ta'];
 export const LENGTH_MIN_M = 0.2;

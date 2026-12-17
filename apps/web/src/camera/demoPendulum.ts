@@ -7,6 +7,9 @@
 export type DemoKind = 'wide' | 'careful';
 
 export const DEMO_RELEASE_DEG: Record<DemoKind, number> = { wide: 45, careful: 8 };
+/** The release-angle slider's range in demo mode. */
+export const DEMO_MIN_DEG = 3;
+export const DEMO_MAX_DEG = 60;
 export const DEMO_LENGTH_M = 1.0;
 export const DEMO_G = 9.78; // Chennai (CONTEXT.md section 7)
 /** Amplitude falls by about 15% a minute, like a real bob in still air. */
@@ -51,6 +54,14 @@ export function advance(s: PendulumState, seconds: number, lengthM = DEMO_LENGTH
   return state;
 }
 
+/** The open demo's pendulum, read by the 3D view so both views show the same swing. */
+let shared: PendulumState | null = null;
+
+/** The swing angle of the open demo pendulum, in radians, or null when no demo is open. */
+export function demoTheta(): number | null {
+  return shared ? shared.theta : null;
+}
+
 /** Lets go of the bob in the open demo stream, like a student after pressing Start. */
 let letGo: (() => void) | null = null;
 /** How long after Start the demo bob is let go, as a student's hand would be. */
@@ -65,14 +76,15 @@ export function releaseDemoBob(): void {
  * A canvas stream of a pendulum on a plain wall. The bob is held still at the
  * release angle, so it can be tapped, until releaseDemoBob() lets it go.
  */
-export function openDemoPendulum(kind: DemoKind): MediaStream {
+export function openDemoPendulum(kind: DemoKind, releaseDeg = DEMO_RELEASE_DEG[kind]): MediaStream {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  let state: PendulumState = { theta: (DEMO_RELEASE_DEG[kind] * Math.PI) / 180, omega: 0 };
+  let state: PendulumState = { theta: (releaseDeg * Math.PI) / 180, omega: 0 };
   let last = performance.now();
   let held = true;
+  shared = state;
   letGo = () => {
     held = false;
   };
@@ -81,6 +93,7 @@ export function openDemoPendulum(kind: DemoKind): MediaStream {
   const draw = (now: number) => {
     // A hidden tab pauses drawing; do not jump the swing forward by minutes.
     if (!held) state = advance(state, Math.min((now - last) / 1000, 0.1));
+    shared = state;
     last = now;
     const bx = PIVOT.x + r * Math.sin(state.theta);
     const by = PIVOT.y + r * Math.cos(state.theta);

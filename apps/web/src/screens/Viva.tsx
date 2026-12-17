@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { t, vivaFor } from '@airlab/content';
 import { speak } from '@airlab/ai';
 import type { Lang, MistakeId } from '@airlab/contracts';
+import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
+import { LANGS } from '../state/settings';
 
 type Props = {
   lang: Lang;
@@ -14,7 +16,9 @@ type Props = {
 
 type Voice = 'idle' | 'speaking' | 'missing';
 
-export function Viva({ lang, mistake, onDone, onBack }: Props) {
+export function Viva({ lang: runLang, mistake, onDone, onBack }: Props) {
+  // The student can switch the viva language here without going back to the Lab.
+  const [lang, setLang] = useState<Lang>(runLang);
   const questions = useMemo(() => vivaFor(mistake, lang), [mistake, lang]);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -41,80 +45,93 @@ export function Viva({ lang, mistake, onDone, onBack }: Props) {
     if (last) return onDone();
     setIndex(index + 1);
     setChosen(null);
+    setVoice('idle');
+  }
+
+  function pickLang(l: Lang) {
+    setLang(l);
+    setChosen(null);
+    setVoice('idle');
   }
 
   return (
-    <main className="page" lang={lang}>
-      <header className="page-head">
-        <div className="topline">
-          <button type="button" className="btn btn-quiet" onClick={onBack}>
-            <Icon name="back" />
-            {t('common.back', lang)}
-          </button>
-          <span className="progress-count">
-            {index + 1} / {questions.length}
-          </span>
-        </div>
-        <h1 className="title">{t('viva.title', lang)}</h1>
+    <main className="screen">
+      <Band heightPx={270} />
+      <header className="topbar">
+        <button type="button" className="round" onClick={onBack} aria-label={t('common.back', runLang)}>
+          <Icon name="back" className="" />
+        </button>
+        <span className="screen-sub">
+          {t('viva.question', runLang)} {index + 1} {t('viva.of', runLang)} {questions.length}
+          {mistake !== 'none' && <> · {t(`mistake.${mistake}.title`, runLang)}</>}
+        </span>
       </header>
+      <h1 className="screen-title">{t('viva.title', runLang)}</h1>
 
-      <section className="section" aria-labelledby="viva-q">
-        <p id="viva-q" className="question">
-          {q.question}
-        </p>
-        <div>
+      <div className="seg" role="group" aria-label={t('setup.languageLabel', runLang)}>
+        {LANGS.map((l) => (
+          <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => pickLang(l)}>
+            {t(`lang.${l}`, l)}
+          </button>
+        ))}
+      </div>
+
+      <section className="gcard" lang={lang} aria-labelledby="viva-q">
+        <div className="card-head">
+          <p id="viva-q" className="viva-q">
+            {q.question}
+          </p>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="listen icon-only"
             onClick={() => void say()}
             disabled={voice === 'speaking'}
             aria-busy={voice === 'speaking'}
+            aria-label={t('viva.speak', runLang)}
           >
-            <Icon name="speaker" />
-            {t('viva.speak', lang)}
+            <Icon name="speaker" className="" />
           </button>
         </div>
         {voice === 'missing' && (
           <Notice kind="info" live="polite">
-            {t('viva.noVoice', lang)}
+            {t('viva.noVoice', runLang)}
           </Notice>
+        )}
+
+        <ol className="opts" aria-labelledby="viva-q">
+          {q.options.map((opt, i) => {
+            const right = answered && i === q.correct;
+            const wrong = answered && i === chosen && !right;
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  className={`opt${right ? ' is-right' : ''}${wrong ? ' is-wrong' : ''}`}
+                  disabled={answered}
+                  onClick={() => setChosen(i)}
+                  aria-pressed={chosen === i}
+                >
+                  {opt}
+                  {right && <span className="opt-mark">{t('viva.correct', runLang)}</span>}
+                  {wrong && <span className="opt-mark">{t('viva.wrong', runLang)}</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        {answered && (
+          <p className="reason" aria-live="polite">
+            {q.reason}
+          </p>
         )}
       </section>
 
-      <ol className="options" aria-labelledby="viva-q">
-        {q.options.map((opt, i) => {
-          let cls = 'option';
-          if (answered && i === q.correct) cls += ' is-right';
-          else if (answered && i === chosen) cls += ' is-wrong';
-          else if (answered) cls += ' is-dim';
-          return (
-            <li key={i}>
-              <button type="button" className={cls} disabled={answered} onClick={() => setChosen(i)} aria-pressed={chosen === i}>
-                <span className="option-mark" aria-hidden="true">
-                  {answered && i === q.correct && <Icon name="check" />}
-                  {answered && i === chosen && i !== q.correct && <Icon name="cross" />}
-                </span>
-                {opt}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-
-      {answered && (
-        <section className={`verdict ${chosen === q.correct ? 'verdict-ok' : 'verdict-wrong'}`} aria-live="polite">
-          <p className="verdict-title">{t(chosen === q.correct ? 'viva.correct' : 'viva.wrong', lang)}</p>
-          <p className="body-text">{q.reason}</p>
-        </section>
-      )}
-
-      {answered && (
-        <div className="dock">
-          <button type="button" className="btn btn-primary btn-block" onClick={next}>
-            {t(last ? 'viva.done' : 'viva.next', lang)}
-          </button>
-        </div>
-      )}
+      <div className="dock">
+        <button type="button" className="btn btn-primary btn-block" disabled={!answered} onClick={next}>
+          {answered ? t(last ? 'viva.done' : 'viva.next', runLang) : t('viva.pick', runLang)}
+        </button>
+      </div>
     </main>
   );
 }
