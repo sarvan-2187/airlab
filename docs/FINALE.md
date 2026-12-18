@@ -6,6 +6,7 @@ Order if shortlisted: pushed release, spring oscillation, printed marker, Kannad
 
 - Pushed release: our shortlisting text promised it, so it comes first. Try it from the bob's path before adding hand tracking: a bob let go from rest should not swing higher on the far side than where it was held
 - Spring oscillation as the second experiment: it reuses the bob tracker, so it costs less than the mic or accelerometer ones
+- Stokes viscosity (ball falling through glycerine): a marked Class 11 practical that suits the bob tracker, because the ball moves slowly and steadily, so 30 fps is plenty. Fixed rules name the mistake: speed timed before the ball reaches terminal velocity, a tube too narrow for the ball (wall effect), air bubbles on the ball, a ball not dropped along the axis. Sarvan proposes it before the spring, as a new-looking experiment; the team has not agreed the order yet. Risks: it needs a tall clear jar and glycerine, so filming clips is harder than for the spring, and the contracts are pendulum-only, so it needs an agreed contract change first. If the glycerine clips are hard to film, fall back to the spring
 - ArUco marker for automatic pivot and length: it removes the typing step and the length mistake
 - Speed of sound (mic) or free fall (accelerometer): our shortlisting text mentions both sensors; after the spring
 - PDF export of the practical record
