@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { explanationTemplate, spokenFeedback, t, workingSteps } from '@airlab/content';
+import { explanationTemplate, spokenFeedback, t, workingNarration, workingSteps } from '@airlab/content';
 import { createExplainer, speak } from '@airlab/ai';
 import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
+import { PlayWorking } from '../components/PlayWorking';
 import { SwingChart } from '../components/SwingChart';
 import { StepStrip } from '../components/StepStrip';
 import { tierFor } from '../state/ai';
@@ -181,7 +182,17 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
   }
 
   const ok = result.cycles > 0;
+  const [playing, setPlaying] = useState(false);
   const offPct = ok ? (Math.abs(result.gCorrected - LOCAL_G) / LOCAL_G) * 100 : null;
+  const steps = ok
+    ? [
+        ...workingSteps(result, run.settings.lengthM),
+        {
+          label: t('result.workingOff', lang),
+          line: `|${result.gCorrected.toFixed(2)} − ${LOCAL_G.toFixed(2)}| ÷ ${LOCAL_G.toFixed(2)} × 100 = ${(offPct ?? 0).toFixed(1)}%`,
+        },
+      ]
+    : [];
 
   const graphLine = graph.example ? null : graph.fit ? `g = ${graph.fit.g.toFixed(2)} m/s²` : `${3 - graph.needed}/3`;
 
@@ -234,14 +245,14 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
       {ok && (
         <details className="scard details" open>
           <summary>{t('result.workingTitle', lang)}</summary>
+          <button type="button" className="btn btn-primary btn-block play-btn" onClick={() => setPlaying(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+            </svg>
+            {t('play.button', lang)}
+          </button>
           <ol className="working working-steps">
-            {[
-              ...workingSteps(result, run.settings.lengthM),
-              {
-                label: t('result.workingOff', lang),
-                line: `|${result.gCorrected.toFixed(2)} − ${LOCAL_G.toFixed(2)}| ÷ ${LOCAL_G.toFixed(2)} × 100 = ${(offPct ?? 0).toFixed(1)}%`,
-              },
-            ].map((w, i) => (
+            {steps.map((w, i) => (
               <li key={w.label}>
                 <span className="text-muted">
                   {i + 1}. {w.label}
@@ -252,6 +263,17 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
             ))}
           </ol>
         </details>
+      )}
+
+      {playing && (
+        <PlayWorking
+          samples={run.samples}
+          pivot={run.calibration.pivot}
+          steps={steps}
+          narration={workingNarration(result, run.settings.lengthM)}
+          meaning={explanation.state === 'ready' ? explanation.text : undefined}
+          onClose={() => setPlaying(false)}
+        />
       )}
 
       {previous && previous.result.cycles > 0 && ok && <Compare before={previous.result} after={result} lang={lang} />}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { springExplanation, springRecordT, springT, t } from '@airlab/content';
+import { springExplanation, springNarration, springRecordT, springT, t } from '@airlab/content';
 import type { SpringKey } from '@airlab/content';
 import { speak } from '@airlab/ai';
 import type { SpringMistake, SpringResult as Result } from '@airlab/physics';
@@ -8,6 +8,7 @@ import { StepStrip } from '../components/StepStrip';
 import type { Step } from '../components/StepStrip';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
+import { PlayWorking } from '../components/PlayWorking';
 import { SpringChart } from '../components/SpringChart';
 import { SpringGraphCard, springGraphFor } from '../components/SpringGraphCard';
 import { isNativeApp } from '../state/platform';
@@ -48,6 +49,7 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
   const main = result.mistakes[0];
   const [voice, setVoice] = useState<'idle' | 'speaking' | 'missing'>('idle');
   // Read once: App saves this run before the screen opens, so it is already in today's points.
+  const [playing, setPlaying] = useState(false);
   const [graph] = useState(() => springGraphFor(Boolean(run.settings.demo)));
   const canPrint = !isNativeApp(); // the Android WebView ignores window.print()
 
@@ -159,6 +161,12 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
       {working.length > 0 && (
         <details className="scard details no-print" open>
           <summary>{t('result.workingTitle')}</summary>
+          <button type="button" className="btn btn-primary btn-block play-btn" onClick={() => setPlaying(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+            </svg>
+            {t('play.button')}
+          </button>
           <ol className="working working-steps">
             {working.map(([label, line], i) => (
               <li key={label}>
@@ -170,6 +178,17 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
             ))}
           </ol>
         </details>
+      )}
+
+      {playing && (
+        <PlayWorking
+          samples={run.samples}
+          pivot={run.calibration.pivot}
+          steps={working.map(([label = '', line = '']) => ({ label, line }))}
+          narration={springNarration(result)}
+          meaning={springExplanation(result)}
+          onClose={() => setPlaying(false)}
+        />
       )}
 
       <SpringGraphCard graph={graph} say={(k) => springT(k)} className="scard no-print" />

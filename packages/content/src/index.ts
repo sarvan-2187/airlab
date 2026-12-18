@@ -5,6 +5,7 @@ import { RECORD_TEXT } from './record';
 
 export { vivaFor } from './viva';
 export { workingSteps } from './working';
+export { springNarration, workingNarration } from './narration';
 export type { WorkingStep } from './working';
 
 /** UI text. English for every language: the UI stays in English (CONTEXT.md section 10). */
