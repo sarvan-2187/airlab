@@ -173,6 +173,7 @@ export type StringKey =
   | 'settings.video'
   | 'settings.videoHint'
   | 'settings.togglesTitle'
+  | 'setup.lastRun'
   | 'settings.tickSound'
   | 'settings.tickBuzz'
   | 'settings.coachVoice'

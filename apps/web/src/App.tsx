@@ -190,6 +190,7 @@ export function App() {
           initial={saved}
           aiPref={aiPref}
           onSettings={openSettings}
+          onOpenRun={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
           onContinue={(settings) => {
             if (!settings.demo) {
               saveSettings(settings);

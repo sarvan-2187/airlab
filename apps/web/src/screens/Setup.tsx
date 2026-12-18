@@ -5,11 +5,14 @@ import type { AiTier, Lang } from '@airlab/contracts';
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
 import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
 import { AiDownload } from '../components/AiDownload';
+import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { Tour, tourSeen } from '../components/Tour';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
+import { listRuns } from '../state/db';
+import type { SavedRun } from '../state/db';
 import { DEFAULT_MASS_G, MASS_MAX_G, MASS_MIN_G, SPRING_MASS_MAX_G, parseLengthM } from '../state/settings';
 import type { Experiment, Settings } from '../state/settings';
 
@@ -18,7 +21,8 @@ type Props = {
   initial: Partial<Settings>;
   onContinue(settings: Settings): void;
   onSettings(): void;
-  /** Opens the L–T² graph from saved runs. */
+  /** Opens the newest saved run from the Last run card. */
+  onOpenRun(run: SavedRun): void;
   aiPref: AiPref;
 };
 
@@ -43,33 +47,43 @@ function useTier(pref: AiPref): AiTier | null {
   return tier;
 }
 
-/** The pendulum above the sheet: a rail, a string and a taped bob, in the theme's colours. */
-function LabScene({ spring }: { spring: boolean }) {
-  if (spring) {
-    // A coil from the rail to a mass, with the up and down it will move.
-    const coil = Array.from({ length: 12 }, (_, i) => `L${i % 2 ? 183 : 207} ${40 + i * 9 + 4.5}`).join(' ');
-    return (
-      <svg className="lab-scene" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <rect x="60" y="14" width="270" height="12" rx="6" fill="var(--scene-rail)" />
-        <path d={`M195 26 L195 36 ${coil} L195 152 L195 162`} fill="none" stroke="var(--scene-string)" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="195" cy="26" r="4" fill="var(--scene-string)" />
-        <path d="M244 150v52M236 160l8-10 8 10M236 192l8 10 8-10" fill="none" stroke="var(--scene-arc)" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="195" cy="179" r="17" fill="#ff7a1a" />
-        <circle cx="189" cy="173" r="5" fill="#ffd2a8" opacity="0.7" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="lab-scene" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <rect x="60" y="14" width="270" height="12" rx="6" fill="var(--scene-rail)" />
-      <path d="M136 190a160 160 0 0 0 118 0" fill="none" stroke="var(--scene-arc)" strokeWidth="2" strokeDasharray="4 8" />
-      <path d="M195 26 224 172" stroke="var(--scene-string)" strokeWidth="2" />
-      <circle cx="195" cy="26" r="4" fill="var(--scene-string)" />
-      <circle cx="227" cy="189" r="17" fill="#ff7a1a" />
-      <circle cx="221" cy="183" r="5" fill="#ffd2a8" opacity="0.7" />
-    </svg>
-  );
+/** The newest saved pendulum run, for the Last run card; null until read or when there is none. */
+function useLastRun(): SavedRun | null {
+  const [last, setLast] = useState<SavedRun | null>(null);
+  useEffect(() => {
+    let alive = true;
+    listRuns()
+      .then((all) => alive && setLast(all[0] ?? null))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return last;
 }
+
+/** The main mistake of a saved run in a few words, or Clean. */
+function lastVerdict(r: SavedRun, lang: Lang): string {
+  const main = r.result.mistakes[0];
+  if (!main) return t('runs.clean', lang);
+  const title = t(`mistake.${main.id}.title`, lang);
+  return main.id === 'wide_release' ? `${title} ${Math.round(main.value)}°` : title;
+}
+
+const EXP_ICON = {
+  pendulum: (
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <path d="M6 5h28M20 5l6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="27" cy="27" r="5" fill="#ff7a1a" />
+    </svg>
+  ),
+  spring: (
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <path d="M10 5h20M20 5v3l-6 2 12 3-12 3 12 3-6 2v2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="14" y="26" width="12" height="10" rx="2" fill="#ff7a1a" />
+    </svg>
+  ),
+};
 
 /** A whole number of grams with − and + buttons; typing is clamped to the range on blur. */
 function GramStepper(p: { label: string; hint: string; value: number; min: number; max: number; step: number; onChange(v: number): void }) {
@@ -110,7 +124,8 @@ function GramStepper(p: { label: string; hint: string; value: number; min: numbe
   );
 }
 
-export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
+export function Setup({ initial, onContinue, onSettings, onOpenRun, aiPref }: Props) {
+  const last = useLastRun();
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
   // The language is set in Settings; the Lab only reads it.
   const lang: Lang = initial.lang ?? 'en';
@@ -162,7 +177,8 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
 
 
   return (
-    <main className="lab" lang={lang}>
+    <main className="lab lab-home" lang={lang}>
+      <Band heightPx={330} />
       <form className="lab-inner" onSubmit={submit} noValidate>
         <header className="topbar">
           <h1 className="brand">
@@ -189,25 +205,22 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
         {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
         <AiDownload lang={lang} enabled={aiPref !== 'basic'} />
 
-        <div className="lab-spacer">
-          <LabScene spring={spring} />
-          <p className="hint">{spring ? springT('spring.labHint') : t(demo ? 'demo.hint' : 'setup.placementHint', lang)}</p>
-        </div>
 
-        <section className="sheet">
-          <fieldset className="field-stack">
-            <legend className="label">{t('setup.experimentTitle', lang)}</legend>
-            <div className="exp-cards">
+        <fieldset className="field-stack lab-exp">
+          <legend className="lab-title">{t('setup.experimentTitle', lang)}</legend>
+          <div className="exp-cards">
               {(['pendulum', 'spring'] as const).map((x) => (
                 <label key={x} className="exp-card">
                   <input type="radio" name="experiment" value={x} checked={experiment === x} onChange={() => setExperiment(x)} />
+                  {EXP_ICON[x]}
                   <b>{springT(x === 'pendulum' ? 'exp.pendulum' : 'exp.spring')}</b>
                   <small>{t(x === 'pendulum' ? 'setup.findG' : 'setup.findK', lang)}</small>
                 </label>
               ))}
-            </div>
-          </fieldset>
+          </div>
+        </fieldset>
 
+        <section className="sheet lab-card">
           {spring ? (
             <>
               <GramStepper label={springT('spring.mass')} hint={springT('spring.massHint')} value={massG} min={MASS_MIN_G} max={MASS_MAX_G} step={10} onChange={setMassG} />
@@ -281,15 +294,38 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
               </p>
             </div>
           )}
+
+          <p className="lab-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true" focusable="false">
+              <rect x="7" y="3" width="10" height="18" rx="2.5" />
+              <path d="M11 18h2" />
+            </svg>
+            {spring ? springT('spring.labHint') : t(demo ? 'demo.hint' : 'setup.placementHint', lang)}
+          </p>
         </section>
 
-        <button type="button" className="link-btn graph-open" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
-          {t(demo ? 'setup.useCamera' : 'setup.tryDemo', lang)}
-        </button>
+        {last && (
+          <button type="button" className="sheet last-run" onClick={() => onOpenRun(last)}>
+            <span>
+              <small>
+                {t('setup.lastRun', lang)} · {new Date(last.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </small>
+              <b>
+                {last.result.cycles > 0 ? `g ${last.result.gCorrected.toFixed(2)} m/s²` : '–'} · {lastVerdict(last, lang)}
+              </b>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        )}
 
-        <div className="dock">
+<div className="dock lab-dock">
           <button type="submit" className="btn btn-primary btn-block">
             {t('setup.findPoints', lang)}
+          </button>
+          <button type="button" className="link-btn lab-demo" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
+            {t(demo ? 'setup.useCamera' : 'setup.tryDemo', lang)}
           </button>
         </div>
       </form>
