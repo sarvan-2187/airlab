@@ -17,6 +17,7 @@ import {
 import { releaseDemoBob } from "../camera/demoPendulum";
 import { releaseDemoSpring } from "../camera/demoSpring";
 import { primeTick, tick } from "../live/tick";
+import { toggleOn } from "../state/toggles";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
@@ -401,7 +402,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         coachShow.current = show;
         const { lang: voice } = settingsRef.current;
         // Not awaited: the line is on screen too, so a missing voice costs nothing.
-        if (say) void speak(coachLine(say, voice), voice);
+        if (say && toggleOn("coachVoice")) void speak(coachLine(say, voice), voice);
       }
 
       if (t0 - lastTry.current > GUESS_EVERY_MS) {

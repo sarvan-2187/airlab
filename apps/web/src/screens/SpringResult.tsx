@@ -4,6 +4,8 @@ import type { SpringKey } from '@airlab/content';
 import { speak } from '@airlab/ai';
 import type { SpringMistake, SpringResult as Result } from '@airlab/physics';
 import { Band } from '../components/Band';
+import { StepStrip } from '../components/StepStrip';
+import type { Step } from '../components/StepStrip';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { SpringChart } from '../components/SpringChart';
@@ -17,6 +19,7 @@ type Props = {
   onViva(): void;
   onAgain(): void;
   onSetup(): void;
+  onStep(step: Step): void;
   /** Opened from the Record tab or after the viva: scroll to the record. */
   toRecord?: boolean;
 };
@@ -34,7 +37,7 @@ function figure(m: SpringMistake): string {
 }
 
 /** The spring run: k, what to fix, the working, the bob chart, and the practical record that prints. */
-export function SpringResult({ run, result, onViva, onAgain, onSetup, toRecord }: Props) {
+export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, toRecord }: Props) {
   const recordRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (toRecord) recordRef.current?.scrollIntoView({ block: 'start' });
@@ -84,6 +87,7 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, toRecord }
         <span className="round" style={{ visibility: 'hidden' }} aria-hidden="true" />
       </header>
       <h1 className="screen-title no-print">{springT('spring.title')}</h1>
+      <StepStrip lang={lang} step={toRecord ? 'record' : 'result'} onPick={onStep} />
       {run.settings.demo && <Notice kind="info">{springT('spring.demoBanner')}</Notice>}
 
       <section className="gcard no-print" aria-label={springT('spring.k')}>

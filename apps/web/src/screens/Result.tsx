@@ -7,7 +7,8 @@ import { Icon } from '../components/Icon';
 import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
 import { SwingChart } from '../components/SwingChart';
-import { CHIP, tierFor } from '../state/ai';
+import { StepStrip } from '../components/StepStrip';
+import { tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
 import { plusMinus, signed } from '../state/format';
@@ -20,9 +21,9 @@ type Props = {
   /** The run before, when the student pressed Swing again. */
   previous?: { run: RecordedRun; result: RunResult };
   onViva(): void;
+  onRecord(): void;
   onAgain(): void;
   onSetup(): void;
-  onSettings(): void;
   onGraph(): void;
   aiPref: AiPref;
 };
@@ -109,8 +110,8 @@ function Compare({ before, after, lang }: { before: RunResult; after: RunResult;
   );
 }
 
-/** The main mistake and the next step, read aloud in the student's language. */
-function MistakeCard({ result, lang }: { result: RunResult; lang: Lang }) {
+/** The main mistake, why it moved g, and the next step: read aloud in the student's language. */
+function MistakeBlock({ result, lang, explanation }: { result: RunResult; lang: Lang; explanation: Explanation }) {
   const [voice, setVoice] = useState<'idle' | 'speaking' | 'missing'>('idle');
   const text = spokenFeedback(result, lang);
   const main = result.mistakes[0];
@@ -119,7 +120,7 @@ function MistakeCard({ result, lang }: { result: RunResult; lang: Lang }) {
     setVoice((await speak(text, lang)) ? 'idle' : 'missing');
   }
   return (
-    <section className="scard" aria-label={t('result.mainMistake', lang)}>
+    <div className="verdict-mistake" aria-label={t('result.mainMistake', lang)} aria-busy={explanation.state === 'loading'}>
       <div className="card-head">
         <h2 className="card-title">
           {main ? (
@@ -138,12 +139,22 @@ function MistakeCard({ result, lang }: { result: RunResult; lang: Lang }) {
             </>
           )}
         </h2>
-        <button type="button" className="listen" onClick={() => void say()} disabled={voice === 'speaking'} aria-busy={voice === 'speaking'}>
+        <button type="button" className="listen listen-round" onClick={() => void say()} disabled={voice === 'speaking'} aria-busy={voice === 'speaking'} aria-label={t('viva.speak', lang)}>
           <Icon name="speaker" className="" />
-          {t('viva.speak', lang)}
         </button>
       </div>
-      {main && <p className="text">{t(`mistake.${main.id}.advice`, lang)}</p>}
+      {explanation.state === 'loading' ? (
+        <div className="skeleton" role="status" aria-label={t('ai.thinking', lang)}>
+          <span />
+          <span />
+        </div>
+      ) : (
+        <>
+          {explanation.modelMissing && <Notice kind="info">{t('ai.notLoaded', lang)}</Notice>}
+          <p className="text">{explanation.text}</p>
+        </>
+      )}
+      {main && <p className="text verdict-next">{t(`mistake.${main.id}.advice`, lang)}</p>}
       {(lang !== 'en' || voice === 'missing') && (
         <p className="text-muted" lang={lang}>
           {text}
@@ -154,25 +165,12 @@ function MistakeCard({ result, lang }: { result: RunResult; lang: Lang }) {
           {t('feedback.noVoice', lang)}
         </Notice>
       )}
-    </section>
-  );
-}
-
-/** A bar on a 8.0 to 10.5 m/s² scale, so the gap between measured and corrected g shows. */
-function GBar({ label, g, main }: { label: string; g: number | null; main?: boolean }) {
-  const pct = g === null ? 0 : Math.max(4, Math.min(100, ((g - 8) / 2.5) * 100));
-  return (
-    <div className="bar-row">
-      <span>{label}</span>
-      <span className={`bar${main ? ' is-main' : ''}`}>
-        <span style={{ width: `${pct}%` }} />
-      </span>
-      <span>{g === null ? '–' : g.toFixed(2)}</span>
     </div>
   );
 }
 
-export function Result({ runId, run, result, previous, onViva, onAgain, onSetup, onSettings, onGraph, aiPref }: Props) {
+
+export function Result({ runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref }: Props) {
   const { lang } = run.settings;
   const explanation = useExplanation(result, lang, aiPref);
   const graph = useTodayGraph({ id: runId, run, result });
@@ -185,24 +183,20 @@ export function Result({ runId, run, result, previous, onViva, onAgain, onSetup,
   const ok = result.cycles > 0;
   const offPct = ok ? (Math.abs(result.gCorrected - LOCAL_G) / LOCAL_G) * 100 : null;
 
+  const graphLine = graph.example ? null : graph.fit ? `g = ${graph.fit.g.toFixed(2)} m/s²` : `${3 - graph.needed}/3`;
+
   return (
     <main className="screen">
-      <Band heightPx={330} />
+      <Band heightPx={300} />
       <header className="topbar">
         <button type="button" className="round" onClick={onSetup} aria-label={t('common.back', lang)}>
           <Icon name="back" className="" />
         </button>
         <span className="topbar-title">L = {run.settings.lengthM.toFixed(2)} m</span>
-        {explanation.state === 'ready' ? (
-          <button type="button" className="pill" onClick={onSettings} aria-label={`${t(CHIP[explanation.tier], lang)}, ${t('settings.open', lang)}`}>
-            <span className="dot" aria-hidden="true" />
-            {t(CHIP[explanation.tier], lang)}
-          </button>
-        ) : (
-          <span className="round" style={{ visibility: 'hidden' }} aria-hidden="true" />
-        )}
+        <span className="round" style={{ visibility: 'hidden' }} aria-hidden="true" />
       </header>
       <h1 className="screen-title">{t('result.title', lang)}</h1>
+      <StepStrip lang={lang} step="result" onPick={(s) => (s === 'viva' ? onViva() : onRecord())} />
       {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
 
       <section className="gcard" aria-label={t('result.gCorrected', lang)}>
@@ -220,59 +214,43 @@ export function Result({ runId, run, result, previous, onViva, onAgain, onSetup,
             </span>
           )}
         </div>
-        <div className="bars">
-          <GBar label={t('result.gMeasured', lang)} g={ok ? result.gMeasured : null} />
-          <GBar label={t('result.gCorrected', lang)} g={ok ? result.gCorrected : null} main />
-        </div>
         <div className="stats3">
+          <span>
+            {t('result.gMeasured', lang)}
+            <b>{ok ? result.gMeasured.toFixed(2) : '–'}</b>
+          </span>
           <span>
             {t('result.period', lang)}
             <b>{ok ? `${result.periodS.toFixed(3)} s` : '–'}</b>
-          </span>
-          <span>
-            {t('result.cycles', lang)}
-            <b>{result.cycles}</b>
           </span>
           <span>
             {t('gauge.label', lang)}
             <b>{ok ? `${result.theta0Deg.toFixed(1)}°` : '–'}</b>
           </span>
         </div>
+        <MistakeBlock result={result} lang={lang} explanation={explanation} />
       </section>
 
       {previous && previous.result.cycles > 0 && ok && <Compare before={previous.result} after={result} lang={lang} />}
 
-      <MistakeCard result={result} lang={lang} />
+      <button type="button" className="scard line-link" onClick={onGraph}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 19h16M4 19V5M7.5 15l4-4 3 3 5-6" />
+        </svg>
+        <span>{t('result.graphLine', lang)}</span>
+        {graphLine && <b className="num">{graphLine}</b>}
+      </button>
 
-      <section className="scard" aria-busy={explanation.state === 'loading'}>
-        <h2 className="card-title">{t('result.explanation', lang)}</h2>
-        {explanation.state === 'loading' ? (
-          <div className="skeleton" role="status" aria-label={t('ai.thinking', lang)}>
-            <span />
-            <span />
-          </div>
-        ) : (
-          <>
-            {explanation.modelMissing && <Notice kind="info">{t('ai.notLoaded', lang)}</Notice>}
-            <p className="text">{explanation.text}</p>
-          </>
-        )}
-      </section>
-
-      <section className="scard">
+      <details className="scard details">
+        <summary>{t('result.details', lang)}</summary>
         <h2 className="card-title">{t('chart.swingTitle', lang)}</h2>
         <p className="text-muted">{t('chart.swingSummary', lang)}</p>
         <SwingChart run={run} say={(k) => t(k, lang)} />
-      </section>
-
-      <LtCard graph={graph} say={(k) => t(k, lang)} />
-      <button type="button" className="link-btn" onClick={onGraph}>
-        {t('graph.open', lang)}
-      </button>
-
-      <button type="button" className="link-btn" onClick={save}>
-        {t('result.saveSamples', lang)}
-      </button>
+        <LtCard graph={graph} say={(k) => t(k, lang)} className="details-inner" />
+        <button type="button" className="link-btn" onClick={save}>
+          {t('result.saveSamples', lang)}
+        </button>
+      </details>
 
       <div className="dock">
         <button type="button" className="btn btn-secondary" onClick={onViva}>

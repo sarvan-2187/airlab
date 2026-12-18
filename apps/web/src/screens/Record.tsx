@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { recordT, workingSteps } from '@airlab/content';
 import type { RunResult, StringKey } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
+import { StepStrip } from '../components/StepStrip';
+import type { Step } from '../components/StepStrip';
 import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
 import { SwingChart } from '../components/SwingChart';
@@ -16,12 +18,13 @@ type Props = {
   result: RunResult;
   onBack(): void;
   onAgain(): void;
+  onStep(step: Step): void;
 };
 
 const SAVE_DELAY_MS = 400;
 
 /** The practical record page, built from this run. The student writes the interpretation, saved with the run. */
-export function Record({ runId, run, result, onBack, onAgain }: Props) {
+export function Record({ runId, run, result, onBack, onAgain, onStep }: Props) {
   const graph = useTodayGraph({ id: runId, run, result });
   const { lang } = run.settings;
   /** The record follows the student's language (record.ts); the rest of the UI stays English. */
@@ -126,6 +129,14 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
         <span className="screen-sub">L = {run.settings.lengthM.toFixed(2)} m</span>
       </header>
       <h1 className="screen-title">{say('record.title')}</h1>
+      <StepStrip
+        lang={lang}
+        step="record"
+        onPick={(st) => {
+          flush();
+          onStep(st);
+        }}
+      />
       {/* Printed and shared too: a simulated run must not pass for a real practical. */}
       {run.settings.demo && <Notice kind="info">{say('demo.banner')}</Notice>}
 

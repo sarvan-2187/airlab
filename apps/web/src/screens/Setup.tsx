@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { springT, t } from '@airlab/content';
-import type { AiTier, Lang, StringKey } from '@airlab/contracts';
+import type { AiTier, Lang } from '@airlab/contracts';
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
 import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
 import { AiDownload } from '../components/AiDownload';
@@ -10,26 +10,18 @@ import { Logo } from '../components/Logo';
 import { Tour, tourSeen } from '../components/Tour';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
-import { DEFAULT_MASS_G, LANGS, MASS_MAX_G, MASS_MIN_G, SPRING_MASS_MAX_G, parseLengthM } from '../state/settings';
+import { DEFAULT_MASS_G, MASS_MAX_G, MASS_MIN_G, SPRING_MASS_MAX_G, parseLengthM } from '../state/settings';
 import type { Experiment, Settings } from '../state/settings';
 
-type Source = 'camera' | 'demo' | 'video';
 
 type Props = {
   initial: Partial<Settings>;
-  /** video: a recorded swing the student picked instead of the camera. */
-  onContinue(settings: Settings, video?: File): void;
+  onContinue(settings: Settings): void;
   onSettings(): void;
   /** Opens the L–T² graph from saved runs. */
-  onGraph(): void;
   aiPref: AiPref;
 };
 
-const SOURCES: ReadonlyArray<[Source, StringKey]> = [
-  ['camera', 'setup.sourceCamera'],
-  ['demo', 'setup.sourceDemo'],
-  ['video', 'setup.sourceVideo'],
-];
 
 function zone(deg: number): 'good' | 'wide' | 'tooWide' {
   if (deg <= WIDE_RELEASE_DEG) return 'good';
@@ -118,22 +110,21 @@ function GramStepper(p: { label: string; hint: string; value: number; min: numbe
   );
 }
 
-export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Props) {
+export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
-  const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
-  const [source, setSource] = useState<Source>('camera');
+  // The language is set in Settings; the Lab only reads it.
+  const lang: Lang = initial.lang ?? 'en';
+  const [demo, setDemo] = useState(false);
   const [demoDeg, setDemoDeg] = useState(DEMO_RELEASE_DEG.wide);
   const [showError, setShowError] = useState(false);
   const [touring, setTouring] = useState(() => !tourSeen());
   const tier = useTier(aiPref);
   const inputRef = useRef<HTMLInputElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const lengthId = useId();
   const subId = useId();
   const errorId = useId();
   const angleId = useId();
   const angleHintId = useId();
-  const demo = source === 'demo';
   const [experiment, setExperiment] = useState<Experiment>(initial.experiment ?? 'pendulum');
   const [massG, setMassG] = useState(initial.massG ?? DEFAULT_MASS_G);
   const [springMassG, setSpringMassG] = useState(initial.springMassG ?? 0);
@@ -153,8 +144,7 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
     e.preventDefault();
     if (spring) {
       const lengthM = parseLengthM(lengthText) ?? 1;
-      if (source === 'video') fileRef.current?.click();
-      else onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) });
+      onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) });
       return;
     }
     if (demo) {
@@ -167,17 +157,9 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
       inputRef.current?.focus();
       return;
     }
-    if (source === 'video') fileRef.current?.click();
-    else onContinue({ lengthM, lang });
+    onContinue({ lengthM, lang });
   }
 
-  function onPickVideo(ev: ChangeEvent<HTMLInputElement>) {
-    const file = ev.currentTarget.files?.[0];
-    ev.currentTarget.value = '';
-    const lengthM = parseLengthM(lengthText);
-    if (file && spring) onContinue({ lengthM: lengthM ?? 1, lang, ...springSettings }, file);
-    else if (file && lengthM !== null) onContinue({ lengthM, lang }, file);
-  }
 
   return (
     <main className="lab" lang={lang}>
@@ -214,12 +196,13 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
 
         <section className="sheet">
           <fieldset className="field-stack">
-            <legend className="label">{springT('exp.label')}</legend>
-            <div className="seg">
+            <legend className="label">{t('setup.experimentTitle', lang)}</legend>
+            <div className="exp-cards">
               {(['pendulum', 'spring'] as const).map((x) => (
-                <label key={x}>
+                <label key={x} className="exp-card">
                   <input type="radio" name="experiment" value={x} checked={experiment === x} onChange={() => setExperiment(x)} />
-                  {springT(x === 'pendulum' ? 'exp.pendulum' : 'exp.spring')}
+                  <b>{springT(x === 'pendulum' ? 'exp.pendulum' : 'exp.spring')}</b>
+                  <small>{t(x === 'pendulum' ? 'setup.findG' : 'setup.findK', lang)}</small>
                 </label>
               ))}
             </div>
@@ -271,30 +254,6 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
           </>
           )}
 
-          <fieldset className="field-stack">
-            <legend className="label">{t('setup.languageLabel', lang)}</legend>
-            <div className="seg">
-              {LANGS.map((l) => (
-                <label key={l} lang={l}>
-                  <input type="radio" name="lang" value={l} checked={lang === l} onChange={() => setLang(l)} />
-                  {t(`lang.${l}`, l)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="field-stack">
-            <legend className="label">{t('setup.sourceLabel', lang)}</legend>
-            <div className="seg">
-              {SOURCES.map(([s, key]) => (
-                <label key={s}>
-                  <input type="radio" name="source" value={s} checked={source === s} onChange={() => setSource(s)} />
-                  {t(key, lang)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
           {demo && !spring && (
             <div className="field-stack">
               <div className="angle-row">
@@ -324,16 +283,13 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
           )}
         </section>
 
-        {!spring && (
-          <button type="button" className="link-btn graph-open" onClick={onGraph}>
-            {t('graph.open', lang)}
-          </button>
-        )}
+        <button type="button" className="link-btn graph-open" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
+          {t(demo ? 'setup.useCamera' : 'setup.tryDemo', lang)}
+        </button>
 
-        <input ref={fileRef} type="file" accept="video/mp4" hidden onChange={onPickVideo} />
         <div className="dock">
           <button type="submit" className="btn btn-primary btn-block">
-            {t(source === 'video' ? 'setup.sourceVideo' : 'setup.findPoints', lang)}
+            {t('setup.findPoints', lang)}
           </button>
         </div>
       </form>

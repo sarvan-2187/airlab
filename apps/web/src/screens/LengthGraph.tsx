@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { t } from '@airlab/content';
+import { springT, t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
 import { fitLengthGraph } from '@airlab/physics';
 import type { LengthGraph as Fit } from '@airlab/physics';
 import { Band } from '../components/Band';
-import { Icon } from '../components/Icon';
 import { LtChart } from '../components/LtChart';
 import { Notice } from '../components/Notice';
+import { SpringGraphCard, springGraphFor } from '../components/SpringGraphCard';
 import { listRuns } from '../state/db';
 import type { SavedRun } from '../state/db';
 import { countsForGraph, exampleReadings, lengthCount, toReading } from '../state/graphRuns';
 
 
-type Props = { lang: Lang; onBack(): void };
+type Props = { lang: Lang; initial?: Which };
+type Which = 'pendulum' | 'spring';
 
 const MIN_LENGTHS = 3;
 
@@ -29,7 +30,9 @@ function checkLine(fit: Fit, lang: Lang): string {
 }
 
 /** The L–T² graph from the student's saved runs (PRD section 6.7, N5 to N8). */
-export function LengthGraph({ lang, onBack }: Props) {
+export function LengthGraph({ lang, initial = 'pendulum' }: Props) {
+  const [which, setWhich] = useState<Which>(initial);
+  const springGraph = useMemo(() => springGraphFor(false), []);
   const [runs, setRuns] = useState<SavedRun[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [example, setExample] = useState(false);
@@ -71,12 +74,19 @@ export function LengthGraph({ lang, onBack }: Props) {
   return (
     <main className="screen" lang={lang}>
       <Band heightPx={240} />
-      <header className="topbar no-print">
-        <button type="button" className="round" onClick={onBack} aria-label={t('common.back', lang)}>
-          <Icon name="back" className="" />
-        </button>
-      </header>
-      <h1 className="screen-title">{t('graph.title', lang)}</h1>
+      <h1 className="screen-title screen-title-top">{t('tab.graph', lang)}</h1>
+      <div className="seg" role="group" aria-label={t('tab.graph', lang)}>
+        {(['pendulum', 'spring'] as const).map((w) => (
+          <button key={w} type="button" aria-pressed={which === w} onClick={() => setWhich(w)}>
+            {t(w === 'pendulum' ? 'graph.pendulumTab' : 'graph.springTab', lang)}
+          </button>
+        ))}
+      </div>
+
+      {which === 'spring' ? (
+        <SpringGraphCard graph={springGraph} say={springT} className="gcard" />
+      ) : (
+      <>
 
       <section className="gcard">
         {example && <Notice kind="info">{t('graph.exampleNote', lang)}</Notice>}
@@ -125,6 +135,8 @@ export function LengthGraph({ lang, onBack }: Props) {
             ))}
           </ul>
         </section>
+      )}
+      </>
       )}
     </main>
   );

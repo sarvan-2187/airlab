@@ -2,6 +2,8 @@
 // hear that the phone is watching without looking at it. Web Audio and the
 // Vibration API: both optional, and silence is the fallback.
 
+import { toggleOn } from '../state/toggles';
+
 let ctx: AudioContext | null = null;
 
 /** Opens the audio on the Start press: browsers only allow sound after a tap. */
@@ -18,11 +20,11 @@ export function primeTick(): void {
 
 export function tick(): void {
   try {
-    navigator.vibrate?.(25);
+    if (toggleOn('tickBuzz')) navigator.vibrate?.(25);
   } catch {
     // no vibration on this device
   }
-  if (!ctx || ctx.state !== 'running') return;
+  if (!ctx || ctx.state !== 'running' || !toggleOn('tickSound')) return;
   const t = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();

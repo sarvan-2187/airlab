@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '@airlab/content';
 import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
 import type { DeviceInfo } from '@airlab/ai';
@@ -11,6 +11,8 @@ import { Icon } from '../components/Icon';
 import { AI_PREFS, CHIP } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { LANGS } from '../state/settings';
+import { TOGGLES, setToggle, toggleOn } from '../state/toggles';
+import type { Toggle } from '../state/toggles';
 
 type Props = {
   lang: Lang;
@@ -18,6 +20,8 @@ type Props = {
   onChange(pref: AiPref): void;
   /** The language the app starts in: viva, voice and record. */
   onLang(lang: Lang): void;
+  /** A recorded swing to analyse instead of the camera. */
+  onVideo(file: File): void;
   onBack(): void;
 };
 
@@ -72,9 +76,10 @@ function YourPhone({ lang }: { lang: Lang }) {
 }
 
 /** Settings: the AI level. Automatic uses what the phone check found; the student can force Lite or Basic. */
-export function Settings({ lang, pref, onChange, onLang, onBack }: Props) {
+export function Settings({ lang, pref, onChange, onLang, onVideo, onBack }: Props) {
   const [report, setReport] = useState<TierReport | null>(null);
-  const hintId = useId();
+  const videoHintId = useId();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // Shows what the phone check found. It was started at launch and is cached, so this rarely waits.
   useEffect(() => {
@@ -97,37 +102,30 @@ export function Settings({ lang, pref, onChange, onLang, onBack }: Props) {
       </header>
       <h1 className="screen-title">{t('settings.title', lang)}</h1>
 
-      <LangPicker lang={lang} onLang={onLang} />
+      <Choices lang={lang} onLang={onLang} pref={pref} onChange={onChange} report={report} />
 
-      <fieldset className="choice-group" aria-describedby={hintId}>
-        <legend className="field-label">{t('settings.aiLabel', lang)}</legend>
-        <p id={hintId} className="field-hint">
-          {t('settings.aiHint', lang)}
-        </p>
-        <div className="choices choices-stack">
-          {AI_PREFS.map((p) => (
-            <label key={p} className="choice">
-              <input type="radio" name="aiPref" value={p} checked={pref === p} onChange={() => onChange(p)} />
-              <span>
-                {t(PREF_LABEL[p], lang)}
-                {p === 'auto' && (
-                  <span className="choice-detail" aria-live="polite">
-                    {report ? t(CHIP[report.tier], lang) : t('common.loading', lang)}
-                  </span>
-                )}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      {report?.tokensPerSec !== undefined && <p className="diag-line">{report.reason}</p>}
-
-      <ThemePicker lang={lang} />
+      <Toggles lang={lang} />
 
       <YourPhone lang={lang} />
 
       <section className="scard">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="video/mp4"
+          hidden
+          onChange={(e) => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = '';
+            if (file) onVideo(file);
+          }}
+        />
+        <button type="button" className="btn btn-secondary btn-block" aria-describedby={videoHintId} onClick={() => fileRef.current?.click()}>
+          {t('settings.video', lang)}
+        </button>
+        <p id={videoHintId} className="field-hint">
+          {t('settings.videoHint', lang)}
+        </p>
         <button
           type="button"
           className="btn btn-secondary btn-block"
@@ -143,55 +141,103 @@ export function Settings({ lang, pref, onChange, onLang, onBack }: Props) {
   );
 }
 
-function LangPicker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
-  const hintId = useId();
-  return (
-    <fieldset className="choice-group" aria-describedby={hintId}>
-      <legend className="field-label">{t('settings.langLabel', lang)}</legend>
-      <p id={hintId} className="field-hint">
-        {t('settings.langHint', lang)}
-      </p>
-      <div className="choices choices-stack">
-        {LANGS.map((l) => (
-          <label key={l} className="choice" lang={l}>
-            <input type="radio" name="prefLang" value={l} checked={lang === l} onChange={() => onLang(l)} />
-            <span>{t(`lang.${l}`, l)}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 const THEME_LABEL: Record<ThemePref, StringKey> = {
   auto: 'settings.themeAuto',
   light: 'settings.themeLight',
   dark: 'settings.themeDark',
 };
 
-function ThemePicker({ lang }: { lang: Lang }) {
+/** Language, AI and look: each a drop-down, so the list stays short on a phone. */
+function Choices(p: { lang: Lang; onLang(l: Lang): void; pref: AiPref; onChange(p: AiPref): void; report: TierReport | null }) {
+  const { lang } = p;
   const [theme, setTheme] = useState<ThemePref>(loadTheme);
+  const langId = useId();
+  const aiId = useId();
+  const themeId = useId();
+  const autoNow = p.report ? t(CHIP[p.report.tier], lang) : t('common.loading', lang);
   return (
-    <fieldset className="choice-group">
-      <legend className="field-label">{t('settings.themeLabel', lang)}</legend>
-      <div className="choices choices-stack">
-        {THEME_PREFS.map((p) => (
-          <label key={p} className="choice">
-            <input
-              type="radio"
-              name="theme"
-              value={p}
-              checked={theme === p}
-              onChange={() => {
-                saveTheme(p);
-                matchBrowserBars();
-                setTheme(p);
-              }}
-            />
-            <span>{t(THEME_LABEL[p], lang)}</span>
-          </label>
-        ))}
+    <section className="scard set-list">
+      <div className="set-row set-pick">
+        <label htmlFor={langId}>
+          {t('settings.langLabel', lang)}
+          <small>{t('settings.langHint', lang)}</small>
+        </label>
+        <select id={langId} className="set-select" value={lang} onChange={(e) => p.onLang(e.target.value as Lang)}>
+          {LANGS.map((l) => (
+            <option key={l} value={l} lang={l}>
+              {t(`lang.${l}`, l)}
+            </option>
+          ))}
+        </select>
       </div>
-    </fieldset>
+      <div className="set-row set-pick">
+        <label htmlFor={aiId}>
+          {t('settings.aiLabel', lang)}
+          <small>{t('settings.aiHint', lang)}</small>
+        </label>
+        <select id={aiId} className="set-select" value={p.pref} onChange={(e) => p.onChange(e.target.value as AiPref)}>
+          {AI_PREFS.map((x) => (
+            <option key={x} value={x}>
+              {t(PREF_LABEL[x], lang)}
+              {x === 'auto' ? ` (${autoNow})` : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+      {p.report?.tokensPerSec !== undefined && <p className="diag-line">{p.report.reason}</p>}
+      <div className="set-row set-pick">
+        <label htmlFor={themeId}>{t('settings.themeLabel', lang)}</label>
+        <select
+          id={themeId}
+          className="set-select"
+          value={theme}
+          onChange={(e) => {
+            const v = e.target.value as ThemePref;
+            saveTheme(v);
+            matchBrowserBars();
+            setTheme(v);
+          }}
+        >
+          {THEME_PREFS.map((x) => (
+            <option key={x} value={x}>
+              {t(THEME_LABEL[x], lang)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </section>
+  );
+}
+
+const TOGGLE_LABEL: Record<Toggle, StringKey> = {
+  tickSound: 'settings.tickSound',
+  tickBuzz: 'settings.tickBuzz',
+  coachVoice: 'settings.coachVoice',
+};
+
+/** On/off switches: native checkboxes with role="switch", so screen readers say on and off. */
+function Toggles({ lang }: { lang: Lang }) {
+  const [on, setOn] = useState(() => Object.fromEntries(TOGGLES.map((k) => [k, toggleOn(k)])) as Record<Toggle, boolean>);
+  return (
+    <section className="scard set-list" aria-labelledby="set-toggles">
+      <h2 id="set-toggles" className="section-title">
+        {t('settings.togglesTitle', lang)}
+      </h2>
+      {TOGGLES.map((k) => (
+        <label key={k} className="set-row set-toggle">
+          <span>{t(TOGGLE_LABEL[k], lang)}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="switch"
+            checked={on[k]}
+            onChange={(e) => {
+              setToggle(k, e.target.checked);
+              setOn((o) => ({ ...o, [k]: e.target.checked }));
+            }}
+          />
+        </label>
+      ))}
+    </section>
   );
 }
