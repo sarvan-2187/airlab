@@ -1,0 +1,24 @@
+/* Account C's screens: the before and after card. Uses the variables in index.css and ui.css. */
+
+.ba { gap: 12px; animation: ba-in 220ms ease-out; }
+.ba-head { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: var(--t-lead); font-weight: 700; line-height: 1.3; }
+.ba-head svg { flex: none; width: 24px; height: 24px; margin-top: 1px; }
+.ba.is-good .ba-head { color: var(--ok); }
+.ba.is-bad .ba-head { color: var(--warn); }
+.ba-detail { margin: -4px 0 0; color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
+
+.ba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ba-half { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px; border-radius: 18px; background: var(--g-lens); box-shadow: var(--g-lens-rim); }
+.ba-half + .ba-half { box-shadow: var(--g-lens-rim), inset 0 0 0 2px var(--accent-ink); }
+.ba-which { font-size: var(--t-label); font-weight: 600; color: var(--ink-muted); }
+.ba-g { font-size: 2.25rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.ba-g small { font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); }
+.ba-sub { font-size: var(--t-label); color: var(--ink-muted); }
+.ba-angle { margin-top: 6px; font-size: var(--t-label); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ba-angle.is-wide { color: var(--error); }
+.ba-none { margin-top: 6px; font-weight: 600; }
+
+@media (max-width: 360px) { .ba-g { font-size: 1.875rem; } .ba-half { padding: 10px; } }
+
+@keyframes ba-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ba { animation: none; } }
