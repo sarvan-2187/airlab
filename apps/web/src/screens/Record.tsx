@@ -1,8 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { t } from '@airlab/content';
-import type { RunResult } from '@airlab/contracts';
+import { recordT, workingSteps } from '@airlab/content';
+import type { RunResult, StringKey } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
+import { StepStrip } from '../components/StepStrip';
+import type { Step } from '../components/StepStrip';
+import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
+import { SwingChart } from '../components/SwingChart';
 import { getRun, saveInterpretation } from '../state/db';
 import { plusMinus } from '../state/format';
 import { isNativeApp } from '../state/platform';
@@ -14,13 +18,17 @@ type Props = {
   result: RunResult;
   onBack(): void;
   onAgain(): void;
+  onStep(step: Step): void;
 };
 
 const SAVE_DELAY_MS = 400;
 
 /** The practical record page, built from this run. The student writes the interpretation, saved with the run. */
-export function Record({ runId, run, result, onBack, onAgain }: Props) {
+export function Record({ runId, run, result, onBack, onAgain, onStep }: Props) {
+  const graph = useTodayGraph({ id: runId, run, result });
   const { lang } = run.settings;
+  /** The record follows the student's language (record.ts); the rest of the UI stays English. */
+  const say = (key: StringKey) => recordT(key, lang);
   const [note, setNote] = useState('');
   const edited = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -81,9 +89,11 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
     ['L', `${run.settings.lengthM.toFixed(2)} m`],
     ['T', ok ? `${result.periodS.toFixed(3)} s` : '–'],
     ['θ₀', ok ? `${result.theta0Deg.toFixed(1)}°` : '–'],
-    [t('result.gMeasured', lang), ok ? result.gMeasured.toFixed(2) : '–'],
-    [t('result.gCorrected', lang), ok ? result.gCorrected.toFixed(2) : '–'],
+    [say('result.gMeasured'), ok ? result.gMeasured.toFixed(2) : '–'],
+    [say('result.gCorrected'), ok ? result.gCorrected.toFixed(2) : '–'],
   ];
+
+  const working = workingSteps(result, run.settings.lengthM, lang);
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const canPrint = !isNativeApp(); // the Android WebView ignores window.print()
@@ -91,18 +101,19 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
   function share() {
     flush();
     const lines = [
-      t('record.title', lang),
-      run.settings.demo ? t('demo.banner', lang) : '',
-      `${t('record.aim', lang)}: ${t('record.aimText', lang)}`,
+      say('record.title'),
+      run.settings.demo ? say('demo.banner') : '',
+      `${say('record.aim')}: ${say('record.aimText')}`,
       ...cells.map(([k, v]) => `${k}: ${v}`),
-      `${t('record.result', lang)}: g = ${gText}`,
-      note ? `${t('record.interpretation', lang)}: ${note}` : '',
+      ...(working.length ? [say('working.title'), ...working.map((w) => `${w.label}: ${w.line}`)] : []),
+      `${say('record.result')}: g = ${gText}`,
+      note ? `${say('record.interpretation')}: ${note}` : '',
     ].filter(Boolean);
-    navigator.share({ title: t('record.title', lang), text: lines.join('\n') }).catch(() => undefined);
+    navigator.share({ title: say('record.title'), text: lines.join('\n') }).catch(() => undefined);
   }
 
   return (
-    <main className="screen screen-plain">
+    <main className="screen screen-plain" lang={lang}>
       <header className="topbar no-print">
         <button
           type="button"
@@ -111,35 +122,43 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
             flush();
             onBack();
           }}
-          aria-label={t('common.back', lang)}
+          aria-label={say('common.back')}
         >
           <Icon name="back" className="" />
         </button>
         <span className="screen-sub">L = {run.settings.lengthM.toFixed(2)} m</span>
       </header>
-      <h1 className="screen-title">{t('record.title', lang)}</h1>
+      <h1 className="screen-title">{say('record.title')}</h1>
+      <StepStrip
+        lang={lang}
+        step="record"
+        onPick={(st) => {
+          flush();
+          onStep(st);
+        }}
+      />
       {/* Printed and shared too: a simulated run must not pass for a real practical. */}
-      {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
+      {run.settings.demo && <Notice kind="info">{say('demo.banner')}</Notice>}
 
       {/* Only on paper: a line for the student's name and the date of the run. */}
       <p className="print-only print-meta">
-        <span>{t('record.name', lang)}: ______________________</span>
+        <span>{say('record.name')}: ______________________</span>
         <span>
-          {t('record.date', lang)}: {new Date().toLocaleDateString()}
+          {say('record.date')}: {new Date().toLocaleDateString()}
         </span>
       </p>
 
       <article className="sheet-paper">
         <section>
-          <h2>{t('record.aim', lang)}</h2>
-          <p>{t('record.aimText', lang)}</p>
+          <h2>{say('record.aim')}</h2>
+          <p>{say('record.aimText')}</p>
         </section>
         <section>
-          <h2>{t('record.apparatus', lang)}</h2>
-          <p>{t('record.apparatusText', lang)}</p>
+          <h2>{say('record.apparatus')}</h2>
+          <p>{say('record.apparatusText')}</p>
         </section>
         <section>
-          <h2>{t('record.observations', lang)}</h2>
+          <h2>{say('record.observations')}</h2>
           <table className="obs5">
             <thead>
               <tr>
@@ -159,18 +178,37 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
             </tbody>
           </table>
         </section>
+        {working.length > 0 && (
+          <section>
+            <h2>{say('working.title')}</h2>
+            <ol className="working">
+              {working.map((w) => (
+                <li key={w.label}>
+                  <span className="text-muted">{w.label}</span>
+                  <span className="num">{w.line}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <section className="print-keep">
+          <h2>{say('chart.swingTitle')}</h2>
+          <p className="text-muted">{say('chart.swingSummary')}</p>
+          <SwingChart run={run} say={say} />
+        </section>
+        {graph.fit && !graph.example && <LtCard graph={graph} say={say} className="print-keep" />}
         <section>
-          <h2>{t('record.result', lang)}</h2>
+          <h2>{say('record.result')}</h2>
           <p>
             g = <strong className="num">{gText}</strong>
           </p>
         </section>
         <section>
           <h2>
-            <label htmlFor={noteId}>{t('record.interpretation', lang)}</label>
+            <label htmlFor={noteId}>{say('record.interpretation')}</label>
           </h2>
           <p id={hintId} className="text-muted no-print">
-            {t('record.interpretationHint', lang)}
+            {say('record.interpretationHint')}
           </p>
           <textarea
             id={noteId}
@@ -188,7 +226,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
       <div className="dock no-print">
         {canShare && (
           <button type="button" className="btn btn-secondary" onClick={share}>
-            {t('record.share', lang)}
+            {say('record.share')}
           </button>
         )}
         {canPrint && (
@@ -200,7 +238,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
               window.print();
             }}
           >
-            {t('record.print', lang)}
+            {say('record.print')}
           </button>
         )}
         {(!canShare || !canPrint) && (
@@ -212,7 +250,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
               onAgain();
             }}
           >
-            {t('result.tryAgain', lang)}
+            {say('result.tryAgain')}
           </button>
         )}
       </div>

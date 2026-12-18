@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { t } from '@airlab/content';
+import { springT, t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
-import { DEFAULT_YAW_DEG, MAX_YAW_DEG, SCENE_DARK, SCENE_LIGHT, drawScene } from '../camera/demo3d';
+import { DEFAULT_YAW_DEG, MAX_YAW_DEG, SCENE_DARK, SCENE_LIGHT, SPRING_REST_M, drawScene } from '../camera/demo3d';
+import { DEMO_SPRING_REST_PX, demoSpringOffsetPx } from '../camera/demoSpring';
 import { demoTheta } from '../camera/demoPendulum';
 
 /**
  * The demo pendulum in 3D, filling the screen behind the panels. Drag sideways to walk
  * round it. It shows the same swing the tracker measures; it measures nothing.
  */
-export function Demo3D({ lang }: { lang: Lang }) {
+/** spring: show the demo spring bobbing instead of the pendulum. */
+export function Demo3D({ lang, spring = false }: { lang: Lang; spring?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const yaw = useRef(DEFAULT_YAW_DEG);
   const drag = useRef<{ x: number; yaw: number } | null>(null);
@@ -29,19 +31,21 @@ export function Demo3D({ lang }: { lang: Lang }) {
         canvas.width = w;
         canvas.height = h;
       }
-      drawScene(ctx, w, h, yaw.current, demoTheta() ?? 0, 0.36, pal);
+      // The flat demo's pixels to metres: its rest stretch is SPRING_REST_M in the room.
+      const offsetM = spring ? ((demoSpringOffsetPx() ?? 0) * SPRING_REST_M) / DEMO_SPRING_REST_PX : undefined;
+      drawScene(ctx, w, h, yaw.current, demoTheta() ?? 0, 0.36, pal, offsetM);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [spring]);
 
   return (
     <canvas
       ref={ref}
       className="demo3d"
       role="img"
-      aria-label={t('demo.view3dLabel', lang)}
+      aria-label={spring ? springT('spring.view3dLabel') : t('demo.view3dLabel', lang)}
       onPointerDown={(e) => {
         drag.current = { x: e.clientX, yaw: yaw.current };
         e.currentTarget.setPointerCapture(e.pointerId);

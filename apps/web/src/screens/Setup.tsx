@@ -1,33 +1,31 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
-import { t } from '@airlab/content';
-import type { AiTier, Lang, StringKey } from '@airlab/contracts';
+import type { FormEvent } from 'react';
+import { springT, t } from '@airlab/content';
+import type { AiTier, Lang } from '@airlab/contracts';
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
 import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
 import { AiDownload } from '../components/AiDownload';
+import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { Tour, tourSeen } from '../components/Tour';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
-import { LANGS, parseLengthM } from '../state/settings';
-import type { Settings } from '../state/settings';
+import { listRuns } from '../state/db';
+import type { SavedRun } from '../state/db';
+import { DEFAULT_MASS_G, MASS_MAX_G, MASS_MIN_G, SPRING_MASS_MAX_G, parseLengthM } from '../state/settings';
+import type { Experiment, Settings } from '../state/settings';
 
-type Source = 'camera' | 'demo' | 'video';
 
 type Props = {
   initial: Partial<Settings>;
-  /** video: a recorded swing the student picked instead of the camera. */
-  onContinue(settings: Settings, video?: File): void;
+  onContinue(settings: Settings): void;
   onSettings(): void;
+  /** Opens the newest saved run from the Last run card. */
+  onOpenRun(run: SavedRun): void;
   aiPref: AiPref;
 };
 
-const SOURCES: ReadonlyArray<[Source, StringKey]> = [
-  ['camera', 'setup.sourceCamera'],
-  ['demo', 'setup.sourceDemo'],
-  ['video', 'setup.sourceVideo'],
-];
 
 function zone(deg: number): 'good' | 'wide' | 'tooWide' {
   if (deg <= WIDE_RELEASE_DEG) return 'good';
@@ -49,36 +47,104 @@ function useTier(pref: AiPref): AiTier | null {
   return tier;
 }
 
-/** The pendulum above the sheet: a rail, a string and a taped bob, in the theme's colours. */
-function LabScene() {
-  return (
-    <svg className="lab-scene" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <rect x="60" y="14" width="270" height="12" rx="6" fill="var(--scene-rail)" />
-      <path d="M136 190a160 160 0 0 0 118 0" fill="none" stroke="var(--scene-arc)" strokeWidth="2" strokeDasharray="4 8" />
-      <path d="M195 26 224 172" stroke="var(--scene-string)" strokeWidth="2" />
-      <circle cx="195" cy="26" r="4" fill="var(--scene-string)" />
-      <circle cx="227" cy="189" r="17" fill="#ff7a1a" />
-      <circle cx="221" cy="183" r="5" fill="#ffd2a8" opacity="0.7" />
+/** The newest saved pendulum run, for the Last run card; null until read or when there is none. */
+function useLastRun(): SavedRun | null {
+  const [last, setLast] = useState<SavedRun | null>(null);
+  useEffect(() => {
+    let alive = true;
+    listRuns()
+      .then((all) => alive && setLast(all[0] ?? null))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return last;
+}
+
+/** The main mistake of a saved run in a few words, or Clean. */
+function lastVerdict(r: SavedRun, lang: Lang): string {
+  const main = r.result.mistakes[0];
+  if (!main) return t('runs.clean', lang);
+  const title = t(`mistake.${main.id}.title`, lang);
+  return main.id === 'wide_release' ? `${title} ${Math.round(main.value)}°` : title;
+}
+
+const EXP_ICON = {
+  pendulum: (
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <path d="M6 5h28M20 5l6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="27" cy="27" r="5" fill="#ff7a1a" />
     </svg>
+  ),
+  spring: (
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <path d="M10 5h20M20 5v3l-6 2 12 3-12 3 12 3-6 2v2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="14" y="26" width="12" height="10" rx="2" fill="#ff7a1a" />
+    </svg>
+  ),
+};
+
+/** A whole number of grams with − and + buttons; typing is clamped to the range on blur. */
+function GramStepper(p: { label: string; hint: string; value: number; min: number; max: number; step: number; onChange(v: number): void }) {
+  const id = useId();
+  const hintId = useId();
+  const [text, setText] = useState<string | null>(null); // what is being typed; null shows the value
+  const clamp = (v: number) => Math.min(p.max, Math.max(p.min, Math.round(v)));
+  const commit = (v: number) => {
+    p.onChange(clamp(Number.isFinite(v) ? v : p.value));
+    setText(null);
+  };
+  return (
+    <div className="row">
+      <label className="row-label" htmlFor={id}>
+        {p.label}
+        <small id={hintId}>{p.hint}</small>
+      </label>
+      <div className="stepper">
+        <button type="button" aria-label={`${p.label} −${p.step}`} onClick={() => commit(p.value - p.step)}>
+          −
+        </button>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          enterKeyHint="done"
+          value={text ?? String(p.value)}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => text !== null && commit(text.trim() === '' ? NaN : Number(text.trim()))}
+          aria-describedby={hintId}
+        />
+        <button type="button" aria-label={`${p.label} +${p.step}`} onClick={() => commit(p.value + p.step)}>
+          +
+        </button>
+      </div>
+    </div>
   );
 }
 
-export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
+export function Setup({ initial, onContinue, onSettings, onOpenRun, aiPref }: Props) {
+  const last = useLastRun();
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
-  const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
-  const [source, setSource] = useState<Source>('camera');
+  // The language is set in Settings; the Lab only reads it.
+  const lang: Lang = initial.lang ?? 'en';
+  const [demo, setDemo] = useState(false);
   const [demoDeg, setDemoDeg] = useState(DEMO_RELEASE_DEG.wide);
   const [showError, setShowError] = useState(false);
   const [touring, setTouring] = useState(() => !tourSeen());
   const tier = useTier(aiPref);
   const inputRef = useRef<HTMLInputElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const lengthId = useId();
   const subId = useId();
   const errorId = useId();
   const angleId = useId();
   const angleHintId = useId();
-  const demo = source === 'demo';
+  const [experiment, setExperiment] = useState<Experiment>(initial.experiment ?? 'pendulum');
+  const [massG, setMassG] = useState(initial.massG ?? DEFAULT_MASS_G);
+  const [springMassG, setSpringMassG] = useState(initial.springMassG ?? 0);
+  const spring = experiment === 'spring';
+  const springSettings = { experiment, massG, springMassG } as const;
 
   /** The stepper moves the typed length by 1 cm, starting from 1.00 m when the box is empty. */
   function nudge(deltaM: number) {
@@ -91,6 +157,11 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (spring) {
+      const lengthM = parseLengthM(lengthText) ?? 1;
+      onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) });
+      return;
+    }
     if (demo) {
       onContinue({ lengthM: DEMO_LENGTH_M, lang, demo: demoDeg > WIDE_RELEASE_DEG ? 'wide' : 'careful', demoDeg });
       return;
@@ -101,19 +172,13 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
       inputRef.current?.focus();
       return;
     }
-    if (source === 'video') fileRef.current?.click();
-    else onContinue({ lengthM, lang });
+    onContinue({ lengthM, lang });
   }
 
-  function onPickVideo(ev: ChangeEvent<HTMLInputElement>) {
-    const file = ev.currentTarget.files?.[0];
-    ev.currentTarget.value = '';
-    const lengthM = parseLengthM(lengthText);
-    if (file && lengthM !== null) onContinue({ lengthM, lang }, file);
-  }
 
   return (
-    <main className="lab" lang={lang}>
+    <main className="lab lab-home" lang={lang}>
+      <Band heightPx={330} />
       <form className="lab-inner" onSubmit={submit} noValidate>
         <header className="topbar">
           <h1 className="brand">
@@ -140,12 +205,33 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
         {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
         <AiDownload lang={lang} enabled={aiPref !== 'basic'} />
 
-        <div className="lab-spacer">
-          <LabScene />
-          <p className="hint">{t(demo ? 'demo.hint' : 'setup.placementHint', lang)}</p>
-        </div>
 
-        <section className="sheet">
+        <fieldset className="field-stack lab-exp">
+          <legend className="lab-title">{t('setup.experimentTitle', lang)}</legend>
+          <div className="exp-cards">
+              {(['pendulum', 'spring'] as const).map((x) => (
+                <label key={x} className="exp-card">
+                  <input type="radio" name="experiment" value={x} checked={experiment === x} onChange={() => setExperiment(x)} />
+                  {EXP_ICON[x]}
+                  <span className="exp-tick" aria-hidden="true">
+                    <Icon name="check" className="" />
+                  </span>
+                  <b>{springT(x === 'pendulum' ? 'exp.pendulum' : 'exp.spring')}</b>
+                  <small>{t(x === 'pendulum' ? 'setup.findG' : 'setup.findK', lang)}</small>
+                </label>
+              ))}
+          </div>
+          <p className="lab-more">{t('setup.moreSoon', lang)}</p>
+        </fieldset>
+
+        <section className="sheet lab-card">
+          {spring ? (
+            <>
+              <GramStepper label={springT('spring.mass')} hint={springT('spring.massHint')} value={massG} min={MASS_MIN_G} max={MASS_MAX_G} step={10} onChange={setMassG} />
+              <GramStepper label={springT('spring.springMass')} hint={springT('spring.springMassHint')} value={springMassG} min={0} max={SPRING_MASS_MAX_G} step={5} onChange={setSpringMassG} />
+            </>
+          ) : (
+          <>
           <div className="row">
             <label className="row-label" htmlFor={lengthId}>
               {t('setup.lengthLabel', lang)}
@@ -182,32 +268,10 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
               {t('setup.lengthError', lang)}
             </p>
           )}
+          </>
+          )}
 
-          <fieldset className="field-stack">
-            <legend className="label">{t('setup.languageLabel', lang)}</legend>
-            <div className="seg">
-              {LANGS.map((l) => (
-                <label key={l} lang={l}>
-                  <input type="radio" name="lang" value={l} checked={lang === l} onChange={() => setLang(l)} />
-                  {t(`lang.${l}`, l)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="field-stack">
-            <legend className="label">{t('setup.sourceLabel', lang)}</legend>
-            <div className="seg">
-              {SOURCES.map(([s, key]) => (
-                <label key={s}>
-                  <input type="radio" name="source" value={s} checked={source === s} onChange={() => setSource(s)} />
-                  {t(key, lang)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {demo && (
+          {demo && !spring && (
             <div className="field-stack">
               <div className="angle-row">
                 <label className="row-label" htmlFor={angleId}>
@@ -234,12 +298,38 @@ export function Setup({ initial, onContinue, onSettings, aiPref }: Props) {
               </p>
             </div>
           )}
+
+          <p className="lab-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true" focusable="false">
+              <rect x="7" y="3" width="10" height="18" rx="2.5" />
+              <path d="M11 18h2" />
+            </svg>
+            {spring ? springT('spring.labHint') : t(demo ? 'demo.hint' : 'setup.placementHint', lang)}
+          </p>
         </section>
 
-        <input ref={fileRef} type="file" accept="video/mp4" hidden onChange={onPickVideo} />
-        <div className="dock">
+        {last && (
+          <button type="button" className="sheet last-run" onClick={() => onOpenRun(last)}>
+            <span>
+              <small>
+                {t('setup.lastRun', lang)} · {new Date(last.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </small>
+              <b>
+                {last.result.cycles > 0 ? `g ${last.result.gCorrected.toFixed(2)} m/s²` : '–'} · {lastVerdict(last, lang)}
+              </b>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        )}
+
+<div className="dock lab-dock">
           <button type="submit" className="btn btn-primary btn-block">
-            {t(source === 'video' ? 'setup.sourceVideo' : 'setup.findPoints', lang)}
+            {t('setup.findPoints', lang)}
+          </button>
+          <button type="button" className="link-btn lab-demo" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
+            {t(demo ? 'setup.useCamera' : 'setup.tryDemo', lang)}
           </button>
         </div>
       </form>

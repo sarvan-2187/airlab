@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { mockRunResult } from '@airlab/contracts';
 import type { Lang, Mistake, MistakeId, RunResult, StringKey } from '@airlab/contracts';
 import { EN } from '../src/en';
-import { explanationTemplate, t } from '../src/index';
+import { explanationTemplate, recordT, t } from '../src/index';
+import { RECORD_TEXT } from '../src/record';
 
-const LANGS: Lang[] = ['en', 'hi', 'te', 'ta'];
+const LANGS: Lang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 
 /** The StringKey union read from the contract itself, so a new key with no copy fails here. */
 function contractKeys(): string[] {
@@ -54,10 +55,23 @@ describe('English copy', () => {
 });
 
 describe('t', () => {
-  it('returns English for every language', () => {
+  it('returns English from t, and the record text in the language from recordT', () => {
     for (const key of Object.keys(EN) as StringKey[]) {
       expect(t(key)).toBe(EN[key]);
-      for (const lang of LANGS) expect(t(key, lang)).toBe(EN[key]);
+      for (const lang of LANGS) {
+        const local = lang === 'en' ? undefined : RECORD_TEXT[lang][key];
+        expect(t(key, lang)).toBe(EN[key]);
+        expect(recordT(key, lang)).toBe(local ?? EN[key]);
+      }
+    }
+  });
+
+  it('translates the same record keys in hi, te and ta, all clean', () => {
+    const keys = Object.keys(RECORD_TEXT.hi).sort();
+    expect(keys.length).toBeGreaterThan(30);
+    for (const lang of ['hi', 'te', 'ta', 'kn'] as const) {
+      expect(Object.keys(RECORD_TEXT[lang]).sort()).toEqual(keys);
+      for (const text of Object.values(RECORD_TEXT[lang])) expectClean(text!);
     }
   });
 });
@@ -104,8 +118,8 @@ describe('explanationTemplate', () => {
   });
 
   it('length_suspect says which way g is off', () => {
-    expect(explanationTemplate(resultWith(MISTAKES.length_suspect), 'en')).toMatch(/10\.76\u00a0m\/s², which is too high.*longer/);
-    expect(explanationTemplate(resultWith({ ...MISTAKES.length_suspect, value: 8.9 }), 'en')).toMatch(/8\.90\u00a0m\/s², which is too low.*shorter/);
+    expect(explanationTemplate(resultWith(MISTAKES.length_suspect), 'en')).toMatch(/10\.76\u00a0m\/s², which is too high.*too long/);
+    expect(explanationTemplate(resultWith({ ...MISTAKES.length_suspect, value: 8.9 }), 'en')).toMatch(/8\.90\u00a0m\/s², which is too low.*too short/);
   });
 
   it('never shows a g of zero when nothing could be measured', () => {

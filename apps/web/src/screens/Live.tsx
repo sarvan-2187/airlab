@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { speak, stopSpeaking } from "@airlab/ai";
-import { coachLine, t } from "@airlab/content";
+import { coachLine, springT, t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from "@airlab/physics";
 import { createCoach } from "../live/coach";
@@ -15,6 +15,9 @@ import {
   supportsFrameCallback,
 } from "../camera/openBackCamera";
 import { releaseDemoBob } from "../camera/demoPendulum";
+import { releaseDemoSpring } from "../camera/demoSpring";
+import { primeTick, tick } from "../live/tick";
+import { toggleOn } from "../state/toggles";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
@@ -22,9 +25,13 @@ import { analysisSize, fitAnalysisSize } from "../state/run";
 import type { RecordedRun } from "../state/run";
 import type { Settings } from "../state/settings";
 import { createFrameRun, TARGET_SWINGS } from "../tracking/frameRun";
+import { detectPoints } from "../tracking/autoDetect";
+import type { Detection } from "../tracking/autoDetect";
 import type { FrameRun } from "../tracking/frameRun";
 
 const UI_REFRESH_MS = 200;
+/** How often to look for the pivot and bob while the student has not tapped. */
+const GUESS_EVERY_MS = 500;
 /** The overlay canvas is drawn at this multiple of the analysis frame so marks stay sharp on screen. */
 const OVERLAY_SCALE = 3;
 const HALO = "rgba(16, 22, 37, 0.85)";
@@ -119,6 +126,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const videoUrlRef = useRef<string | null>(null);
   const frameCbRef = useRef<number | null>(null);
   const engine = useRef<Engine>(newEngine());
+  const ticked = useRef(0); // full swings already ticked
   const phaseRef = useRef<Phase>("starting");
   const coachShow = useRef<CoachLine | null>(null); // the coach's line now; the state copy follows every UI_REFRESH_MS
   const sourceGen = useRef(0); // bumps on every stop, so a camera or video that opens late is dropped
@@ -140,6 +148,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   // The frame callback re-schedules itself through this ref.
   const tickRef = useRef<VideoFrameRequestCallback | null>(null);
   const [notice, setNotice] = useState<StringKey | null>(null);
+  // Suggested pivot and bob, found in the picture. The student confirms them or taps by hand.
+  const guessRef = useRef<Detection | null>(null);
+  const guessOff = useRef(false); // the student chose to tap by hand
+  const lastTry = useRef(-Infinity);
+  const [hasGuess, setHasGuess] = useState(false);
   const [size, setSize] = useState({ width: 320, height: 240 });
   /** Demo only: the 3D view, shown once the pivot and bob are set (taps need the flat view). */
   const [view, setView] = useState<"2d" | "3d">("3d");
@@ -173,7 +186,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     };
     const run = e.run;
     if (!run) return;
-    if (phaseRef.current === "ready" && run.pivot && run.last) {
+    if (phaseRef.current === "ready" && run.pivot && run.last && settingsRef.current.experiment !== "spring") {
       // The 10° either side of vertical where a release gives a true g.
       const p = run.pivot;
       const r = Math.hypot(run.last.x - p.x, run.last.y - p.y);
@@ -203,6 +216,17 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         g.fill();
         stroke(arc, wide ? ARC_WIDE : MARK_OK, 3);
       }
+    }
+    const guess = guessRef.current;
+    if (guess && phaseRef.current === "tapPivot") {
+      g.setLineDash([3, 3]);
+      stroke(() => {
+        g.moveTo(guess.pivot.x, guess.pivot.y);
+        g.lineTo(guess.bob.x, guess.bob.y);
+      }, MARK_GUIDE, 1.25);
+      g.setLineDash([]);
+      stroke(() => g.arc(guess.pivot.x, guess.pivot.y, 5, 0, Math.PI * 2), MARK_GUIDE, 2);
+      stroke(() => g.arc(guess.bob.x, guess.bob.y, 11, 0, Math.PI * 2), MARK_GUIDE, 2);
     }
     if (run.pivot && run.last && run.target) {
       const p = run.pivot;
@@ -237,6 +261,17 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     }
   }, []);
 
+  /** Looks for the pivot and bob in the latest frame, once, while the student has not tapped. */
+  const tryGuess = useCallback(() => {
+    const e = engine.current;
+    if (phaseRef.current !== "tapPivot" || guessOff.current || guessRef.current || !e.frame) return;
+    const found = detectPoints(e.frame, settingsRef.current.experiment === "spring" ? "spring" : "pendulum");
+    if (!found) return;
+    guessRef.current = found;
+    setHasGuess(true);
+    drawOverlay();
+  }, [drawOverlay]);
+
   const showReading = useCallback(() => {
     const e = engine.current;
     if (!e.run) return;
@@ -254,6 +289,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       e.ctx.drawImage(video, 0, 0, e.width, e.height);
       e.frame = e.ctx.getImageData(0, 0, e.width, e.height);
       const done = e.run.push(e.frame, mediaTimeS);
+      // One tick for each new full swing while recording; a new run starts the count again.
+      if (e.run.recording && e.run.swings > ticked.current) tick();
+      ticked.current = e.run.recording ? e.run.swings : 0;
       drawOverlay();
       return done;
     },
@@ -359,12 +397,17 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       );
       if (done) finishRecording("done");
 
-      if (phaseRef.current === "ready" && e.run) {
+      if (phaseRef.current === "ready" && e.run && settingsRef.current.experiment !== "spring") {
         const { say, show } = e.coach.push(heldAngleDeg(e.run), meta.mediaTime);
         coachShow.current = show;
         const { lang: voice } = settingsRef.current;
         // Not awaited: the line is on screen too, so a missing voice costs nothing.
-        if (say) void speak(coachLine(say, voice), voice);
+        if (say && toggleOn("coachVoice")) void speak(coachLine(say, voice), voice);
+      }
+
+      if (t0 - lastTry.current > GUESS_EVERY_MS) {
+        lastTry.current = t0;
+        tryGuess();
       }
 
       if (t0 - e.lastUiUpdate > UI_REFRESH_MS) {
@@ -375,7 +418,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       if (e.looping && tickRef.current)
         frameCbRef.current = video.requestVideoFrameCallback(tickRef.current);
     },
-    [finishRecording, processFrame, showReading],
+    [finishRecording, processFrame, showReading, tryGuess],
   );
   useEffect(() => {
     tickRef.current = onFrame;
@@ -390,10 +433,13 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     e.width = dims.width;
     e.height = dims.height;
     e.ctx = work.getContext("2d", { willReadFrequently: true });
-    e.run = createFrameRun(dims.width, dims.height);
+    e.run = createFrameRun(dims.width, dims.height, settingsRef.current.experiment === "spring" ? "spring" : "pendulum");
     // The demo bob cannot be moved by hand, so one spoken warning is enough there.
     e.coach = createCoach(settingsRef.current.demo ? 1 : undefined);
     coachShow.current = null;
+    guessRef.current = null;
+    guessOff.current = false;
+    setHasGuess(false);
     e.stats = createFrameStats();
     setSize(dims);
     setLive(NO_READING);
@@ -405,7 +451,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     if (!video || !supportsFrameCallback()) return;
     const gen = sourceGen.current;
     try {
-      const stream = await openBackCamera(settingsRef.current.demo, settingsRef.current.demoDeg);
+      const st = settingsRef.current;
+      const spring = st.experiment === "spring" ? { massKg: (st.massG ?? 200) / 1000, springMassKg: (st.springMassG ?? 0) / 1000 } : undefined;
+      const stream = await openBackCamera(st.demo, st.demoDeg, spring);
       if (gen !== sourceGen.current) {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
@@ -441,11 +489,12 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         e.firstFrameT = firstFrameT;
         processFrame(firstFrameT);
         setPhase("tapPivot");
+        tryGuess();
       } catch {
         if (gen === sourceGen.current) fail("live.videoError");
       }
     },
-    [fail, prepare, processFrame, setPhase],
+    [fail, prepare, processFrame, setPhase, tryGuess],
   );
 
   /** Closes what is open and shows the opening state for the next source. */
@@ -479,6 +528,35 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [finishRecording]);
 
+  /** Forgets the suggestion. off: the student wants to tap, so stop looking. */
+  function dropGuess(off: boolean) {
+    guessRef.current = null;
+    guessOff.current = off;
+    lastTry.current = -Infinity;
+    setHasGuess(false);
+  }
+
+  /** Takes the suggested points, exactly as if the student had tapped them. */
+  function acceptGuess() {
+    const e = engine.current;
+    const guess = guessRef.current;
+    if (!e.run || !guess || !e.frame) return;
+    dropGuess(true);
+    e.run.setPivot(guess.pivot);
+    if (!e.run.setBob(e.frame, guess.bob)) {
+      e.run.clearCalibration();
+      setNotice("live.bobNotFound");
+      drawOverlay();
+      return;
+    }
+    if (e.source === "video") {
+      processFrame(e.firstFrameT);
+      showReading();
+    }
+    setPhase("ready");
+    drawOverlay();
+  }
+
   function onTap(ev: PointerEvent<HTMLCanvasElement>) {
     const canvas = ev.currentTarget;
     const rect = canvas.getBoundingClientRect();
@@ -490,6 +568,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     setNotice(null);
 
     if (phaseRef.current === "tapPivot") {
+      dropGuess(true);
       run.setPivot({ x, y });
       setPhase("tapBob");
     } else if (phaseRef.current === "tapBob" && e.frame) {
@@ -514,6 +593,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     const video = videoRef.current;
     if (!run || !video) return;
     const gen = sourceGen.current;
+    primeTick(); // inside the tap, so the browser allows the ticks
     stopSpeaking(); // before the swing, so the voice never runs into it
     setNotice(null);
     const release = await keepScreenOn();
@@ -534,11 +614,15 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         if (gen === sourceGen.current && run.recording) fail("live.videoError");
       }
     }
-    else if (settingsRef.current.demo) releaseDemoBob();
+    else if (settingsRef.current.demo) {
+      if (settingsRef.current.experiment === "spring") releaseDemoSpring();
+      else releaseDemoBob();
+    }
   }
 
   function recalibrate() {
     engine.current.run?.clearCalibration();
+    dropGuess(false);
     engine.current.coach.reset();
     coachShow.current = null;
     stopSpeaking();
@@ -556,7 +640,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     };
   else if (notice) status = { key: notice, tone: "error" };
   else if (phase === "tapPivot")
-    status = { key: "live.tapPivot", tone: "plain" };
+    status = { key: hasGuess ? "live.autoFound" : "live.tapPivot", tone: "plain" };
   else if (phase === "tapBob") status = { key: "live.tapBob", tone: "plain" };
   else if (bobLost) status = { key: "live.bobNotFound", tone: "error" };
   else if (phase === "ready")
@@ -568,9 +652,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     status = { key: "live.recording", tone: "rec" };
   const tapping = phase === "tapPivot" || phase === "tapBob";
   const calibrated = phase === "ready" || phase === "recording";
+  const isSpring = settings.experiment === "spring";
   const show3d = Boolean(settings.demo) && view === "3d" && calibrated;
 
-  const zoneNow = live.angleDeg === null ? null : gaugeZone(live.angleDeg);
+  const zoneNow = live.angleDeg === null || isSpring ? null : gaugeZone(live.angleDeg);
   // Anything over the limit is red, like the arc; the words still tell a bit wide from too wide.
   const zoneTone = zoneNow && zoneNow !== "good" ? "tooWide" : zoneNow;
   const coach = phase === "ready" && !notice && live.found ? live.coach : null;
@@ -581,11 +666,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   if (settings.demo && coach === "lower") note = { text: t("live.ready", lang) };
   else if (phase === "ready" && zoneNow && zoneTone) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneTone };
   else if (show3d) note = { text: t("demo.view3dHint", lang) };
-  else if (settings.demo) note = { text: t("demo.banner", lang) };
+  else if (settings.demo) note = { text: isSpring ? springT("spring.demoBanner") : t("demo.banner", lang) };
 
   return (
     <main className={`live${show3d ? " live-3d" : ""}`} lang={lang}>
-      {show3d && <Demo3D lang={lang} />}
+      {show3d && <Demo3D lang={lang} spring={isSpring} />}
       <div className="topbar">
         {phase === "recording" ? (
           <span className="pill rec-pill">
@@ -659,17 +744,19 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       </div>
 
       {phase !== "error" ? (
-        <section className="lcard" aria-label={t("live.swings", lang)}>
+        <section className="lcard" aria-label={isSpring ? springT("spring.cycles") : t("live.swings", lang)}>
           <div className="stat">
-            <span className="label">{t("live.swings", lang)}</span>
+            <span className="label">{isSpring ? springT("spring.cycles") : t("live.swings", lang)}</span>
             <span className="stat-value">
               {live.swings}/{TARGET_SWINGS}
             </span>
           </div>
-          <div className={`stat${phase === "ready" && zoneTone ? ` stat-${zoneTone}` : ""}`}>
-            <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
-            <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
-          </div>
+          {!isSpring && (
+            <div className={`stat${phase === "ready" && zoneTone ? ` stat-${zoneTone}` : ""}`}>
+              <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
+              <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
+            </div>
+          )}
           <div className="stat">
             <span className="label">{t("live.period", lang)}</span>
             <span className="stat-value">{live.periodS === null ? "–" : `${live.periodS.toFixed(2)} s`}</span>
@@ -690,6 +777,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
           <button type="button" className="btn btn-danger btn-block" onClick={() => finishRecording("done")}>
             <span className="stop-sq" aria-hidden="true" />
             {t("live.stopAnalyse", lang)}
+          </button>
+        ) : phase === "tapPivot" && hasGuess ? (
+          <button type="button" className="btn btn-primary btn-block" onClick={acceptGuess}>
+            {t("live.useFound", lang)}
           </button>
         ) : (
           <button

@@ -1,7 +1,7 @@
 import type { RunResult } from './run';
 
 export type AiTier = 'full' | 'lite' | 'basic';
-export type Lang = 'en' | 'hi' | 'te' | 'ta';
+export type Lang = 'en' | 'hi' | 'te' | 'ta' | 'kn';
 
 export type TierReport = {
   tier: AiTier;

@@ -78,10 +78,10 @@ export type ScenePalette = {
 };
 
 export const SCENE_DARK: ScenePalette = {
-  room: '#0f131a',
-  floor: '#161c28',
+  room: '#000000',
+  floor: '#0c0c0c',
   grid: '255, 255, 255',
-  bar: ['#3b424e', '#5a6270', '#4a525e', '#3f4652'],
+  bar: ['#3c3c3c', '#5c5c5c', '#4a4a4a', '#404040'],
   string: '#e7e2d6',
   shadow: 0.6,
 };
@@ -142,7 +142,51 @@ function floorGrid(ctx: CanvasRenderingContext2D, cam: Camera, rgb: string): voi
  * Draws one frame of the 3D view. `centreYFrac` places the pendulum's middle
  * on screen, so it sits in the clear space between the panels.
  */
-export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, heightPx: number, yawDeg: number, theta: number, centreYFrac = 0.5, pal: ScenePalette = SCENE_DARK): void {
+/** The demo spring in the room: its length to the mass centre at rest, metres. */
+export const SPRING_REST_M = 0.8;
+const COIL_RADIUS_M = 0.035;
+const COIL_TURNS = 14;
+const HOOK_M = 0.08; // straight wire from the coil to the mass
+
+/** The mass centre for a spring stretched `offsetM` below rest. */
+export function massAt(offsetM: number): Vec3 {
+  return { x: PIVOT_3D.x, y: PIVOT_3D.y - SPRING_REST_M - offsetM, z: PIVOT_3D.z };
+}
+
+/** A helix from the pivot down to the hook: front turns drawn after back turns would need sorting, so it is one line with depth-shaded width. */
+function coil(ctx: CanvasRenderingContext2D, cam: Camera, mass: Vec3, pal: ScenePalette): void {
+  const top = PIVOT_3D.y - 0.03;
+  const bottom = mass.y + BOB_RADIUS_M + HOOK_M;
+  const steps = COIL_TURNS * 24;
+  const pts: Vec3[] = [{ x: PIVOT_3D.x, y: PIVOT_3D.y, z: PIVOT_3D.z }, { x: PIVOT_3D.x + COIL_RADIUS_M, y: top, z: PIVOT_3D.z }];
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const a = f * COIL_TURNS * Math.PI * 2;
+    pts.push({ x: PIVOT_3D.x + COIL_RADIUS_M * Math.cos(a), y: top + (bottom - top) * f, z: PIVOT_3D.z + COIL_RADIUS_M * Math.sin(a) });
+  }
+  pts.push({ x: mass.x, y: bottom, z: mass.z }, { x: mass.x, y: mass.y + BOB_RADIUS_M * 0.8, z: mass.z });
+  const s = pts.map((p) => project(cam, p));
+  ctx.strokeStyle = pal.string;
+  ctx.lineCap = 'round';
+  for (let i = 1; i < s.length; i++) {
+    const a = s[i - 1];
+    const b = s[i];
+    if (!a || !b) continue;
+    ctx.lineWidth = Math.max(1.2, b.scale * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+}
+
+/**
+ * Draws one frame of the 3D view. `centreYFrac` places the pendulum's middle
+ * on screen, so it sits in the clear space between the panels. With
+ * `springOffsetM` it draws the demo spring stretched that far below rest instead.
+ */
+export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, heightPx: number, yawDeg: number, theta: number, centreYFrac = 0.5, pal: ScenePalette = SCENE_DARK, springOffsetM?: number): void {
+  const spring = springOffsetM !== undefined;
   const cam = makeCamera(yawDeg, widthPx, heightPx, centreYFrac);
   ctx.fillStyle = pal.room;
   ctx.fillRect(0, 0, widthPx, heightPx);
@@ -152,7 +196,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, height
   poly(ctx, cam, [{ x: -far, y: FLOOR_Y_M, z: -far }, { x: far, y: FLOOR_Y_M, z: -far }, { x: far, y: FLOOR_Y_M, z: 1.2 }, { x: -far, y: FLOOR_Y_M, z: 1.2 }], pal.floor);
   floorGrid(ctx, cam, pal.grid);
 
-  const bob = bobAt(theta);
+  const bob = spring ? massAt(springOffsetM) : bobAt(theta);
 
   // Soft shadow straight under the bob: wider and fainter the higher the bob.
   const lift = bob.y - FLOOR_Y_M;
@@ -176,12 +220,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, height
   const pp = project(cam, PIVOT_3D);
   const pb = project(cam, bob);
   if (!pp || !pb) return;
-  ctx.strokeStyle = pal.string;
-  ctx.lineWidth = Math.max(1.5, pb.scale * 0.004);
-  ctx.beginPath();
-  ctx.moveTo(pp.x, pp.y);
-  ctx.lineTo(pb.x, pb.y);
-  ctx.stroke();
+  if (spring) coil(ctx, cam, bob, pal);
+  else {
+    ctx.strokeStyle = pal.string;
+    ctx.lineWidth = Math.max(1.5, pb.scale * 0.004);
+    ctx.beginPath();
+    ctx.moveTo(pp.x, pp.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  }
   ctx.fillStyle = pal.string;
   ctx.beginPath();
   ctx.arc(pp.x, pp.y, Math.max(2.5, pp.scale * 0.008), 0, Math.PI * 2);

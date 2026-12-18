@@ -1,6 +1,7 @@
 import type { StringKey } from '@airlab/contracts';
 import { openDemoPendulum } from './demoPendulum';
 import type { DemoKind } from './demoPendulum';
+import { openDemoSpring } from './demoSpring';
 
 // Back camera at 640x480, 30 fps. Errors map to copy keys so the screen can
 // say what went wrong and what to do.
@@ -42,7 +43,8 @@ function devFake(): DemoKind | undefined {
 }
 
 /** The back camera, or the simulated pendulum in demo mode. */
-export async function openBackCamera(demo?: DemoKind, demoDeg?: number): Promise<MediaStream> {
+export async function openBackCamera(demo?: DemoKind, demoDeg?: number, spring?: { massKg: number; springMassKg: number }): Promise<MediaStream> {
+  if (demo && spring) return openDemoSpring(spring.massKg, spring.springMassKg);
   const fake = demo ?? devFake();
   if (fake) return openDemoPendulum(fake, demo ? demoDeg : undefined);
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('no getUserMedia', 'NotFoundError');

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Lang, MistakeId, VivaQuestion } from '@airlab/contracts';
 import { vivaFor } from '../src/index';
 
-const LANGS: Lang[] = ['en', 'hi', 'te', 'ta'];
+const LANGS: Lang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 
 /** Fewest questions for each main mistake (CONTEXT.md section 10). The Record type makes a new MistakeId fail here. */
 const MIN: Record<MistakeId | 'none', number> = {
@@ -21,6 +21,7 @@ const SCRIPT: Record<Lang, RegExp> = {
   hi: /\p{Script=Devanagari}/u,
   te: /\p{Script=Telugu}/u,
   ta: /\p{Script=Tamil}/u,
+  kn: /\p{Script=Kannada}/u,
 };
 const texts = (q: VivaQuestion) => [q.question, ...q.options, q.reason];
 const numbers = (text: string) => (text.match(/\d+(\.\d+)?/g) ?? []).sort();

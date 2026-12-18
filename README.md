@@ -16,7 +16,7 @@ A physics practical instructor that runs fully on the phone.</p>
 <p align="center">
   <img alt="Offline" src="https://img.shields.io/badge/works-offline-555">
   <img alt="No server" src="https://img.shields.io/badge/server-none-555">
-  <img alt="Languages" src="https://img.shields.io/badge/languages-en%20%7C%20hi%20%7C%20te%20%7C%20ta-555">
+  <img alt="Languages" src="https://img.shields.io/badge/languages-en%20%7C%20hi%20%7C%20te%20%7C%20ta%20%7C%20kn-555">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on%20device-555">
 </p>
 
@@ -35,10 +35,37 @@ One teacher watches a whole physics lab. When a student's g comes out at 9.1 ins
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/screens-dark.png">
-  <img src="docs/media/screens-light.png" alt="Five AirLab screens: setup, live tracking, result with corrected g, viva, practical record">
+  <img src="docs/media/screens-light.png" alt="Six AirLab screens: the Lab home, live tracking, the result with corrected g, Play the working, the viva, the practical record">
 </picture>
 
-Set up → track the swing → see measured and corrected g → viva on your mistake → practical record.
+Lab → track the swing → corrected g with the main mistake → Play the working → viva on that mistake → practical record. Three tabs: **Lab**, **Runs** (every run, newest first) and **Graph** (L–T² for the pendulum, T²–m for the spring). Inside a run, a **Result · Viva · Record** strip moves between the steps.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/media/app-tour.gif" width="270" alt="A demo run from start to finish: pick the demo on the Lab screen, the simulated pendulum swings in 3D, the result shows corrected g 9.77 and a wide-release mistake, the step-by-step working scrolls past, a viva question is answered, then the practical record"></td>
+    <td align="center" width="50%"><img src="docs/media/play-working.gif" width="270" alt="Play the working as a 9:16 reel: the student's own swing replays, then each step of the sum appears with a subtitle, from the period to corrected g and the gap from 9.78 m/s²"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>A demo run, from the Lab to the practical record.</sub></td>
+    <td align="center"><sub><b>Play the working</b>: a 9:16 reel of the student's own run. The phone reads each step aloud in English, Hindi, Telugu, Tamil or Kannada.</sub></td>
+  </tr>
+</table>
+
+### Every number, worked out
+
+The result shows the whole sum, step by step, with the run's own figures:
+
+```
+1. Time for the full swings   10 × T = 20.846 s
+2. Period                     T = 20.846 s ÷ 10 = 2.0846 s
+3. Period squared             T² = 2.0846² = 4.3455 s²
+4. Measured g                 g = 4π²L / T² = 4 × 9.8696 × 1.000 m ÷ 4.3455 s² = 9.085 m/s²
+5. Angle correction           θ₀ = 43.5°; cos(θ₀/2) = 0.9290; [AGM(1, 0.9290)]² = AGM² = 0.9296
+6. Corrected g                g = 9.085 ÷ 0.9296 = 9.77 m/s²
+7. Gap from 9.78 m/s²         |9.77 − 9.78| ÷ 9.78 × 100 = 0.1%
+```
+
+**Play the working** turns this into a short reel: the camera's own track of the bob replays, then each step appears with a subtitle while the phone speaks it. The spoken lines are filled from the run's numbers, so nothing can be made up; the last scene is the explanation, reworded by the on-device model when one is loaded. The spring gets the same, ending in k.
 
 ## How it works
 
@@ -54,7 +81,7 @@ flowchart LR
     end
     subgraph teaches ["AI teaches"]
         direction TB
-        G["Explanation with<br/>the student's numbers"] --> H["Viva, spoken in<br/>4 languages"] --> I["Practical record"]
+        G["Explanation with<br/>the student's numbers"] --> H["Viva, spoken in<br/>5 languages"] --> I["Practical record"]
     end
     sees --> judges --> teaches
 ```
@@ -103,9 +130,10 @@ The app asks before any download. On the OPPO K13 Turbo Pro both models run at a
 | | Angle correction | Raw g drifts 4.4% as the swing dies down; corrected g drifts 1.1% |
 | | Mistake detection | Every 45° take flagged `wide_release` |
 | **Synthetic clips** (20, known answers) | Main mistake | Right on 17 of 20 |
-| **Code** | Automated tests | 400+ across physics, rules, AI fallbacks and all four languages |
+| **Spring, synthetic** (20 springs, k 8 to 30 N/m, 1.5 px tracking noise) | Spring constant k | Within 0.04% (median, worst 0.12%) with the spring's own mass counted; 4.7% off if it is ignored. 1 run flagged as too fast |
+| **Code** | Automated tests | 400+ across physics, rules, AI fallbacks and all five languages |
 
-Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/README.md). Our own homemade-pendulum runs come next.
+Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/README.md). Our own homemade-pendulum and spring runs come next.
 
 ## Built for the phone
 
@@ -115,19 +143,19 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 | Offline | Works in airplane mode after the first visit |
 | Install | Web link, PWA, or Android APK |
 | Privacy | No server, no login; camera frames never leave the phone |
-| Voices | English, Hindi, Telugu, Tamil, built into Android |
+| Voices | English, Hindi, Telugu, Tamil, Kannada, built into Android |
 
 ## Why it can scale
 
 - **Costs nothing to serve.** Static files and a one-time model download. One more school adds no server cost.
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
-- **Four Indian languages.** Viva and spoken feedback in Hindi, Telugu and Tamil.
+- **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
 - **One engine, more practicals.** Track, model, check, teach. The pendulum is the first experiment.
 
 ## Try it
 
 1. Open **[airlab-iqoo-nine.vercel.app](https://airlab-iqoo-nine.vercel.app)** in Chrome on Android, or install the [APK](https://github.com/sarvan-2187/airlab/releases/latest).
-2. No pendulum? Pick **Demo** on the setup screen.
+2. No pendulum? Tap **No apparatus? Try the demo** on the Lab screen.
 3. With one: about 1 m of thread, a bob wrapped in orange or green tape, a plain wall behind it. Type the length to the centre of the bob, tap the pivot, tap the bob, press Start and let go.
 
 ## Repository
@@ -137,7 +165,7 @@ flowchart TB
     web["apps/web<br/>React PWA + Android app"]
     physics["packages/physics<br/>period, g, correction, rules"]
     ai["packages/ai<br/>tiers, Gemma, speech"]
-    content["packages/content<br/>copy + viva in 4 languages"]
+    content["packages/content<br/>copy + viva in 5 languages"]
     contracts["packages/contracts<br/>shared types"]
     analysis["analysis/<br/>Python reference + dataset checks"]
 

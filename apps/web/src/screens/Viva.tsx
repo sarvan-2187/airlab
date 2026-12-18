@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { t, vivaFor } from '@airlab/content';
+import { springVivaFor, t, vivaFor } from '@airlab/content';
+import type { SpringVivaKey } from '@airlab/content';
 import { speak } from '@airlab/ai';
 import type { Lang, MistakeId } from '@airlab/contracts';
 import { Band } from '../components/Band';
+import { StepStrip } from '../components/StepStrip';
+import type { Step } from '../components/StepStrip';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { LANGS } from '../state/settings';
@@ -10,16 +13,20 @@ import { LANGS } from '../state/settings';
 type Props = {
   lang: Lang;
   mistake: MistakeId | 'none';
+  /** A spring run: its own question bank, keyed by the spring's main mistake. */
+  spring?: SpringVivaKey;
   onDone(): void;
   onBack(): void;
+  /** The run's steps: Result, Viva, Record. */
+  onStep(step: Step): void;
 };
 
 type Voice = 'idle' | 'speaking' | 'missing';
 
-export function Viva({ lang: runLang, mistake, onDone, onBack }: Props) {
+export function Viva({ lang: runLang, mistake, spring, onDone, onBack, onStep }: Props) {
   // The student can switch the viva language here without going back to the Lab.
   const [lang, setLang] = useState<Lang>(runLang);
-  const questions = useMemo(() => vivaFor(mistake, lang), [mistake, lang]);
+  const questions = useMemo(() => (spring ? springVivaFor(spring, lang) : vivaFor(mistake, lang)), [mistake, spring, lang]);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [voice, setVoice] = useState<Voice>('idle');
@@ -67,6 +74,7 @@ export function Viva({ lang: runLang, mistake, onDone, onBack }: Props) {
         </span>
       </header>
       <h1 className="screen-title">{t('viva.title', runLang)}</h1>
+      <StepStrip lang={runLang} step="viva" onPick={onStep} />
 
       <div className="seg" role="group" aria-label={t('setup.languageLabel', runLang)}>
         {LANGS.map((l) => (

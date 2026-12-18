@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { WIDE_RELEASE_DEG, analyseRun } from '@airlab/physics';
+import { WIDE_RELEASE_DEG, analyseRun, analyseSpring } from '@airlab/physics';
+import type { SpringResult as SpringRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
@@ -8,9 +9,14 @@ import { Record } from './screens/Record';
 import { Result } from './screens/Result';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
+import { SpringResult } from './screens/SpringResult';
+import { LengthGraph } from './screens/LengthGraph';
+import { Runs } from './screens/Runs';
+import type { SpringRunRow } from './screens/Runs';
 import { Viva } from './screens/Viva';
 import { TabBar } from './components/TabBar';
 import type { Tab } from './components/TabBar';
+import type { Step } from './components/StepStrip';
 import { DEMO_LENGTH_M, DEMO_RELEASE_DEG } from './camera/demoPendulum';
 import { loadAiPref, saveAiPref } from './state/ai';
 import { clearDecline } from './state/aiDownload';
@@ -18,6 +24,7 @@ import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
+import { countsForSpringGraph, saveSpringRun } from './state/springRuns';
 import { matchBrowserBars } from './state/theme';
 import type { Settings } from './state/settings';
 
@@ -27,10 +34,14 @@ type Analysed = { runId: string; run: RecordedRun; result: RunResult; previous?:
 
 type MainScreen =
   | { name: 'setup' }
+  | { name: 'runs' }
+  | { name: 'graph'; which?: 'pendulum' | 'spring' }
   | { name: 'live'; settings: Settings; video?: File }
   | ({ name: 'result' } & Analysed)
   | ({ name: 'viva' } & Analysed)
-  | ({ name: 'record' } & Analysed);
+  | ({ name: 'record' } & Analysed)
+  | { name: 'springResult'; run: RecordedRun; spring: SpringRun; toRecord?: boolean }
+  | { name: 'springViva'; run: RecordedRun; spring: SpringRun };
 
 type Screen = MainScreen | { name: 'settings'; from: MainScreen };
 
@@ -47,8 +58,8 @@ export function App() {
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
   const [screen, setScreen] = useState<Screen>(() => firstScreen(saved));
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
-  /** The latest analysed run, so the bottom bar can reach its result, viva and record. */
-  const [latest, setLatest] = useState<Analysed | null>(null);
+  /** Spring runs are not stored as full runs, so the Runs list keeps this visit's ones here. */
+  const [springRuns, setSpringRuns] = useState<SpringRunRow[]>([]);
 
   // CONTEXT.md section 9: the phone check runs on first launch and is cached.
   // Skipped when the student chose Basic, so no model is downloaded.
@@ -83,11 +94,24 @@ export function App() {
     setScreen({ name: 'live', settings: wide ? { ...settings, demo: 'careful', demoDeg: DEMO_RELEASE_DEG.careful } : settings });
   }, []);
   const onRecorded = useCallback((run: RecordedRun) => {
+    if (run.settings.experiment === 'spring') {
+      // Not saved with the pendulum runs: the L-T² graph and the run list read those as pendulum runs.
+      const spring = analyseSpring(run.samples, {
+        pivot: run.calibration.pivot,
+        massKg: (run.settings.massG ?? 200) / 1000,
+        springMassKg: (run.settings.springMassG ?? 0) / 1000,
+      });
+      if (countsForSpringGraph(spring, Boolean(run.settings.demo))) {
+        saveSpringRun({ id: newRunId(), savedAt: new Date().toISOString(), massKg: spring.massKg, periodS: spring.periodS });
+      }
+      setScreen({ name: 'springResult', run, spring });
+      setSpringRuns((rows) => [{ run, spring, at: new Date() }, ...rows]);
+      return;
+    }
     const result = analyseRun(run.samples, run.calibration);
     const runId = newRunId();
     const previous = againFrom.current ?? undefined;
     setScreen({ name: 'result', runId, run, result, previous });
-    setLatest({ runId, run, result, previous });
     // Saved in the background; if storage is blocked or full the run still shows.
     saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
   }, []);
@@ -100,25 +124,19 @@ export function App() {
   const main = screen.name === 'settings' ? screen.from : screen;
   const lang =
     main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
-  const active: Tab = main.name === 'setup' || main.name === 'live' ? 'lab' : main.name === 'result' ? 'runs' : main.name;
+  const active: Tab = main.name === 'setup' || main.name === 'live' ? 'lab' : main.name === 'graph' ? 'graph' : 'runs';
   const pickTab = (tab: Tab) => {
     if (tab === 'lab') return toSetup();
-    // The tab shows the run on screen, else the latest one.
-    let a: Analysed | null = latest;
-    if ('run' in main) {
-      const { name: _n, ...rest } = main;
-      a = rest;
-    }
-    if (!a) return;
-    if (tab === 'runs') setScreen({ name: 'result', ...a });
-    else if (tab === 'viva') setScreen({ name: 'viva', ...a });
-    else setScreen({ name: 'record', ...a });
+    setScreen(tab === 'runs' ? { name: 'runs' } : { name: 'graph' });
   };
+  /** The step strip inside a pendulum run: Result, Viva, Record. */
+  const stepTo = (a: Analysed) => (step: Step) =>
+    setScreen(step === 'result' ? { name: 'result', ...a } : step === 'viva' ? { name: 'viva', ...a } : { name: 'record', ...a });
 
   return (
     <>
       {renderScreen()}
-      <TabBar lang={lang} active={active} hasRun={latest !== null} clear={screen.name === 'live'} onPick={pickTab} />
+      <TabBar lang={lang} active={active} clear={screen.name === 'live'} onPick={pickTab} />
     </>
   );
 
@@ -134,21 +152,51 @@ export function App() {
             if (p !== 'basic') clearDecline();
             setAiPref(p);
           }}
+          onLang={(l) => {
+            // Saved as the default, and applied to the run on screen, so its viva and record switch too.
+            const next = { lengthM: 1, ...saved, lang: l };
+            saveSettings(next);
+            setSaved(next);
+            const from = screen.from;
+            const moved: MainScreen =
+              from.name === 'live'
+                ? { ...from, settings: { ...from.settings, lang: l } }
+                : 'run' in from
+                  ? { ...from, run: { ...from.run, settings: { ...from.run.settings, lang: l } } }
+                  : from;
+            setScreen({ name: 'settings', from: moved });
+          }}
+          onVideo={(video) => {
+            const s = loadSettings();
+            setScreen({ name: 'live', settings: { lengthM: 1, ...s, lang: s.lang ?? saved.lang ?? 'en', demo: undefined }, video });
+          }}
           onBack={() => setScreen(screen.from)}
         />
       );
+    case 'runs':
+      return (
+        <Runs
+          lang={saved.lang ?? 'en'}
+          springRuns={springRuns}
+          onOpen={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
+          onOpenSpring={(r) => setScreen({ name: 'springResult', run: r.run, spring: r.spring })}
+        />
+      );
+    case 'graph':
+      return <LengthGraph lang={saved.lang ?? 'en'} initial={screen.which} />;
     case 'setup':
       return (
         <Setup
           initial={saved}
           aiPref={aiPref}
           onSettings={openSettings}
-          onContinue={(settings, video) => {
+          onOpenRun={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
+          onContinue={(settings) => {
             if (!settings.demo) {
               saveSettings(settings);
               setSaved(settings);
             }
-            setScreen({ name: 'live', settings, video });
+            setScreen({ name: 'live', settings });
           }}
         />
       );
@@ -158,12 +206,14 @@ export function App() {
       const { name: _name, ...a } = screen;
       return (
         <Result
+          runId={a.runId}
           run={a.run}
           result={a.result}
           previous={a.previous}
           aiPref={aiPref}
-          onSettings={openSettings}
+          onGraph={() => setScreen({ name: 'graph', which: 'pendulum' })}
           onViva={() => setScreen({ name: 'viva', ...a })}
+          onRecord={() => setScreen({ name: 'record', ...a })}
           onAgain={() => swingAgain(a)}
           onSetup={toSetup}
         />
@@ -177,9 +227,37 @@ export function App() {
           mistake={a.result.mistakes[0]?.id ?? 'none'}
           onDone={vivaDone}
           onBack={() => setScreen({ name: 'result', ...a })}
+          onStep={stepTo(a)}
         />
       );
     }
+    case 'springResult':
+      return (
+        <SpringResult
+          run={screen.run}
+          result={screen.spring}
+          onViva={() => setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })}
+          onAgain={() => setScreen({ name: 'live', settings: screen.run.settings })}
+          onSetup={toSetup}
+          onStep={(step) =>
+            step === 'viva'
+              ? setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })
+              : setScreen({ name: 'springResult', run: screen.run, spring: screen.spring, toRecord: step === 'record' })
+          }
+          toRecord={screen.toRecord}
+        />
+      );
+    case 'springViva':
+      return (
+        <Viva
+          lang={screen.run.settings.lang}
+          mistake="none"
+          spring={screen.spring.mistakes[0]?.id ?? 'none'}
+          onDone={() => setScreen({ name: 'springResult', run: screen.run, spring: screen.spring, toRecord: true })}
+          onBack={() => setScreen({ ...screen, name: 'springResult' })}
+          onStep={(step) => step !== 'viva' && setScreen({ name: 'springResult', run: screen.run, spring: screen.spring, toRecord: step === 'record' })}
+        />
+      );
     case 'record': {
       const { name: _name, ...a } = screen;
       return (
@@ -189,6 +267,7 @@ export function App() {
           result={a.result}
           onBack={() => setScreen({ name: 'result', ...a })}
           onAgain={() => swingAgain(a)}
+          onStep={stepTo(a)}
         />
       );
     }

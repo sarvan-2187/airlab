@@ -216,10 +216,12 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 ### Track B (prompt B3)
 
-- [ ] **B3.1 Tune thresholds.** Only the 5% and 10% thresholds, never the formulas. Update fixtures and tests together.
+- [x] **B3.1 Tune thresholds.** Only the 5% and 10% thresholds, never the formulas. Update fixtures and tests together.
   Done when: Vitest and the Python fixtures agree, and false alarms on clean clips are reported.
+  Dec 18: no threshold changed (`analysis/metrics.md`). 10° decision: no margin, the rule stays "over 10°"; clean homemade clips aim for about 7°. Recheck on the homemade clips.
 - [ ] **B3.2 Metrics and pitch line.** Both metrics from CONTEXT.md section 14 and the filled pitch line.
   Done when: `analysis/metrics.md` has the corrected and uncorrected g errors, the mistake match rate, and the pitch line with real numbers.
+  Dec 18: written for IRIS and synthetic, with an IRIS pitch line. Stays open until the homemade clips are in.
 - [ ] **B3.3 Full tier decision and native fixes.** Turn the Full tier on only if B0.2 and B2.1 show it stable at 8 tokens per second or more; otherwise it stays off. Apply the native reviewers' changes to `hi.ts`, `te.ts`, `ta.ts` and remove the review banner from reviewed files.
   Done when: the decision is written in `docs/ai-results.md` and viva tests still pass.
 - [ ] **B3.4 README.** Use humanizer and antislop-copywriting. Sections as prompt B3 step 3.
@@ -281,9 +283,9 @@ Added to the prototype on Dec 17. Requirements: `docs/PRD.md` section 6.7. Promp
 
 ### Account B
 
-- [ ] **B-6 L–T² fit.** N5, N6 and N7. Done when: tests pass and `analysis/lt2.md` holds the precision table.
+- [x] **B-6 L–T² fit.** N5, N6 and N7. Done when: tests pass and `analysis/lt2.md` holds the precision table.
 - [ ] **B-7 Graph screen.** N5 to N8. Done when: three saved runs at different lengths draw a graph on the phone.
-- [ ] **B-8 Show the working.** N10. Done when: the printed figures give the same g by hand.
+- [x] **B-8 Show the working.** N10. Done when: the printed figures give the same g by hand.
 
 ### Account A
 
