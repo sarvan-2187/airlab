@@ -3,8 +3,8 @@ import { WIDE_RELEASE_DEG } from '@airlab/physics';
 import { idealAngle, type TwinSeries } from '../twin/series';
 
 const W = 320;
-const H = 150;
-const PAD = { l: 30, r: 6, t: 22, b: 26 };
+const H = 164;
+const PAD = { l: 30, r: 6, t: 36, b: 26 };
 const GAP = 12;
 
 type Win = { from: number; to: number; title: StringKey };

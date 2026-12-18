@@ -174,6 +174,15 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     onRecordedRef.current = onRecorded;
     settingsRef.current = settings;
   });
+  // The gyroscope, for the "phone steady" check. No sensor: the check is left out.
+  useEffect(() => {
+    const m = watchMotion();
+    motionRef.current = m;
+    return () => {
+      m.stop();
+      motionRef.current = null;
+    };
+  }, []);
 
   const [phase, setPhaseState] = useState<Phase>(() =>
     supportsFrameCallback() ? "starting" : "error",
@@ -319,8 +328,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     g.clearRect(0, 0, CURVE_W, CURVE_H);
     if (pts.length < 2) return;
     const spring = settingsRef.current.experiment === "spring";
-    const mid = spring ? pts.reduce((a, p) => a + p.v, 0) / pts.length : 0;
-    const span = Math.max(spring ? 5 : 15, ...pts.map((p) => Math.abs(p.v - mid)));
+    const real = pts.filter((p) => !Number.isNaN(p.v));
+    if (real.length < 2) return;
+    const mid = spring ? real.reduce((a, p) => a + p.v, 0) / real.length : 0;
+    const span = Math.max(spring ? 5 : 15, ...real.map((p) => Math.abs(p.v - mid)));
     const tEnd = pts[pts.length - 1]!.t;
     const x = (t: number) => CURVE_W - ((tEnd - t) / CURVE_S) * CURVE_W;
     const y = (v: number) => CURVE_H / 2 - ((v - mid) / span) * (CURVE_H / 2 - 6);
@@ -339,7 +350,15 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     g.lineWidth = 3;
     g.lineJoin = "round";
     g.beginPath();
-    pts.forEach((p, i) => (i ? g.lineTo(x(p.t), y(p.v)) : g.moveTo(x(p.t), y(p.v))));
+    let pen = false;
+    for (const p of pts) {
+      if (Number.isNaN(p.v)) pen = false;
+      else if (pen) g.lineTo(x(p.t), y(p.v));
+      else {
+        g.moveTo(x(p.t), y(p.v));
+        pen = true;
+      }
+    }
     g.stroke();
   }, []);
 
@@ -399,8 +418,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
           const dy = run.last.y - run.pivot.y;
           const v = settingsRef.current.experiment === "spring" ? Math.hypot(dx, dy) : Math.atan2(dx, dy) * DEG;
           e.curve.push({ t: mediaTimeS, v });
-          while (e.curve.length && mediaTimeS - e.curve[0]!.t > CURVE_S) e.curve.shift();
+        } else if (e.curve.length && !Number.isNaN(e.curve[e.curve.length - 1]!.v)) {
+          // A lost frame breaks the line: the curve shows a gap, not a guess.
+          e.curve.push({ t: mediaTimeS, v: Number.NaN });
         }
+        while (e.curve.length && mediaTimeS - e.curve[0]!.t > CURVE_S) e.curve.shift();
       }
       if (phaseRef.current === "ready" && ++e.frameNo % SCENE_EVERY === 0) {
         e.scene = sceneCheck(e.frame, run.target, run.found ? run.last : null);
@@ -764,12 +786,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   else if (phase === "tapPivot")
     status = { key: hasGuess ? "live.autoFound" : "live.tapPivot", tone: "plain" };
   else if (phase === "tapBob") status = { key: "live.tapBob", tone: "plain" };
-  else if (bobLost) status = { key: "live.bobNotFound", tone: "error" };
-  else if (phase === "ready")
-    status = {
-      key: source === "video" ? "live.videoReady" : "live.ready",
-      tone: "plain",
-    };
+  else if (bobLost && phase === "ready") status = { key: "live.bobNotFound", tone: "error" };
+  // The checks panel says what to do before Start; no second line for it up here.
+  else if (phase === "ready") status = null;
   else if (phase === "recording")
     status = { key: "live.recording", tone: "rec" };
   const tapping = phase === "tapPivot" || phase === "tapBob";
@@ -781,9 +800,19 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   // Anything over the limit is red, like the arc; the words still tell a bit wide from too wide.
   const zoneTone = zoneNow && zoneNow !== "good" ? "tooWide" : zoneNow;
   const coach = phase === "ready" && !notice && live.found ? live.coach : null;
-  let note: { text: string; tone?: string } = {
-    text: `${live.msPerFrame.toFixed(1)} ms · ${live.fps.toFixed(0)} fps`,
-  };
+  const detailed = detail === "detailed";
+  const lostRec = phase === "recording" && !live.found;
+  const checks = setupChecks({
+    luma: live.luma,
+    strayPx: live.strayPx,
+    bobFound: live.found,
+    steady: live.steady,
+    angleDeg: isSpring ? null : live.angleDeg,
+  });
+  const conf = live.confidence;
+  const confTone = lostRec || conf < 0.6 ? "bad" : conf < 0.9 ? "mid" : "ok";
+  const speed = `${live.msPerFrame.toFixed(1)} ms · ${live.fps.toFixed(0)} fps`;
+  let note: { text: string; tone?: string } = { text: detailed ? speed : "" };
   // The coach's line takes the place of "Press Start", and the demo bob cannot be lowered: keep saying what to press.
   if (settings.demo && coach === "lower") note = { text: t("live.ready", lang) };
   else if (phase === "ready" && zoneNow && zoneTone) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneTone };
@@ -804,6 +833,16 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
             <Icon name="back" />
           </button>
         )}
+        {calibrated && (
+          <span className={`pill track-chip is-${confTone}`} role="status">
+            <span className="track-dot" aria-hidden="true" />
+            {lostRec
+              ? t("live.lost", lang)
+              : detailed
+                ? `${t("live.tracking", lang)} ${Math.round(conf * 100)}%`
+                : <span className="visually-hidden">{t("live.tracking", lang)} {Math.round(conf * 100)}%</span>}
+          </span>
+        )}
         {settings.demo && (
           <div className="seg" role="group" aria-label={t("demo.viewLabel", lang)}>
             {(["2d", "3d"] as const).map((v) => (
@@ -821,6 +860,14 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
             <Icon name={coach === "lower" ? "alert" : "check"} />
             {coachLine(coach, lang)}
           </p>
+        ) : lostRec ? (
+          <div className="lost-banner" role="alert">
+            <Icon name="alert" />
+            <span>
+              <b>{t("live.lostBanner", lang)}</b>
+              <small>{t("live.lostHint", lang)}</small>
+            </span>
+          </div>
         ) : status && status.tone !== "rec" && (
           <p className={`pill status-pill${status.tone === "error" ? " is-error" : ""}`}>
             {status.tone === "error" && <Icon name="alert" />}
@@ -865,8 +912,27 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         </div>
       </div>
 
-      {phase !== "error" ? (
+      {phase === "ready" ? (
+        <section className="lcard lcard-checks" aria-label={t("check.title", lang)}>
+          <SetupChecks checks={checks} lang={lang} open={detailed} angleDeg={isSpring ? null : live.angleDeg} />
+          {note.text && note.text !== speed && (
+            <p className={`lcard-note${note.tone ? ` ${note.tone}` : ""}`} aria-live={note.tone ? "polite" : undefined}>
+              {note.text}
+            </p>
+          )}
+          <p className="lcard-note">
+            {t("check.warnOnly", lang)}
+            {detailed && <> · {speed}</>}
+          </p>
+        </section>
+      ) : phase !== "error" ? (
         <section className="lcard" aria-label={isSpring ? springT("spring.cycles") : t("live.swings", lang)}>
+          {phase === "recording" && (
+            <figure className="live-curve">
+              <figcaption className="label">{t("live.curve", lang)}</figcaption>
+              <canvas ref={curveRef} width={CURVE_W} height={CURVE_H} aria-hidden="true" />
+            </figure>
+          )}
           <div className="stat">
             <span className="label">{isSpring ? springT("spring.cycles") : t("live.swings", lang)}</span>
             <span className="stat-value">
@@ -874,7 +940,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
             </span>
           </div>
           {!isSpring && (
-            <div className={`stat${phase === "ready" && zoneTone ? ` stat-${zoneTone}` : ""}`}>
+            <div className="stat">
               <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
               <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
             </div>
@@ -886,9 +952,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
           <div className="progress" aria-hidden="true">
             <span style={{ width: `${(Math.min(live.swings, TARGET_SWINGS) / TARGET_SWINGS) * 100}%` }} />
           </div>
-          <p className={`lcard-note${note.tone ? ` ${note.tone}` : ""}`} aria-live={note.tone ? "polite" : undefined}>
-            {note.text}
-          </p>
+          {note.text && (
+            <p className={`lcard-note${note.tone ? ` ${note.tone}` : ""}`} aria-live={note.tone ? "polite" : undefined}>
+              {note.text}
+            </p>
+          )}
         </section>
       ) : (
         <span />

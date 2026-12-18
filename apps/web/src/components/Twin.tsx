@@ -163,7 +163,7 @@ function Replay({ s, say }: { s: TwinSeries; say: Say }) {
           <span className="text-muted">{say(lag >= 0 ? 'twin.behind' : 'twin.ahead')}</span>
           <b className="num">{Math.abs(lag).toFixed(2)} s</b>
         </p>
-        <div className="meter" aria-hidden="true">
+        <div className="twin-meter" aria-hidden="true">
           <i style={{ width: `${Math.min(100, (Math.abs(lag) / fullLag) * 100)}%` }} />
         </div>
         <div className="stats3 twin-periods">
@@ -182,7 +182,7 @@ function Replay({ s, say }: { s: TwinSeries; say: Say }) {
   );
 }
 
-const CURVE = { w: 300, h: 140, l: 34, r: 8, t: 10, b: 26 };
+const CURVE = { w: 300, h: 140, l: 34, r: 16, t: 10, b: 26 };
 const BIAS_MAX = 15;
 
 function WhatIf({ result, lengthM, say }: { result: RunResult; lengthM: number; say: Say }) {
@@ -207,11 +207,11 @@ function WhatIf({ result, lengthM, say }: { result: RunResult; lengthM: number; 
       </label>
       <div className="twin-presets">
         {PRESETS.map((p) => (
-          <button key={p} type="button" className="chip-btn" aria-pressed={deg === p} onClick={() => setDeg(p)}>
+          <button key={p} type="button" className="twin-preset" aria-pressed={deg === p} onClick={() => setDeg(p)}>
             {p}°
           </button>
         ))}
-        <button type="button" className="chip-btn" aria-pressed={deg === yours} onClick={() => setDeg(yours)}>
+        <button type="button" className="twin-preset" aria-pressed={deg === yours} onClick={() => setDeg(yours)}>
           {say('twin.yourRun')} {yours}°
         </button>
       </div>

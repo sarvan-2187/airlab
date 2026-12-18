@@ -11,6 +11,8 @@ import { Icon } from '../components/Icon';
 import { AI_PREFS, CHIP } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { LANGS } from '../state/settings';
+import { DETAILS, loadDetail, saveDetail } from '../state/detail';
+import type { Detail } from '../state/detail';
 import { TOGGLES, setToggle, toggleOn } from '../state/toggles';
 import type { Toggle } from '../state/toggles';
 
@@ -30,6 +32,31 @@ const PREF_LABEL: Record<AiPref, StringKey> = { auto: 'settings.aiAuto', lite: '
 const MODEL_LABEL = { full: 'device.modelFull', lite: 'device.modelLite', none: 'device.modelNone' } as const;
 
 /** What the phone reports (RAM, cores, GPU) and the AI model that suggests. */
+/** Simple or Detailed: how much every screen shows, with the list of what changes. */
+function DetailCard({ lang, detail, onDetail }: { lang: Lang; detail: Detail; onDetail(d: Detail): void }) {
+  const list = t(detail === 'simple' ? 'settings.simpleList' : 'settings.detailedList', lang).split('\n');
+  return (
+    <section className="scard detail-card" aria-labelledby="set-detail">
+      <h2 id="set-detail" className="section-title">
+        {t('settings.detailLabel', lang)}
+      </h2>
+      <div className="seg seg-paper" role="group" aria-labelledby="set-detail">
+        {DETAILS.map((d) => (
+          <button key={d} type="button" aria-pressed={detail === d} onClick={() => onDetail(d)}>
+            {t(d === 'simple' ? 'settings.detailSimple' : 'settings.detailFull', lang)}
+          </button>
+        ))}
+      </div>
+      <p className="text-muted">{t('settings.detailHint', lang)}</p>
+      <ul className="detail-list">
+        {list.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function YourPhone({ lang }: { lang: Lang }) {
   const [device, setDevice] = useState<DeviceInfo | null>(null);
   useEffect(() => {
@@ -92,6 +119,12 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack }: Prop
     };
   }, []);
 
+  const [detail, setDetail] = useState<Detail>(loadDetail);
+  const pickDetail = (d: Detail) => {
+    saveDetail(d);
+    setDetail(d);
+  };
+
   return (
     <main className="screen" lang={lang}>
       <Band heightPx={220} />
@@ -104,9 +137,11 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack }: Prop
 
       <Choices lang={lang} onLang={onLang} pref={pref} onChange={onChange} report={report} />
 
+      <DetailCard lang={lang} detail={detail} onDetail={pickDetail} />
+
       <Toggles lang={lang} />
 
-      <YourPhone lang={lang} />
+      {detail === 'detailed' && <YourPhone lang={lang} />}
 
       <section className="scard">
         <input
