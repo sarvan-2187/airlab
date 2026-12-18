@@ -55,12 +55,28 @@ const EN = {
   'spring.too_fast.advice': 'Hang a heavier mass so each bob takes longer than 0.4 s.',
   'spring.sideways.title': 'Swinging sideways',
   'spring.sideways.advice': 'Pull the mass straight down and let go gently, so it only moves up and down.',
+  'spring.graphTitle': 'T² against mass',
+  'spring.graphIntro': 'Bob the same spring with three or more masses, such as 100, 150, 200 and 250 g. Each clean run adds a point.',
+  'spring.graphNeed': 'Masses still needed:',
+  'spring.graphExample': 'Example only: these four points are simulated, not your runs. They are never saved.',
+  'spring.graphK': 'k from the slope',
+  'spring.graphMs': 'Spring’s mass from the line',
+  'spring.graphMass': 'Mass m (g)',
+  'spring.graphT2': 'T² (s²)',
+  'spring.graphSummary': 'Graph of T² in s² against the hanging mass in grams. Points:',
+  'spring.graphNew': 'New spring: clear today’s points',
+  'spring.view3dLabel': 'The demo spring in 3D, bobbing up and down',
+  'spring.graphNote': 'The line crosses the T² axis above zero because part of the spring moves too. Three times that mass share is the spring’s own mass.',
 } as const;
 
 export type SpringKey = keyof typeof EN;
 type Local = Partial<Record<SpringKey, string>>;
 
 const HI: Local = {
+  'spring.graphTitle': 'T² और द्रव्यमान का ग्राफ़',
+  'spring.graphK': 'ढलान से k',
+  'spring.graphMs': 'रेखा से स्प्रिंग का द्रव्यमान',
+  'spring.graphT2': 'T² (s²)',
   'spring.recordTitle': 'प्रायोगिक अभिलेख',
   'spring.aim': 'उद्देश्य',
   'spring.aimText': 'स्प्रिंग पर लटके द्रव्यमान के दोलन के आवर्तकाल से सर्पिल स्प्रिंग का स्प्रिंग नियतांक ज्ञात करना।',
@@ -89,6 +105,10 @@ const HI: Local = {
 };
 
 const TE: Local = {
+  'spring.graphTitle': 'T² మరియు ద్రవ్యరాశి గ్రాఫ్',
+  'spring.graphK': 'వాలు నుండి k',
+  'spring.graphMs': 'రేఖ నుండి స్ప్రింగ్ ద్రవ్యరాశి',
+  'spring.graphT2': 'T² (s²)',
   'spring.recordTitle': 'ప్రయోగ రికార్డు',
   'spring.aim': 'లక్ష్యం',
   'spring.aimText': 'స్ప్రింగ్‌కు వేలాడదీసిన ద్రవ్యరాశి డోలనాల ఆవర్తన కాలం నుండి సర్పిల స్ప్రింగ్ స్థిరాంకం కనుగొనడం.',
@@ -117,6 +137,10 @@ const TE: Local = {
 };
 
 const TA: Local = {
+  'spring.graphTitle': 'T² மற்றும் நிறை வரைபடம்',
+  'spring.graphK': 'சாய்விலிருந்து k',
+  'spring.graphMs': 'கோட்டிலிருந்து சுருள்வில்லின் நிறை',
+  'spring.graphT2': 'T² (s²)',
   'spring.recordTitle': 'செய்முறைப் பதிவேடு',
   'spring.aim': 'நோக்கம்',
   'spring.aimText': 'சுருள்வில்லில் தொங்கும் நிறையின் அலைவுக் காலத்திலிருந்து சுருள்வில் மாறிலியைக் கண்டறிதல்.',

@@ -8,6 +8,8 @@ import type { VivaTexts } from './viva';
 export const EN: Record<StringKey, string> = {
   'app.name': 'AirLab',
   'app.tagline': 'Your phone watches, measures and teaches.',
+  'settings.langLabel': 'Preferred language',
+  'settings.langHint': 'Used for the viva, spoken feedback and the practical record. The rest of the app stays in English. You can still change it for one run on the Lab screen.',
   'chart.swingTitle': 'How the swing died down',
   'chart.swingSummary': 'Angle of the string from vertical, over the whole run.',
   'chart.time': 'Time (s)',

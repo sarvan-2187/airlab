@@ -7,6 +7,7 @@ import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { SpringChart } from '../components/SpringChart';
+import { SpringGraphCard, springGraphFor } from '../components/SpringGraphCard';
 import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
 
@@ -43,6 +44,8 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, toRecord }
   const ok = result.cycles > 0 && result.k > 0;
   const main = result.mistakes[0];
   const [voice, setVoice] = useState<'idle' | 'speaking' | 'missing'>('idle');
+  // Read once: App saves this run before the screen opens, so it is already in today's points.
+  const [graph] = useState(() => springGraphFor(Boolean(run.settings.demo)));
   const canPrint = !isNativeApp(); // the Android WebView ignores window.print()
 
   const advice = main ? say(`spring.${main.id}.advice`) : springT('spring.noMistake');
@@ -149,6 +152,8 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, toRecord }
         <p className="text">{springExplanation(result)}</p>
       </section>
 
+      <SpringGraphCard graph={graph} say={(k) => springT(k)} className="scard no-print" />
+
       {/* The practical record: on screen and on paper, in the student's language. */}
       <article ref={recordRef} className="sheet-paper" lang={lang}>
         <h2 className="print-only">{say('spring.recordTitle')}</h2>
@@ -204,6 +209,7 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, toRecord }
           <h2>{say('spring.chartTitle')}</h2>
           <SpringChart samples={run.samples} pivot={run.calibration.pivot} labels={chartLabels} />
         </section>
+        {graph.fit && !graph.example && <SpringGraphCard graph={graph} say={say} print className="print-keep" />}
         <section>
           <h2>{say('spring.result')}</h2>
           <p>

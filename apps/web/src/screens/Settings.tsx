@@ -10,11 +10,14 @@ import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { AI_PREFS, CHIP } from '../state/ai';
 import type { AiPref } from '../state/ai';
+import { LANGS } from '../state/settings';
 
 type Props = {
   lang: Lang;
   pref: AiPref;
   onChange(pref: AiPref): void;
+  /** The language the app starts in: viva, voice and record. */
+  onLang(lang: Lang): void;
   onBack(): void;
 };
 
@@ -69,7 +72,7 @@ function YourPhone({ lang }: { lang: Lang }) {
 }
 
 /** Settings: the AI level. Automatic uses what the phone check found; the student can force Lite or Basic. */
-export function Settings({ lang, pref, onChange, onBack }: Props) {
+export function Settings({ lang, pref, onChange, onLang, onBack }: Props) {
   const [report, setReport] = useState<TierReport | null>(null);
   const hintId = useId();
 
@@ -93,6 +96,8 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
         </button>
       </header>
       <h1 className="screen-title">{t('settings.title', lang)}</h1>
+
+      <LangPicker lang={lang} onLang={onLang} />
 
       <fieldset className="choice-group" aria-describedby={hintId}>
         <legend className="field-label">{t('settings.aiLabel', lang)}</legend>
@@ -135,6 +140,26 @@ export function Settings({ lang, pref, onChange, onBack }: Props) {
         </button>
       </section>
     </main>
+  );
+}
+
+function LangPicker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
+  const hintId = useId();
+  return (
+    <fieldset className="choice-group" aria-describedby={hintId}>
+      <legend className="field-label">{t('settings.langLabel', lang)}</legend>
+      <p id={hintId} className="field-hint">
+        {t('settings.langHint', lang)}
+      </p>
+      <div className="choices choices-stack">
+        {LANGS.map((l) => (
+          <label key={l} className="choice" lang={l}>
+            <input type="radio" name="prefLang" value={l} checked={lang === l} onChange={() => onLang(l)} />
+            <span>{t(`lang.${l}`, l)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

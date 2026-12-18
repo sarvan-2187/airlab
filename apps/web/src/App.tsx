@@ -21,6 +21,7 @@ import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
+import { countsForSpringGraph, saveSpringRun } from './state/springRuns';
 import { matchBrowserBars } from './state/theme';
 import type { Settings } from './state/settings';
 
@@ -99,6 +100,9 @@ export function App() {
         massKg: (run.settings.massG ?? 200) / 1000,
         springMassKg: (run.settings.springMassG ?? 0) / 1000,
       });
+      if (countsForSpringGraph(spring, Boolean(run.settings.demo))) {
+        saveSpringRun({ id: newRunId(), savedAt: new Date().toISOString(), massKg: spring.massKg, periodS: spring.periodS });
+      }
       setScreen({ name: 'springResult', run, spring });
       setLatestSpring({ run, spring });
       setSpringNewer(true);
@@ -175,6 +179,20 @@ export function App() {
             saveAiPref(p);
             if (p !== 'basic') clearDecline();
             setAiPref(p);
+          }}
+          onLang={(l) => {
+            // Saved as the default, and applied to the run on screen, so its viva and record switch too.
+            const next = { lengthM: 1, ...saved, lang: l };
+            saveSettings(next);
+            setSaved(next);
+            const from = screen.from;
+            const moved: MainScreen =
+              from.name === 'live'
+                ? { ...from, settings: { ...from.settings, lang: l } }
+                : 'run' in from
+                  ? { ...from, run: { ...from.run, settings: { ...from.run.settings, lang: l } } }
+                  : from;
+            setScreen({ name: 'settings', from: moved });
           }}
           onBack={() => setScreen(screen.from)}
         />

@@ -103,9 +103,10 @@ The app asks before any download. On the OPPO K13 Turbo Pro both models run at a
 | | Angle correction | Raw g drifts 4.4% as the swing dies down; corrected g drifts 1.1% |
 | | Mistake detection | Every 45° take flagged `wide_release` |
 | **Synthetic clips** (20, known answers) | Main mistake | Right on 17 of 20 |
+| **Spring, synthetic** (20 springs, k 8 to 30 N/m, 1.5 px tracking noise) | Spring constant k | Within 0.04% (median, worst 0.12%) with the spring's own mass counted; 4.7% off if it is ignored. 1 run flagged as too fast |
 | **Code** | Automated tests | 400+ across physics, rules, AI fallbacks and all four languages |
 
-Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/README.md). Our own homemade-pendulum runs come next.
+Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/README.md). Our own homemade-pendulum and spring runs come next.
 
 ## Built for the phone
 

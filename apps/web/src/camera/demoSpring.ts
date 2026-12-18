@@ -24,6 +24,15 @@ export function demoSpringPeriodS(massKg: number, springMassKg: number): number 
   return 2 * Math.PI * Math.sqrt((massKg + springMassKg / 3) / DEMO_SPRING_K);
 }
 
+/** Rest stretch and pull, as fractions of the drawing, so the 3D view can scale them to metres. */
+export const DEMO_SPRING_REST_PX = REST_PX;
+
+/** The open demo spring's displacement below rest, in pixels, read by the 3D view; null when none is open. */
+let sharedOffset: number | null = null;
+export function demoSpringOffsetPx(): number | null {
+  return sharedOffset;
+}
+
 let letGo: (() => void) | null = null;
 export const DEMO_SPRING_RELEASE_DELAY_MS = 500;
 
@@ -46,6 +55,7 @@ export function openDemoSpring(massKg: number, springMassKg: number): MediaStrea
 
   const draw = (now: number) => {
     const offset = releasedAt === null ? PULL_PX : springOffsetPx((now - releasedAt) / 1000, periodS);
+    sharedOffset = offset;
     const my = TOP.y + REST_PX + offset;
     ctx.fillStyle = '#d9d6cf';
     ctx.fillRect(0, 0, W, H);

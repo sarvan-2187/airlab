@@ -16,6 +16,7 @@ import {
 } from "../camera/openBackCamera";
 import { releaseDemoBob } from "../camera/demoPendulum";
 import { releaseDemoSpring } from "../camera/demoSpring";
+import { primeTick, tick } from "../live/tick";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
@@ -124,6 +125,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const videoUrlRef = useRef<string | null>(null);
   const frameCbRef = useRef<number | null>(null);
   const engine = useRef<Engine>(newEngine());
+  const ticked = useRef(0); // full swings already ticked
   const phaseRef = useRef<Phase>("starting");
   const coachShow = useRef<CoachLine | null>(null); // the coach's line now; the state copy follows every UI_REFRESH_MS
   const sourceGen = useRef(0); // bumps on every stop, so a camera or video that opens late is dropped
@@ -286,6 +288,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       e.ctx.drawImage(video, 0, 0, e.width, e.height);
       e.frame = e.ctx.getImageData(0, 0, e.width, e.height);
       const done = e.run.push(e.frame, mediaTimeS);
+      // One tick for each new full swing while recording; a new run starts the count again.
+      if (e.run.recording && e.run.swings > ticked.current) tick();
+      ticked.current = e.run.recording ? e.run.swings : 0;
       drawOverlay();
       return done;
     },
@@ -587,6 +592,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     const video = videoRef.current;
     if (!run || !video) return;
     const gen = sourceGen.current;
+    primeTick(); // inside the tap, so the browser allows the ticks
     stopSpeaking(); // before the swing, so the voice never runs into it
     setNotice(null);
     const release = await keepScreenOn();
@@ -646,7 +652,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const tapping = phase === "tapPivot" || phase === "tapBob";
   const calibrated = phase === "ready" || phase === "recording";
   const isSpring = settings.experiment === "spring";
-  const show3d = Boolean(settings.demo) && !isSpring && view === "3d" && calibrated;
+  const show3d = Boolean(settings.demo) && view === "3d" && calibrated;
 
   const zoneNow = live.angleDeg === null || isSpring ? null : gaugeZone(live.angleDeg);
   // Anything over the limit is red, like the arc; the words still tell a bit wide from too wide.
@@ -663,7 +669,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
 
   return (
     <main className={`live${show3d ? " live-3d" : ""}`} lang={lang}>
-      {show3d && <Demo3D lang={lang} />}
+      {show3d && <Demo3D lang={lang} spring={isSpring} />}
       <div className="topbar">
         {phase === "recording" ? (
           <span className="pill rec-pill">
@@ -675,7 +681,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
             <Icon name="back" />
           </button>
         )}
-        {settings.demo && !isSpring && (
+        {settings.demo && (
           <div className="seg" role="group" aria-label={t("demo.viewLabel", lang)}>
             {(["2d", "3d"] as const).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} disabled={!calibrated} onClick={() => setView(v)}>

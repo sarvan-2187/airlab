@@ -20,6 +20,8 @@ export type StringKey =
   // app
   | 'app.name'
   | 'app.tagline'
+  | 'settings.langLabel'
+  | 'settings.langHint'
   | 'chart.swingTitle'
   | 'chart.swingSummary'
   | 'chart.time'
