@@ -118,8 +118,8 @@ describe('explanationTemplate', () => {
   });
 
   it('length_suspect says which way g is off', () => {
-    expect(explanationTemplate(resultWith(MISTAKES.length_suspect), 'en')).toMatch(/10\.76\u00a0m\/s², which is too high.*longer/);
-    expect(explanationTemplate(resultWith({ ...MISTAKES.length_suspect, value: 8.9 }), 'en')).toMatch(/8\.90\u00a0m\/s², which is too low.*shorter/);
+    expect(explanationTemplate(resultWith(MISTAKES.length_suspect), 'en')).toMatch(/10\.76\u00a0m\/s², which is too high.*too long/);
+    expect(explanationTemplate(resultWith({ ...MISTAKES.length_suspect, value: 8.9 }), 'en')).toMatch(/8\.90\u00a0m\/s², which is too low.*too short/);
   });
 
   it('never shows a g of zero when nothing could be measured', () => {

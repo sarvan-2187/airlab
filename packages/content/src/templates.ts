@@ -32,34 +32,31 @@ const TEMPLATES: Record<MistakeId, (result: RunResult, value: number) => string>
     if (swings < 1) return 'AirLab did not see one full swing, so it could not work out g.';
     return (
       `AirLab counted only ${swings} full swing${swings === 1 ? '' : 's'}. ` +
-      'A small timing error matters more when there are few swings, so this g may be off.'
+      'With so few swings, a small timing error can throw g off.'
     );
   },
 
   out_of_plane: (_r, value) =>
-    `On screen, the distance from the pivot to the bob changed by ${percent(value)}. ` +
-    'It should stay almost the same. Either the bob moved in a circle or the phone was not facing the swing, ' +
-    'so this g may be off.',
+    `The pivot-to-bob distance changed by ${percent(value)} on screen. ` +
+    'The bob circled or the phone was not square to the swing, so g may be off.',
 
   wide_release: (r, value) =>
     `Your ${releaseAngle(value)} explains a ${r.biasPercent.toFixed(1)}% low g. ` +
-    'A wide swing takes longer than the simple formula expects. ' +
-    `Correcting for the angle changes g from ${g(r.gMeasured)} to ${g(r.gCorrected)}.`,
+    'Wide swings run slower than the simple formula assumes. ' +
+    `Corrected: ${g(r.gMeasured)} becomes ${g(r.gCorrected)}.`,
 
   length_suspect: (_r, value) => {
     const high = value > G_MIDDLE;
     return (
       `Corrected g is ${g(value)}, which is too ${high ? 'high' : 'low'}. ` +
-      'AirLab found no problem with the swing, so check the string length. ' +
-      `The length you typed may be ${high ? 'longer' : 'shorter'} than the real one.`
+      `The swing looked fine, so the length you typed may be too ${high ? 'long' : 'short'}.`
     );
   },
 };
 
 function noMistake(r: RunResult): string {
   return (
-    `AirLab found no mistakes in this run. It timed ${r.cycles} full swings, ` +
-    `with an average period of ${r.periodS.toFixed(2)}\u00a0s. Corrected g is ${g(r.gCorrected)}.`
+    `No mistakes. ${r.cycles} full swings, period ${r.periodS.toFixed(2)}\u00a0s, corrected g ${g(r.gCorrected)}.`
   );
 }
 

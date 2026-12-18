@@ -299,15 +299,16 @@ textarea.input { min-height: 8rem; padding: var(--s-3) var(--s-4); font-size: va
 /* ---------- Dark theme: follows the phone, or the choice in Settings ---------- */
 
 :root[data-theme='dark'] {
-  --paper: #0f131a;
-  --paper-0: rgba(15, 19, 26, 0);
-  --sheet: #1a1f29;
-  --ink: #eef1f6;
-  --ink-muted: #a9b3c4;
-  --rule: #2c3442;
-  --field-edge: #6b7690;
-  --accent: #2a2e36;
-  --accent-tint: #23272e;
+  --paper: #000000;
+  --paper-0: rgba(0, 0, 0, 0);
+  --sheet: #141414;
+  --ink: #f2f2f2;
+  --ink-muted: #a3a3a3;
+  --rule: #2a2a2a;
+  --field-edge: #6e6e6e;
+  --accent: #262626;
+  --accent-press: #333333;
+  --accent-tint: #1c1c1c;
   --accent-ink: #a9bdff;
   --band: #000000;
   --ok: #7ee2a8;
@@ -319,21 +320,22 @@ textarea.input { min-height: 8rem; padding: var(--s-3) var(--s-4); font-size: va
   --glass-edge: rgba(255, 255, 255, 0.09);
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.4);
   --seg-bg: rgba(255, 255, 255, 0.07);
-  --seg-on: #2a3242;
-  --secondary-edge: #3a3f48;
+  --seg-on: #2c2c2c;
+  --secondary-edge: #3a3a3a;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0f131a;
-    --paper-0: rgba(15, 19, 26, 0);
-    --sheet: #1a1f29;
-    --ink: #eef1f6;
-    --ink-muted: #a9b3c4;
-    --rule: #2c3442;
-    --field-edge: #6b7690;
-    --accent: #2a2e36;
-  --accent-tint: #23272e;
+    --paper: #000000;
+    --paper-0: rgba(0, 0, 0, 0);
+    --sheet: #141414;
+    --ink: #f2f2f2;
+    --ink-muted: #a3a3a3;
+    --rule: #2a2a2a;
+    --field-edge: #6e6e6e;
+    --accent: #262626;
+    --accent-press: #333333;
+  --accent-tint: #1c1c1c;
     --accent-ink: #a9bdff;
     --band: #000000;
     --ok: #7ee2a8;
@@ -345,8 +347,8 @@ textarea.input { min-height: 8rem; padding: var(--s-3) var(--s-4); font-size: va
     --glass-edge: rgba(255, 255, 255, 0.09);
     --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.4);
     --seg-bg: rgba(255, 255, 255, 0.07);
-    --seg-on: #2a3242;
-    --secondary-edge: #3a3f48;
+    --seg-on: #2c2c2c;
+    --secondary-edge: #3a3a3a;
     color-scheme: dark;
   }
 }
