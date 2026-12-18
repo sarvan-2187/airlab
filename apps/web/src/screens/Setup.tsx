@@ -213,6 +213,9 @@ export function Setup({ initial, onContinue, onSettings, onOpenRun, aiPref }: Pr
                 <label key={x} className="exp-card">
                   <input type="radio" name="experiment" value={x} checked={experiment === x} onChange={() => setExperiment(x)} />
                   {EXP_ICON[x]}
+                  <span className="exp-tick" aria-hidden="true">
+                    <Icon name="check" className="" />
+                  </span>
                   <b>{springT(x === 'pendulum' ? 'exp.pendulum' : 'exp.spring')}</b>
                   <small>{t(x === 'pendulum' ? 'setup.findG' : 'setup.findK', lang)}</small>
                 </label>

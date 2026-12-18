@@ -572,3 +572,8 @@ fieldset.field-stack { border: 0; margin: 0; padding: 0; min-width: 0; }
 .last-run:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .lab-dock { grid-auto-flow: row; gap: 2px; }
 .lab-demo { text-decoration: underline; text-underline-offset: 3px; }
+.exp-tick { position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; display: none; place-items: center; color: #ffffff; background: #2748a7; box-shadow: 0 2px 6px rgba(17, 34, 85, 0.3); }
+.lab-home .exp-card .exp-tick svg { width: 16px; height: 16px; margin: 0; color: inherit; }
+.exp-card:has(input:checked) .exp-tick { display: grid; }
+:root[data-theme='dark'] .exp-tick { color: #000000; background: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .exp-tick { color: #000000; background: #ffffff; } }
