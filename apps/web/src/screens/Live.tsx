@@ -17,6 +17,13 @@ import {
 import { releaseDemoBob } from "../camera/demoPendulum";
 import { releaseDemoSpring } from "../camera/demoSpring";
 import { primeTick, tick } from "../live/tick";
+import { setupChecks } from "../live/checks";
+import { watchMotion } from "../live/motion";
+import type { MotionWatch } from "../live/motion";
+import { SetupChecks } from "../components/SetupChecks";
+import { loadDetail } from "../state/detail";
+import { sceneCheck } from "../tracking/tracker";
+import type { Point, SceneCheck } from "../tracking/tracker";
 import { toggleOn } from "../state/toggles";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
@@ -44,6 +51,16 @@ const ARC_FILL_OK = "rgba(74, 222, 128, 0.28)";
 const ARC_FILL_WIDE = "rgba(255, 77, 61, 0.38)";
 const MARK_GUIDE = "rgba(74, 222, 128, 0.9)";
 const DEG = 180 / Math.PI;
+/** Frames in the tracking-confidence window: one second at 30 fps. */
+const CONF_FRAMES = 30;
+/** Bob positions kept for the trail. */
+const TRAIL_N = 24;
+/** Seconds of swing on the live curve. */
+const CURVE_S = 8;
+/** The scene check runs every this many frames before Start. */
+const SCENE_EVERY = 6;
+const CURVE_W = 640;
+const CURVE_H = 112;
 
 /** Which band the held bob is in, from the same thresholds the wide_release rule uses. */
 function gaugeZone(angleDeg: number): "good" | "wide" | "tooWide" {
@@ -88,6 +105,13 @@ type Engine = {
   firstFrameT: number; // media time of a video's first frame
   stats: ReturnType<typeof createFrameStats>;
   lastUiUpdate: number;
+  hist: Uint8Array; // 1 = bob found, last CONF_FRAMES frames after calibration
+  histI: number;
+  histN: number;
+  trail: Point[];
+  curve: Array<{ t: number; v: number }>; // angle in degrees, or the spring's distance in px
+  scene: SceneCheck | null;
+  frameNo: number;
   releaseWakeLock: () => void;
 };
 
@@ -99,6 +123,10 @@ const NO_READING = {
   coach: null as CoachLine | null, // the coach's line for the student holding the bob
   msPerFrame: 0,
   fps: 0,
+  confidence: 1, // share of recent frames with the bob found
+  luma: null as number | null,
+  strayPx: null as number | null,
+  steady: null as boolean | null,
 };
 
 function newEngine(): Engine {
@@ -114,6 +142,13 @@ function newEngine(): Engine {
     firstFrameT: 0,
     stats: createFrameStats(),
     lastUiUpdate: 0,
+    hist: new Uint8Array(CONF_FRAMES),
+    histI: 0,
+    histN: 0,
+    trail: [],
+    curve: [],
+    scene: null,
+    frameNo: 0,
     releaseWakeLock: () => undefined,
   };
 }
@@ -126,6 +161,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const videoUrlRef = useRef<string | null>(null);
   const frameCbRef = useRef<number | null>(null);
   const engine = useRef<Engine>(newEngine());
+  const curveRef = useRef<HTMLCanvasElement>(null);
+  const motionRef = useRef<MotionWatch | null>(null);
+  const [detail] = useState(loadDetail);
   const ticked = useRef(0); // full swings already ticked
   const phaseRef = useRef<Phase>("starting");
   const coachShow = useRef<CoachLine | null>(null); // the coach's line now; the state copy follows every UI_REFRESH_MS
@@ -228,6 +266,17 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       stroke(() => g.arc(guess.pivot.x, guess.pivot.y, 5, 0, Math.PI * 2), MARK_GUIDE, 2);
       stroke(() => g.arc(guess.bob.x, guess.bob.y, 11, 0, Math.PI * 2), MARK_GUIDE, 2);
     }
+    if (e.trail.length > 1 && (phaseRef.current === "ready" || phaseRef.current === "recording")) {
+      // The trail: the bob's last positions, fading out behind it.
+      for (let i = 1; i < e.trail.length; i++) {
+        g.strokeStyle = `rgba(255, 154, 72, ${((i / e.trail.length) * 0.85).toFixed(2)})`;
+        g.lineWidth = 1 + (i / e.trail.length) * 2.5;
+        g.beginPath();
+        g.moveTo(e.trail[i - 1]!.x, e.trail[i - 1]!.y);
+        g.lineTo(e.trail[i]!.x, e.trail[i]!.y);
+        g.stroke();
+      }
+    }
     if (run.pivot && run.last && run.target) {
       const p = run.pivot;
       const b = run.last;
@@ -261,6 +310,39 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     }
   }, []);
 
+  /** The live curve: the last CURVE_S seconds of angle (or the spring's stretch) against time. */
+  const drawCurve = useCallback(() => {
+    const canvas = curveRef.current;
+    const g = canvas?.getContext("2d");
+    const pts = engine.current.curve;
+    if (!canvas || !g) return;
+    g.clearRect(0, 0, CURVE_W, CURVE_H);
+    if (pts.length < 2) return;
+    const spring = settingsRef.current.experiment === "spring";
+    const mid = spring ? pts.reduce((a, p) => a + p.v, 0) / pts.length : 0;
+    const span = Math.max(spring ? 5 : 15, ...pts.map((p) => Math.abs(p.v - mid)));
+    const tEnd = pts[pts.length - 1]!.t;
+    const x = (t: number) => CURVE_W - ((tEnd - t) / CURVE_S) * CURVE_W;
+    const y = (v: number) => CURVE_H / 2 - ((v - mid) / span) * (CURVE_H / 2 - 6);
+    if (!spring) {
+      // The ±10° band where a release gives a true g.
+      g.fillStyle = "rgba(74, 222, 128, 0.16)";
+      g.fillRect(0, y(WIDE_RELEASE_DEG), CURVE_W, y(-WIDE_RELEASE_DEG) - y(WIDE_RELEASE_DEG));
+    }
+    g.strokeStyle = "rgba(128, 128, 128, 0.45)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, CURVE_H / 2);
+    g.lineTo(CURVE_W, CURVE_H / 2);
+    g.stroke();
+    g.strokeStyle = "#ff7a1a";
+    g.lineWidth = 3;
+    g.lineJoin = "round";
+    g.beginPath();
+    pts.forEach((p, i) => (i ? g.lineTo(x(p.t), y(p.v)) : g.moveTo(x(p.t), y(p.v))));
+    g.stroke();
+  }, []);
+
   /** Looks for the pivot and bob in the latest frame, once, while the student has not tapped. */
   const tryGuess = useCallback(() => {
     const e = engine.current;
@@ -277,7 +359,23 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     if (!e.run) return;
     const { fps, msPerFrame } = e.stats.snapshot();
     const { found, swings, periodS } = e.run;
-    setLive({ found, swings, periodS, angleDeg: heldAngleDeg(e.run), coach: coachShow.current, msPerFrame, fps });
+    let hits = 0;
+    for (let i = 0; i < e.histN; i++) hits += e.hist[i]!;
+    setLive({
+      found,
+      swings,
+      periodS,
+      angleDeg: heldAngleDeg(e.run),
+      coach: coachShow.current,
+      msPerFrame,
+      fps,
+      confidence: e.histN ? hits / e.histN : 1,
+      luma: e.scene?.luma ?? null,
+      strayPx: e.scene ? e.scene.strayPx : null,
+      // A video file was not filmed by this phone, so its motion says nothing about it. The demo
+      // keeps the check: the student still holds this phone.
+      steady: e.source === "video" ? null : (motionRef.current?.steady() ?? null),
+    });
   }, []);
 
   /** Draws the current picture into the analysis frame and tracks it. True once the run is complete. */
@@ -289,13 +387,32 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       e.ctx.drawImage(video, 0, 0, e.width, e.height);
       e.frame = e.ctx.getImageData(0, 0, e.width, e.height);
       const done = e.run.push(e.frame, mediaTimeS);
+      const run = e.run;
+      if (run.pivot && run.target) {
+        e.hist[e.histI] = run.found ? 1 : 0;
+        e.histI = (e.histI + 1) % CONF_FRAMES;
+        e.histN = Math.min(CONF_FRAMES, e.histN + 1);
+        if (run.found && run.last) {
+          e.trail.push({ x: run.last.x, y: run.last.y });
+          if (e.trail.length > TRAIL_N) e.trail.shift();
+          const dx = run.last.x - run.pivot.x;
+          const dy = run.last.y - run.pivot.y;
+          const v = settingsRef.current.experiment === "spring" ? Math.hypot(dx, dy) : Math.atan2(dx, dy) * DEG;
+          e.curve.push({ t: mediaTimeS, v });
+          while (e.curve.length && mediaTimeS - e.curve[0]!.t > CURVE_S) e.curve.shift();
+        }
+      }
+      if (phaseRef.current === "ready" && ++e.frameNo % SCENE_EVERY === 0) {
+        e.scene = sceneCheck(e.frame, run.target, run.found ? run.last : null);
+      }
       // One tick for each new full swing while recording; a new run starts the count again.
       if (e.run.recording && e.run.swings > ticked.current) tick();
       ticked.current = e.run.recording ? e.run.swings : 0;
       drawOverlay();
+      drawCurve();
       return done;
     },
-    [drawOverlay],
+    [drawOverlay, drawCurve],
   );
 
   const stopFrames = useCallback(() => {
@@ -441,6 +558,11 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     guessOff.current = false;
     setHasGuess(false);
     e.stats = createFrameStats();
+    e.histN = 0;
+    e.histI = 0;
+    e.trail = [];
+    e.curve = [];
+    e.scene = null;
     setSize(dims);
     setLive(NO_READING);
     if (!e.ctx) throw new Error("no 2d context");

@@ -5,6 +5,7 @@ import { RECORD_TEXT } from './record';
 
 export { vivaFor } from './viva';
 export { workingSteps } from './working';
+export { idealLagLine } from './lag';
 export { narrationIntro, springNarration, workingNarration } from './narration';
 export type { WorkingStep } from './working';
 

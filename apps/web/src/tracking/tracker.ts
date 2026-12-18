@@ -158,3 +158,56 @@ export function createTracker(width: number, height: number): Tracker {
     },
   };
 }
+
+export type SceneCheck = {
+  /** Mean brightness, 0 to 255, of a sparse grid of pixels. */
+  luma: number;
+  /** Estimated pixels of the bob's colour further than STRAY_RADIUS_PX from the bob: a busy background. */
+  strayPx: number;
+};
+
+/** Pixels within this distance of the bob count as the bob, not as background. */
+export const STRAY_RADIUS_PX = 28;
+/** Every STEP-th pixel in each direction: 1 in 16, so a 320×240 frame costs about 5000 reads. */
+const SCENE_STEP = 4;
+
+/**
+ * Light and background for the setup checks, from one frame. Uses the same
+ * colour rule as find(), on a sparse grid, so it is cheap enough for every
+ * few frames.
+ */
+export function sceneCheck(frame: Frame, target: Hsv | null, bob: Point | null): SceneCheck {
+  const { data, width, height } = frame;
+  const satMin = target ? Math.max(MATCH.minSat, target.s * MATCH.satFactor) : 0;
+  const maxByte = target ? Math.max(MATCH.minVal, target.v * MATCH.valFactor) * 255 : 0;
+  const r2 = STRAY_RADIUS_PX * STRAY_RADIUS_PX;
+  let lumaSum = 0;
+  let n = 0;
+  let stray = 0;
+  for (let y = 0; y < height; y += SCENE_STEP) {
+    for (let x = 0; x < width; x += SCENE_STEP) {
+      const i = (y * width + x) * 4;
+      const r = data[i]!;
+      const g = data[i + 1]!;
+      const b = data[i + 2]!;
+      lumaSum += 0.299 * r + 0.587 * g + 0.114 * b;
+      n++;
+      if (!target) continue;
+      if (bob && (x - bob.x) ** 2 + (y - bob.y) ** 2 <= r2) continue;
+      const max = r > g ? (r > b ? r : b) : g > b ? g : b;
+      if (max < maxByte) continue;
+      const min = r < g ? (r < b ? r : b) : g < b ? g : b;
+      const d = max - min;
+      if (d === 0 || d < satMin * max) continue;
+      let h: number;
+      if (max === r) h = ((g - b) / d) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+      if (h < 0) h += 360;
+      let dh = h > target.h ? h - target.h : target.h - h;
+      if (dh > 180) dh = 360 - dh;
+      if (dh <= MATCH.hueTolDeg) stray++;
+    }
+  }
+  return { luma: n ? lumaSum / n : 0, strayPx: stray * SCENE_STEP * SCENE_STEP };
+}
