@@ -578,3 +578,5 @@ fieldset.field-stack { border: 0; margin: 0; padding: 0; min-width: 0; }
 :root[data-theme='dark'] .exp-tick { color: #000000; background: #ffffff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .exp-tick { color: #000000; background: #ffffff; } }
 .lab-more { margin: 2px 0 0; padding: 0 4px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.88); }
+.working-steps li { padding: 10px 12px; border-radius: 14px; background: var(--lseg); }
+.working-steps .num { font-size: 15px; font-weight: 600; }

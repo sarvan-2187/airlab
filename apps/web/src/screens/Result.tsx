@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { explanationTemplate, spokenFeedback, t } from '@airlab/content';
+import { explanationTemplate, spokenFeedback, t, workingSteps } from '@airlab/content';
 import { createExplainer, speak } from '@airlab/ai';
 import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Band } from '../components/Band';
@@ -230,6 +230,28 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
         </div>
         <MistakeBlock result={result} lang={lang} explanation={explanation} />
       </section>
+
+      {ok && (
+        <details className="scard details">
+          <summary>{t('result.workingTitle', lang)}</summary>
+          <ol className="working working-steps">
+            {[
+              ...workingSteps(result, run.settings.lengthM),
+              {
+                label: t('result.workingOff', lang),
+                line: `|${result.gCorrected.toFixed(2)} − ${LOCAL_G.toFixed(2)}| ÷ ${LOCAL_G.toFixed(2)} × 100 = ${(offPct ?? 0).toFixed(1)}%`,
+              },
+            ].map((w, i) => (
+              <li key={w.label}>
+                <span className="text-muted">
+                  {i + 1}. {w.label}
+                </span>
+                <span className="num">{w.line}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
 
       {previous && previous.result.cycles > 0 && ok && <Compare before={previous.result} after={result} lang={lang} />}
 

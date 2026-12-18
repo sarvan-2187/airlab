@@ -175,6 +175,8 @@ export type StringKey =
   | 'settings.togglesTitle'
   | 'setup.lastRun'
   | 'setup.moreSoon'
+  | 'result.workingTitle'
+  | 'result.workingOff'
   | 'settings.tickSound'
   | 'settings.tickBuzz'
   | 'settings.coachVoice'
