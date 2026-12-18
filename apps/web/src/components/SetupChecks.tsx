@@ -8,7 +8,7 @@ import { Icon } from './Icon';
  * The checks before Start. Simple: one line with the first problem, or "all
  * pass"; tap for the list. Detailed: the list is open.
  */
-export function SetupChecks({ checks, lang, open: openAtFirst }: { checks: Check[]; lang: Lang; open: boolean }) {
+export function SetupChecks({ checks, lang, open: openAtFirst, angleDeg }: { checks: Check[]; lang: Lang; open: boolean; angleDeg?: number | null }) {
   const [open, setOpen] = useState(openAtFirst);
   const bad = checks.filter((c) => !c.ok);
   const allOk = bad.length === 0;
@@ -34,6 +34,7 @@ export function SetupChecks({ checks, lang, open: openAtFirst }: { checks: Check
             <li key={c.id} className={c.ok ? 'is-ok' : 'is-bad'}>
               <Icon name={c.ok ? 'check' : 'cross'} className="" />
               <span>{t(`check.${c.id}`, lang)}</span>
+              {c.id === 'angle' && angleDeg != null && <b className="num checks-val">{Math.round(angleDeg)}°</b>}
             </li>
           ))}
         </ul>

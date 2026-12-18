@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { explanationTemplate, spokenFeedback, t, workingNarration, workingSteps } from '@airlab/content';
+import { useEffect, useMemo, useState } from 'react';
+import { explanationTemplate, idealLagLine, spokenFeedback, t, workingNarration, workingSteps } from '@airlab/content';
 import { createExplainer, speak } from '@airlab/ai';
 import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Band } from '../components/Band';
@@ -8,6 +8,10 @@ import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
 import { PlayWorking } from '../components/PlayWorking';
 import { SwingChart } from '../components/SwingChart';
+import { Twin, type TwinView } from '../components/Twin';
+import { TwinChart } from '../components/TwinChart';
+import { loadDetail } from '../state/detail';
+import { finalLag, twinSeries } from '../twin/series';
 import { StepStrip } from '../components/StepStrip';
 import { tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
@@ -183,6 +187,12 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
 
   const ok = result.cycles > 0;
   const [playing, setPlaying] = useState(false);
+  const [detail] = useState(loadDetail);
+  const [twinView, setTwinView] = useState<TwinView | null>(null);
+  const twin = useMemo(
+    () => (ok ? twinSeries(run.samples, run.calibration.pivot, run.settings.lengthM, result.periodS, result.cycles) : null),
+    [ok, run, result],
+  );
   const offPct = ok ? (Math.abs(result.gCorrected - LOCAL_G) / LOCAL_G) * 100 : null;
   const steps = ok
     ? [
@@ -243,7 +253,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
       </section>
 
       {ok && (
-        <details className="scard details" open>
+        <details className="scard details" open={detail === 'detailed'}>
           <summary>{t('result.workingTitle', lang)}</summary>
           <button type="button" className="btn btn-primary btn-block play-btn" onClick={() => setPlaying(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -263,6 +273,30 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
             ))}
           </ol>
         </details>
+      )}
+
+      {twin && (
+        <section className="scard twin-card" aria-labelledby="twin-card-title">
+          <h2 id="twin-card-title" className="card-title">{t('twin.title', lang)}</h2>
+          <TwinChart s={twin} say={(k) => t(k, lang)} />
+          <p className="twin-line">{idealLagLine(result.cycles, finalLag(twin))}</p>
+          {detail === 'detailed' && <p className="text-muted twin-note">{t('chart.idealNote', lang)}</p>}
+          <div className="twin-actions">
+            <button type="button" className="btn btn-secondary play-btn" onClick={() => setTwinView('replay')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+              </svg>
+              {t('twin.replay', lang)}
+            </button>
+            <button type="button" className="link-btn" onClick={() => setTwinView('whatif')}>
+              {t('twin.whatIf', lang)}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {twin && twinView && (
+        <Twin lang={lang} s={twin} result={result} lengthM={run.settings.lengthM} view={twinView} onClose={() => setTwinView(null)} />
       )}
 
       {playing && (
