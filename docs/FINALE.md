@@ -7,6 +7,8 @@ Order if shortlisted: pushed release, spring oscillation, printed marker, Kannad
 - Pushed release: our shortlisting text promised it, so it comes first. Try it from the bob's path before adding hand tracking: a bob let go from rest should not swing higher on the far side than where it was held
 - Spring oscillation as the second experiment: it reuses the bob tracker, so it costs less than the mic or accelerometer ones
 - Damping from the pendulum run itself: how fast the swing dies down, from the peak angles AirLab already records (logarithmic decrement and a decay time). It needs no new filming and no new tracker, only a new figure on the result, a line in the record and viva questions on why the swing shrinks. Not a marked practical, so it adds depth to the pendulum rather than a new experiment
+- Period against release angle: the student swings the same pendulum at about 5°, 20° and 40°, and AirLab plots T against θ₀ with the exact large-angle curve drawn through. It shows our core claim (a wide release makes g come out low) on a graph instead of only telling it. It reuses runs and the AGM correction, so it needs one chart, a record section and viva questions
+- Mass does not change the period: same length, two bobs of different mass (a lemon and a padlock), and a card compares the two periods. A classic viva question, answered by the student's own runs. It needs a mass field on the run and a comparison card. It is a simple activity, not a marked practical
 - ArUco marker for automatic pivot and length: it removes the typing step and the length mistake
 - Speed of sound (mic) or free fall (accelerometer): our shortlisting text mentions both sensors; after the spring
 - PDF export of the practical record
