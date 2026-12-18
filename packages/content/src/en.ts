@@ -166,6 +166,7 @@ export const EN: Record<StringKey, string> = {
   'setup.lastRun': 'Last run',
   'result.workingTitle': 'Step-by-step working',
   'result.workingOff': 'Gap from 9.78 m/s²',
+  'result.agmNote': 'AGM: start with a = 1 and b = cos(θ₀/2). Replace them with (a + b) ÷ 2 and √(ab), five times. a² is AGM².',
   'setup.moreSoon': 'More experiments are coming in future updates.',
   'settings.tickSound': 'Click on each swing',
   'settings.tickBuzz': 'Vibrate on each swing',

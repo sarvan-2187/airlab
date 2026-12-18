@@ -20,12 +20,13 @@ export function workingSteps(result: RunResult, lengthM: number, lang: Lang = 'e
   const agm = result.agmSquared.toFixed(4);
   const gc = result.gCorrected.toFixed(2);
   const theta = result.theta0Deg.toFixed(1);
+  const b = Math.cos((result.theta0Deg * Math.PI) / 360).toFixed(4);
   return [
     { label: L_('working.total'), line: `${n} × T = ${total} s` },
     { label: L_('working.period'), line: `T = ${total} s ÷ ${n} = ${T} s` },
     { label: L_('working.periodSquared'), line: `T² = ${T}² = ${T2} s²` },
     { label: L_('working.g'), line: `g = 4π²L / T² = 4 × 9.8696 × ${L} m ÷ ${T2} s² = ${g} m/s²` },
-    { label: L_('working.correction'), line: `θ₀ = ${theta}°, AGM² = ${agm}` },
+    { label: L_('working.correction'), line: `θ₀ = ${theta}°; cos(θ₀/2) = ${b}; [AGM(1, ${b})]² = AGM² = ${agm}` },
     { label: L_('working.corrected'), line: `g = ${g} ÷ ${agm} = ${gc} m/s²` },
   ];
 }

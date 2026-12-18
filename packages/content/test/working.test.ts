@@ -30,6 +30,7 @@ describe('workingSteps', () => {
       expect(steps).toHaveLength(6);
       expect(Math.abs(byHand(steps, L) - r.gCorrected)).toBeLessThan(0.01);
       expect(steps[5]!.line).toContain(r.gCorrected.toFixed(2));
+      expect(steps[4]!.line).toContain(`cos(θ₀/2) = ${Math.cos((deg * Math.PI) / 360).toFixed(4)}`);
     });
   }
   it('is empty with no full swing', () => expect(workingSteps(run(1, 8, 0), 1)).toEqual([]));

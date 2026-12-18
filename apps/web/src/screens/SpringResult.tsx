@@ -156,6 +156,22 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
         <p className="text">{springExplanation(result)}</p>
       </section>
 
+      {working.length > 0 && (
+        <details className="scard details no-print" open>
+          <summary>{t('result.workingTitle')}</summary>
+          <ol className="working working-steps">
+            {working.map(([label, line], i) => (
+              <li key={label}>
+                <span className="text-muted">
+                  {i + 1}. {label}
+                </span>
+                <span className="num">{line}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
       <SpringGraphCard graph={graph} say={(k) => springT(k)} className="scard no-print" />
 
       {/* The practical record: on screen and on paper, in the student's language. */}

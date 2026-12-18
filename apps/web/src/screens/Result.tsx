@@ -232,7 +232,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
       </section>
 
       {ok && (
-        <details className="scard details">
+        <details className="scard details" open>
           <summary>{t('result.workingTitle', lang)}</summary>
           <ol className="working working-steps">
             {[
@@ -247,6 +247,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
                   {i + 1}. {w.label}
                 </span>
                 <span className="num">{w.line}</span>
+                {i === 4 && <small className="working-note">{t('result.agmNote', lang)}</small>}
               </li>
             ))}
           </ol>

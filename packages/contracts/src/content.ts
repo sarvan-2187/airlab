@@ -177,6 +177,7 @@ export type StringKey =
   | 'setup.moreSoon'
   | 'result.workingTitle'
   | 'result.workingOff'
+  | 'result.agmNote'
   | 'settings.tickSound'
   | 'settings.tickBuzz'
   | 'settings.coachVoice'
