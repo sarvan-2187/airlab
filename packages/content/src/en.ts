@@ -202,7 +202,7 @@ export const EN: Record<StringKey, string> = {
   'settings.detailHint': "Simple keeps each screen to the essentials. Extra figures stay one tap away.",
   'settings.detailSimple': "Simple",
   'settings.detailFull': "Detailed",
-  'result.agmNote': 'AGM: start with a = 1 and b = cos(θ₀/2). Replace them with (a + b) ÷ 2 and √(ab), five times. a² is AGM².',
+  'result.agmNote': 'Why: a wide swing is slower than 4π²L/T² assumes, so g comes out low by the factor AGM². The next step divides it back out.\nHow: start with a = 1 and b = cos(θ₀/2). Five times, set a to (a + b) ÷ 2 and b to √(ab) together.',
   'setup.moreSoon': 'More experiments are coming in future updates.',
   'settings.tickSound': 'Click on each swing',
   'settings.tickBuzz': 'Vibrate on each swing',
