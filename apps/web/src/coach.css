@@ -22,3 +22,11 @@
 
 @keyframes ba-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ba { animation: none; } }
+
+/* The live curve: its side labels take this colour. Layout is in ui.css (.live-curve). */
+.live-curve canvas { color: var(--live-muted); }
+/* The caption sits inside the curve's box, so the card grows by about the height the
+   status pill frees when the run starts, and the camera picture keeps its size. */
+.live .live-curve { position: relative; display: block; }
+.live .live-curve .label { position: absolute; top: 4px; right: 8px; margin: 0; padding: 0 6px; border-radius: 6px; background: var(--live-bg); line-height: 1.5; pointer-events: none; }
+.live .live-curve canvas { height: 44px; }

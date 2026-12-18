@@ -25,6 +25,7 @@ import { loadDetail } from "../state/detail";
 import { sceneCheck } from "../tracking/tracker";
 import type { Point, SceneCheck } from "../tracking/tracker";
 import { toggleOn } from "../state/toggles";
+import { AngleCurve, paintCurve } from "../components/AngleCurve";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
@@ -59,8 +60,6 @@ const TRAIL_N = 24;
 const CURVE_S = 8;
 /** The scene check runs every this many frames before Start. */
 const SCENE_EVERY = 6;
-const CURVE_W = 640;
-const CURVE_H = 112;
 
 /** Which band the held bob is in, from the same thresholds the wide_release rule uses. */
 function gaugeZone(angleDeg: number): "good" | "wide" | "tooWide" {
@@ -321,45 +320,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
 
   /** The live curve: the last CURVE_S seconds of angle (or the spring's stretch) against time. */
   const drawCurve = useCallback(() => {
-    const canvas = curveRef.current;
-    const g = canvas?.getContext("2d");
-    const pts = engine.current.curve;
-    if (!canvas || !g) return;
-    g.clearRect(0, 0, CURVE_W, CURVE_H);
-    if (pts.length < 2) return;
-    const spring = settingsRef.current.experiment === "spring";
-    const real = pts.filter((p) => !Number.isNaN(p.v));
-    if (real.length < 2) return;
-    const mid = spring ? real.reduce((a, p) => a + p.v, 0) / real.length : 0;
-    const span = Math.max(spring ? 5 : 15, ...real.map((p) => Math.abs(p.v - mid)));
-    const tEnd = pts[pts.length - 1]!.t;
-    const x = (t: number) => CURVE_W - ((tEnd - t) / CURVE_S) * CURVE_W;
-    const y = (v: number) => CURVE_H / 2 - ((v - mid) / span) * (CURVE_H / 2 - 6);
-    if (!spring) {
-      // The ±10° band where a release gives a true g.
-      g.fillStyle = "rgba(74, 222, 128, 0.16)";
-      g.fillRect(0, y(WIDE_RELEASE_DEG), CURVE_W, y(-WIDE_RELEASE_DEG) - y(WIDE_RELEASE_DEG));
-    }
-    g.strokeStyle = "rgba(128, 128, 128, 0.45)";
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(0, CURVE_H / 2);
-    g.lineTo(CURVE_W, CURVE_H / 2);
-    g.stroke();
-    g.strokeStyle = "#ff7a1a";
-    g.lineWidth = 3;
-    g.lineJoin = "round";
-    g.beginPath();
-    let pen = false;
-    for (const p of pts) {
-      if (Number.isNaN(p.v)) pen = false;
-      else if (pen) g.lineTo(x(p.t), y(p.v));
-      else {
-        g.moveTo(x(p.t), y(p.v));
-        pen = true;
-      }
-    }
-    g.stroke();
+    paintCurve(curveRef.current, engine.current.curve, { windowS: CURVE_S, spring: settingsRef.current.experiment === "spring" });
   }, []);
 
   /** Looks for the pivot and bob in the latest frame, once, while the student has not tapped. */
@@ -928,10 +889,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       ) : phase !== "error" ? (
         <section className="lcard" aria-label={isSpring ? springT("spring.cycles") : t("live.swings", lang)}>
           {phase === "recording" && (
-            <figure className="live-curve">
-              <figcaption className="label">{t("live.curve", lang)}</figcaption>
-              <canvas ref={curveRef} width={CURVE_W} height={CURVE_H} aria-hidden="true" />
-            </figure>
+            <AngleCurve canvasRef={curveRef} label={t("live.curve", lang)} />
           )}
           <div className="stat">
             <span className="label">{isSpring ? springT("spring.cycles") : t("live.swings", lang)}</span>
