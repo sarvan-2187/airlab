@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { springExplanation, springRecordT, springT, t } from '@airlab/content';
 import type { SpringKey } from '@airlab/content';
 import { speak } from '@airlab/ai';
@@ -16,6 +16,8 @@ type Props = {
   onViva(): void;
   onAgain(): void;
   onSetup(): void;
+  /** Opened from the Record tab or after the viva: scroll to the record. */
+  toRecord?: boolean;
 };
 
 function figure(m: SpringMistake): string {
@@ -31,7 +33,11 @@ function figure(m: SpringMistake): string {
 }
 
 /** The spring run: k, what to fix, the working, the bob chart, and the practical record that prints. */
-export function SpringResult({ run, result, onViva, onAgain, onSetup }: Props) {
+export function SpringResult({ run, result, onViva, onAgain, onSetup, toRecord }: Props) {
+  const recordRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (toRecord) recordRef.current?.scrollIntoView({ block: 'start' });
+  }, [toRecord]);
   const { lang } = run.settings;
   const say = (k: SpringKey) => springRecordT(k, lang);
   const ok = result.cycles > 0 && result.k > 0;
@@ -144,7 +150,7 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup }: Props) {
       </section>
 
       {/* The practical record: on screen and on paper, in the student's language. */}
-      <article className="sheet-paper" lang={lang}>
+      <article ref={recordRef} className="sheet-paper" lang={lang}>
         <h2 className="print-only">{say('spring.recordTitle')}</h2>
         <p className="print-only print-meta">
           <span>{say('spring.name')}: ______________________</span>

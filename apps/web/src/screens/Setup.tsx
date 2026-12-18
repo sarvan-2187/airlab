@@ -52,7 +52,21 @@ function useTier(pref: AiPref): AiTier | null {
 }
 
 /** The pendulum above the sheet: a rail, a string and a taped bob, in the theme's colours. */
-function LabScene() {
+function LabScene({ spring }: { spring: boolean }) {
+  if (spring) {
+    // A coil from the rail to a mass, with the up and down it will move.
+    const coil = Array.from({ length: 12 }, (_, i) => `L${i % 2 ? 183 : 207} ${40 + i * 9 + 4.5}`).join(' ');
+    return (
+      <svg className="lab-scene" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <rect x="60" y="14" width="270" height="12" rx="6" fill="var(--scene-rail)" />
+        <path d={`M195 26 L195 36 ${coil} L195 152 L195 162`} fill="none" stroke="var(--scene-string)" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="195" cy="26" r="4" fill="var(--scene-string)" />
+        <path d="M244 150v52M236 160l8-10 8 10M236 192l8 10 8-10" fill="none" stroke="var(--scene-arc)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="195" cy="179" r="17" fill="#ff7a1a" />
+        <circle cx="189" cy="173" r="5" fill="#ffd2a8" opacity="0.7" />
+      </svg>
+    );
+  }
   return (
     <svg className="lab-scene" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <rect x="60" y="14" width="270" height="12" rx="6" fill="var(--scene-rail)" />
@@ -194,7 +208,7 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
         <AiDownload lang={lang} enabled={aiPref !== 'basic'} />
 
         <div className="lab-spacer">
-          <LabScene />
+          <LabScene spring={spring} />
           <p className="hint">{spring ? springT('spring.labHint') : t(demo ? 'demo.hint' : 'setup.placementHint', lang)}</p>
         </div>
 

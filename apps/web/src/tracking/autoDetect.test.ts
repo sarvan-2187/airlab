@@ -66,3 +66,36 @@ describe('detectPoints', () => {
     expect(detectPoints(f)).toBeNull();
   });
 });
+
+/** A mass on a zigzag spring: top (160, 20), mass centre 130 px below. */
+function spring(): { f: Frame; top: { x: number; y: number }; bob: { x: number; y: number } } {
+  const f = blank();
+  const top = { x: 160, y: 20 };
+  const bob = { x: 160, y: 150 };
+  let prev = { x: 160, y: 25 };
+  line(f, top, prev);
+  for (let i = 0; i < 14; i++) {
+    const next = { x: 160 + (i % 2 ? -6 : 6), y: 25 + 7 * (i + 0.5) };
+    line(f, prev, next);
+    prev = next;
+  }
+  line(f, prev, { x: 160, y: bob.y });
+  disc(f, bob.x, bob.y, 9, ORANGE);
+  return { f, top, bob };
+}
+
+describe('detectPoints for a spring', () => {
+  it('finds the top of the coil and the mass', () => {
+    const { f, top, bob } = spring();
+    const d = detectPoints(f, 'spring');
+    expect(d).not.toBeNull();
+    expect(Math.hypot(d!.pivot.x - top.x, d!.pivot.y - top.y)).toBeLessThan(4);
+    expect(Math.hypot(d!.bob.x - bob.x, d!.bob.y - bob.y)).toBeLessThan(2);
+  });
+
+  it('suggests nothing when there is no spring above the mass', () => {
+    const f = blank();
+    disc(f, 160, 150, 9, ORANGE);
+    expect(detectPoints(f, 'spring')).toBeNull();
+  });
+});

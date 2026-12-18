@@ -120,10 +120,42 @@ export function findPivot(frame: Frame, bob: BobGuess): Point | null {
   return best?.end ?? null;
 }
 
+/**
+ * The top of a spring: climbs straight up from the mass, row by row, while the
+ * band above it holds something that differs from the wall on both sides. A
+ * coil zigzags, so this looks across a band, not along one thin line.
+ */
+export function findSpringTop(frame: Frame, bob: BobGuess): Point | null {
+  const half = Math.max(8, Math.round(bob.radius * 1.2));
+  let gap = 0;
+  let top: Point | null = null;
+  for (let y = Math.round(bob.y - bob.radius - 2); y >= 0; y--) {
+    const wl = grey(frame, bob.x - half - 6, y);
+    const wr = grey(frame, bob.x + half + 6, y);
+    if (wl === null || wr === null) break;
+    const wall = (wl + wr) / 2;
+    let sx = 0;
+    let n = 0;
+    for (let x = bob.x - half; x <= bob.x + half; x++) {
+      const c = grey(frame, x, y);
+      if (c !== null && Math.abs(c - wall) >= DETECT.edgeContrast) {
+        sx += x;
+        n++;
+      }
+    }
+    if (n > 0) {
+      gap = 0;
+      top = { x: sx / n, y };
+    } else if (++gap > DETECT.maxGapPx * 2) break;
+  }
+  if (!top || bob.y - bob.radius - top.y < DETECT.minStringPx) return null;
+  return top;
+}
+
 /** Both points, or null when either is not clear enough to suggest. */
-export function detectPoints(frame: Frame): Detection | null {
+export function detectPoints(frame: Frame, mode: 'pendulum' | 'spring' = 'pendulum'): Detection | null {
   const bob = findBob(frame);
   if (!bob) return null;
-  const pivot = findPivot(frame, bob);
+  const pivot = mode === 'spring' ? findSpringTop(frame, bob) : findPivot(frame, bob);
   return pivot ? { pivot, bob: { x: bob.x, y: bob.y } } : null;
 }

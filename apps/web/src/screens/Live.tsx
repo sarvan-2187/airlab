@@ -262,7 +262,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const tryGuess = useCallback(() => {
     const e = engine.current;
     if (phaseRef.current !== "tapPivot" || guessOff.current || guessRef.current || !e.frame) return;
-    const found = detectPoints(e.frame);
+    const found = detectPoints(e.frame, settingsRef.current.experiment === "spring" ? "spring" : "pendulum");
     if (!found) return;
     guessRef.current = found;
     setHasGuess(true);
@@ -737,9 +737,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       </div>
 
       {phase !== "error" ? (
-        <section className="lcard" aria-label={t("live.swings", lang)}>
+        <section className="lcard" aria-label={isSpring ? springT("spring.cycles") : t("live.swings", lang)}>
           <div className="stat">
-            <span className="label">{t("live.swings", lang)}</span>
+            <span className="label">{isSpring ? springT("spring.cycles") : t("live.swings", lang)}</span>
             <span className="stat-value">
               {live.swings}/{TARGET_SWINGS}
             </span>
