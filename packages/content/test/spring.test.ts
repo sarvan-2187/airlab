@@ -3,7 +3,7 @@ import type { Lang } from '@airlab/contracts';
 import { SPRING_TEXT, springExplanation, springRecordT, springVivaFor } from '../src/spring';
 import type { SpringKey, SpringVivaKey } from '../src/spring';
 
-const LANGS: Lang[] = ['en', 'hi', 'te', 'ta'];
+const LANGS: Lang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 const clean = (s: string) => {
   expect(s.trim()).toBe(s);
   expect(s).not.toBe('');
@@ -27,6 +27,7 @@ describe('spring content', () => {
     expect(keys.length).toBeGreaterThan(20);
     expect(Object.keys(SPRING_TEXT.LOCAL.te).sort()).toEqual(keys);
     expect(Object.keys(SPRING_TEXT.LOCAL.ta).sort()).toEqual(keys);
+    expect(Object.keys(SPRING_TEXT.LOCAL.kn).sort()).toEqual(keys);
     expect(springRecordT('spring.aim' as SpringKey, 'en')).toBe('Aim');
     expect(springRecordT('spring.viva', 'ta')).toBe(SPRING_TEXT.EN['spring.viva']);
   });

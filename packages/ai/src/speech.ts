@@ -1,6 +1,6 @@
 import type { Lang } from '@airlab/contracts';
 
-export const VOICE_LANG: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ta: 'ta-IN' };
+export const VOICE_LANG: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ta: 'ta-IN', kn: 'kn-IN' };
 
 type VoiceLike = Pick<SpeechSynthesisVoice, 'lang'>;
 

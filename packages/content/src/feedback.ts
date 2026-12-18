@@ -1,4 +1,4 @@
-// NEEDS NATIVE REVIEW (hi, te, ta)
+// NEEDS NATIVE REVIEW (hi, te, ta, kn)
 // Spoken feedback after a run: the main mistake, what to do next, and the
 // corrected g, in the student's language. Built only from RunResult numbers.
 // Units are written as words so the phone's voice reads them properly.
@@ -59,6 +59,18 @@ const TEXTS: Record<Lang, Texts> = {
     },
     none: 'எந்தத் தவறும் இல்லை. மிகவும் நன்று.',
     g: (v) => `திருத்திய g மதிப்பு ${v} மீட்டர் பெர் செகண்ட் ஸ்கொயர்.`,
+  },
+  kn: {
+    mistake: {
+      wide_release: (deg) => `ನೀವು ಗುಂಡನ್ನು ${deg} ಡಿಗ್ರಿಯಿಂದ ಬಿಟ್ಟಿರಿ. ಮುಂದಿನ ಬಾರಿ 10 ಡಿಗ್ರಿಗಿಂತ ಕಡಿಮೆ ಕೋನದಿಂದ ಬಿಡಿ.`,
+      out_of_plane: () =>
+        'ಗುಂಡು ಸುತ್ತುತ್ತಿತ್ತು, ಅಥವಾ ಫೋನ್ ತೂಗಾಟಕ್ಕೆ ನೇರವಾಗಿರಲಿಲ್ಲ. ಗುಂಡನ್ನು ತಳ್ಳದೆ ಬಿಡಿ, ಮತ್ತು ಫೋನನ್ನು ತೂಗಾಟದ ಕಡೆಗೆ ನೇರವಾಗಿ ಇಡಿ.',
+      too_few: (n) => `ಕೇವಲ ${n} ಪೂರ್ಣ ತೂಗಾಟಗಳನ್ನು ಎಣಿಸಲಾಯಿತು. ನಿಲ್ಲಿಸುವ ಮೊದಲು 10 ಪೂರ್ಣ ತೂಗಾಟಗಳು ಆಗಲಿ.`,
+      bob_lost: () => 'ಕ್ಯಾಮೆರಾ ಗುಂಡನ್ನು ಕಳೆದುಕೊಂಡಿತು. ಹೆಚ್ಚು ಬೆಳಕು ಇಡಿ, ಮತ್ತು ಗುಂಡಿನ ಹಿಂದೆ ಸಾದಾ ಗೋಡೆ ಇರಲಿ.',
+      length_suspect: () => 'ದಾರದ ಉದ್ದವನ್ನು ಪರಿಶೀಲಿಸಿ. ತೂಗುಹಾಕಿದ ಬಿಂದುವಿನಿಂದ ಗುಂಡಿನ ಕೇಂದ್ರದವರೆಗೆ ಅಳೆಯಿರಿ.',
+    },
+    none: 'ಯಾವ ತಪ್ಪೂ ಕಂಡುಬಂದಿಲ್ಲ. ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ.',
+    g: (v) => `ಸರಿಪಡಿಸಿದ g ಮೌಲ್ಯ ${v} ಮೀಟರ್ ಪರ್ ಸೆಕೆಂಡ್ ಸ್ಕ್ವೇರ್.`,
   },
 };
 

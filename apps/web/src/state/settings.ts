@@ -20,7 +20,7 @@ export const MASS_MAX_G = 2000;
 export const SPRING_MASS_MAX_G = 500;
 export const DEFAULT_MASS_G = 200;
 
-export const LANGS: readonly Lang[] = ['en', 'hi', 'te', 'ta'];
+export const LANGS: readonly Lang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 export const LENGTH_MIN_M = 0.2;
 export const LENGTH_MAX_M = 3.0;
 

@@ -1,6 +1,7 @@
 import type { Lang, MistakeId, VivaQuestion } from '@airlab/contracts';
 import { EN_VIVA } from './en';
 import { HI_VIVA } from './hi';
+import { KN_VIVA } from './kn';
 import { TA_VIVA } from './ta';
 import { TE_VIVA } from './te';
 
@@ -33,7 +34,7 @@ export type VivaTexts = Record<
   Pick<VivaQuestion, 'question' | 'options' | 'reason'>
 >;
 
-const TEXTS: Record<Lang, VivaTexts> = { en: EN_VIVA, hi: HI_VIVA, te: TE_VIVA, ta: TA_VIVA };
+const TEXTS: Record<Lang, VivaTexts> = { en: EN_VIVA, hi: HI_VIVA, te: TE_VIVA, ta: TA_VIVA, kn: KN_VIVA };
 
 /** The viva questions for a run's main mistake, in the chosen language. */
 export function vivaFor(mistake: MistakeId | 'none', lang: Lang): VivaQuestion[] {

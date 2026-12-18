@@ -1,4 +1,4 @@
-// NEEDS NATIVE REVIEW (hi, te, ta)
+// NEEDS NATIVE REVIEW (hi, te, ta, kn)
 // What the phone says while the student holds the bob, before Start. Short
 // enough to hear and act on with one hand busy. "Start" stays as the button
 // on the screen writes it.
@@ -9,6 +9,7 @@ const LINES: Record<Lang, { lower: string; ready: string }> = {
   hi: { lower: 'गोलक को थोड़ा नीचे लाएँ।', ready: 'ठीक है। Start दबाएँ, फिर छोड़ें।' },
   te: { lower: 'గుండును కొంచెం కిందికి తీసుకురండి.', ready: 'బాగుంది. Start నొక్కి, గుండును వదలండి.' },
   ta: { lower: 'குண்டைக் கொஞ்சம் கீழே கொண்டு வாருங்கள்.', ready: 'சரி. Start அழுத்தி, குண்டை விடுங்கள்.' },
+  kn: { lower: 'ಗುಂಡನ್ನು ಸ್ವಲ್ಪ ಕೆಳಗೆ ತನ್ನಿ.', ready: 'ಸರಿ. Start ಒತ್ತಿ, ನಂತರ ಗುಂಡನ್ನು ಬಿಡಿ.' },
 };
 
 /** lower: the bob is held too wide. ready: it is back inside the limit. */

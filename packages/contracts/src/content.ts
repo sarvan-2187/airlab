@@ -64,6 +64,7 @@ export type StringKey =
   | 'lang.hi'
   | 'lang.te'
   | 'lang.ta'
+  | 'lang.kn'
   // setup
   | 'setup.title'
   | 'setup.lengthLabel'

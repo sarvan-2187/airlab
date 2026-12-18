@@ -9,13 +9,14 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 const out = $<HTMLPreElement>('#out');
 const status = $<HTMLParagraphElement>('#status');
 const NAMES: Record<ModelId, string> = { lite: 'Gemma 3 1B', full: 'Gemma 4 E2B' };
-const LANG_NAMES: Record<Lang, string> = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil' };
+const LANG_NAMES: Record<Lang, string> = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada' };
 // Dev test lines only, not app copy (that lives in packages/content).
 const SAY: Record<Lang, string> = {
   en: 'Release the bob below ten degrees.',
   hi: 'बॉब को दस डिग्री से कम पर छोड़ें।',
   te: 'బాబ్‌ను పది డిగ్రీల కంటే తక్కువ కోణంలో వదలండి.',
   ta: 'பாபைப் பத்து டிகிரிக்குக் குறைவான கோணத்தில் விடுங்கள்.',
+  kn: 'ಗುಂಡನ್ನು ಹತ್ತು ಡಿಗ್ರಿಗಿಂತ ಕಡಿಮೆ ಕೋನದಿಂದ ಬಿಡಿ.',
 };
 const CRASH_KEY = 'airlab.playground.loading';
 

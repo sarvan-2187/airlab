@@ -1,4 +1,4 @@
-// NEEDS NATIVE REVIEW (hi, te, ta)
+// NEEDS NATIVE REVIEW (hi, te, ta, kn)
 // The practical record in the student's language. The rest of the UI stays in
 // English (CONTEXT.md section 10); the record follows the language picked on
 // the Lab screen because it is the page the student hands in. Keep every
@@ -125,4 +125,43 @@ const TA: Local = {
   'graph.checkCannot': 'நீளங்கள் சரியா என்று AirLab-ஆல் சொல்ல முடியவில்லை. 0.40 முதல் 1.00 m வரை நீளங்களை முயலுங்கள்.',
 };
 
-export const RECORD_TEXT: Record<Exclude<Lang, 'en'>, Local> = { hi: HI, te: TE, ta: TA };
+const KN: Local = {
+  'record.title': 'ಪ್ರಾಯೋಗಿಕ ದಾಖಲೆ',
+  'record.aim': 'ಉದ್ದೇಶ',
+  'record.aimText': 'ಸರಳ ಲೋಲಕದ ಸಹಾಯದಿಂದ ಗುರುತ್ವ ವೇಗೋತ್ಕರ್ಷ g ಯನ್ನು ಕಂಡುಹಿಡಿಯುವುದು.',
+  'record.apparatus': 'ಉಪಕರಣಗಳು',
+  'record.apparatusText': 'ದಾರ, ಗುಂಡು, ಗಟ್ಟಿಯಾದ ಆಧಾರ, ಮೀಟರ್ ಅಳತೆಪಟ್ಟಿ, ಮತ್ತು ತೂಗಾಟಗಳ ಸಮಯ ಅಳೆಯಲು AirLab ಇರುವ ಫೋನ್.',
+  'record.observations': 'ವೀಕ್ಷಣೆಗಳು',
+  'record.result': 'ಫಲಿತಾಂಶ',
+  'record.print': 'ಮುದ್ರಿಸಿ ಅಥವಾ PDF',
+  'record.name': 'ಹೆಸರು',
+  'record.date': 'ದಿನಾಂಕ',
+  'record.interpretation': 'ತೀರ್ಮಾನ',
+  'record.interpretationHint': 'ನಿಮ್ಮ ಮಾತಿನಲ್ಲಿ ಬರೆಯಿರಿ: ನಿಮ್ಮ g ಏಕೆ ಹೀಗೆ ಬಂತು? ಮುಂದಿನ ಬಾರಿ ಏನು ಬದಲಿಸುತ್ತೀರಿ?',
+  'record.share': 'ಹಂಚಿಕೊಳ್ಳಿ',
+  'result.gMeasured': 'ಅಳೆದ g',
+  'result.gCorrected': 'ಸರಿಪಡಿಸಿದ g',
+  'result.tryAgain': 'ಮತ್ತೆ ತೂಗಿಸಿ',
+  'working.title': 'ಲೆಕ್ಕಾಚಾರ',
+  'working.total': 'ಪೂರ್ಣ ತೂಗಾಟಗಳ ಸಮಯ',
+  'working.period': 'ಆವರ್ತನ ಕಾಲ',
+  'working.periodSquared': 'ಆವರ್ತನ ಕಾಲದ ವರ್ಗ',
+  'working.g': 'ಅಳೆದ g',
+  'working.correction': 'ಕೋನ ತಿದ್ದುಪಡಿ',
+  'working.corrected': 'ಸರಿಪಡಿಸಿದ g',
+  'demo.banner': 'ಡೆಮೊ: ಇದು 1.00 m ನ ಅನುಕರಿಸಿದ ಲೋಲಕ, ನಿಮ್ಮ ಕ್ಯಾಮೆರಾ ಅಲ್ಲ.',
+  'common.back': 'ಹಿಂದೆ',
+  'chart.swingTitle': 'ತೂಗಾಟ ಹೇಗೆ ಕಡಿಮೆಯಾಯಿತು',
+  'chart.swingSummary': 'ಇಡೀ ಪ್ರಯೋಗದಲ್ಲಿ, ಲಂಬದಿಂದ ದಾರದ ಕೋನ.',
+  'chart.time': 'ಸಮಯ (s)',
+  'chart.angle': 'ಕೋನ (°)',
+  'graph.title': 'L–T² ನಕ್ಷೆ',
+  'graph.gSlope': 'ಇಳಿಜಾರಿನಿಂದ g',
+  'graph.secondsLength': 'ಸೆಕೆಂಡ್ ಲೋಲಕದ ಉದ್ದ',
+  'graph.checkOk': 'ನೀವು ನಮೂದಿಸಿದ ಉದ್ದಗಳು ಸರಿಯಾಗಿ ಕಾಣುತ್ತವೆ.',
+  'graph.checkShort': 'ನೀವು ನಮೂದಿಸಿದ ಉದ್ದಗಳು ಇಷ್ಟು ಕಡಿಮೆ ಇರಬಹುದು:',
+  'graph.checkLong': 'ನೀವು ನಮೂದಿಸಿದ ಉದ್ದಗಳು ಇಷ್ಟು ಹೆಚ್ಚು ಇರಬಹುದು:',
+  'graph.checkCannot': 'ಉದ್ದಗಳು ಸರಿಯೇ ಎಂದು AirLab ಹೇಳಲಾರದು. 0.40 ರಿಂದ 1.00 m ವರೆಗಿನ ಉದ್ದಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ.',
+};
+
+export const RECORD_TEXT: Record<Exclude<Lang, 'en'>, Local> = { hi: HI, te: TE, ta: TA, kn: KN };

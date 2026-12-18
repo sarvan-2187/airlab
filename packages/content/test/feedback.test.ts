@@ -3,7 +3,7 @@ import { mockRunResult } from '@airlab/contracts/mocks';
 import type { Lang, MistakeId, RunResult } from '@airlab/contracts';
 import { spokenFeedback } from '../src/index';
 
-const LANGS: Lang[] = ['en', 'hi', 'te', 'ta'];
+const LANGS: Lang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 const IDS: MistakeId[] = ['bob_lost', 'too_few', 'out_of_plane', 'wide_release', 'length_suspect'];
 const VALUES: Record<MistakeId, number> = { bob_lost: 0.3, too_few: 3, out_of_plane: 0.08, wide_release: 45.2, length_suspect: 10.8 };
 

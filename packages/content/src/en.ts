@@ -52,6 +52,7 @@ export const EN: Record<StringKey, string> = {
   'lang.hi': 'हिन्दी',
   'lang.te': 'తెలుగు',
   'lang.ta': 'தமிழ்',
+  'lang.kn': 'ಕನ್ನಡ',
 
   'setup.title': 'Set up your pendulum',
   'setup.lengthLabel': 'String length',

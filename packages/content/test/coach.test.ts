@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Lang } from '@airlab/contracts';
 import { coachLine } from '../src/index';
 
-const LANGS: Lang[] = ['en', 'hi', 'te', 'ta'];
+const LANGS: Lang[] = ['en', 'hi', 'te', 'ta', 'kn'];
 
 describe('coachLine', () => {
   it('has two different lines in every language, with none left in English', () => {
     const all = LANGS.flatMap((lang) => [coachLine('lower', lang), coachLine('ready', lang)]);
-    expect(new Set(all).size).toBe(8);
+    expect(new Set(all).size).toBe(LANGS.length * 2);
   });
 
   it('is short enough to say while a student holds the bob', () => {
