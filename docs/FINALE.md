@@ -2,7 +2,7 @@
 
 Ideas parked until after Dec 20, 18:00 IST. One line each: the idea and why.
 
-Order if shortlisted: pushed release, spring oscillation, printed marker, Kannada viva. Prompts are in `docs/prompts-3-accounts.md`, "Finale".
+Order if shortlisted: pushed release, spring oscillation, period against release angle, mass test, damping, printed marker, Kannada viva. Prompts are in `docs/prompts-3-accounts.md`, "Finale".
 
 - Pushed release: our shortlisting text promised it, so it comes first. Try it from the bob's path before adding hand tracking: a bob let go from rest should not swing higher on the far side than where it was held
 - Spring oscillation as the second experiment: it reuses the bob tracker, so it costs less than the mic or accelerometer ones
