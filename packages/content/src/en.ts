@@ -164,6 +164,7 @@ export const EN: Record<StringKey, string> = {
   'settings.videoHint': 'Uses the length and mass from your last run.',
   'settings.togglesTitle': 'Sound and voice',
   'setup.lastRun': 'Last run',
+  'setup.moreSoon': 'More experiments are coming in future updates.',
   'settings.tickSound': 'Click on each swing',
   'settings.tickBuzz': 'Vibrate on each swing',
   'settings.coachVoice': 'Spoken coach before release',

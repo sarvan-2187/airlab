@@ -221,6 +221,7 @@ export function Setup({ initial, onContinue, onSettings, onOpenRun, aiPref }: Pr
                 </label>
               ))}
           </div>
+          <p className="lab-more">{t('setup.moreSoon', lang)}</p>
         </fieldset>
 
         <section className="sheet lab-card">

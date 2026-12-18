@@ -174,6 +174,7 @@ export type StringKey =
   | 'settings.videoHint'
   | 'settings.togglesTitle'
   | 'setup.lastRun'
+  | 'setup.moreSoon'
   | 'settings.tickSound'
   | 'settings.tickBuzz'
   | 'settings.coachVoice'
