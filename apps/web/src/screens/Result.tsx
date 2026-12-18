@@ -4,7 +4,9 @@ import { createExplainer, speak } from '@airlab/ai';
 import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
+import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
+import { SwingChart } from '../components/SwingChart';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
@@ -12,6 +14,7 @@ import { plusMinus, signed } from '../state/format';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
+  runId: string;
   run: RecordedRun;
   result: RunResult;
   /** The run before, when the student pressed Swing again. */
@@ -20,6 +23,7 @@ type Props = {
   onAgain(): void;
   onSetup(): void;
   onSettings(): void;
+  onGraph(): void;
   aiPref: AiPref;
 };
 
@@ -168,9 +172,10 @@ function GBar({ label, g, main }: { label: string; g: number | null; main?: bool
   );
 }
 
-export function Result({ run, result, previous, onViva, onAgain, onSetup, onSettings, aiPref }: Props) {
+export function Result({ runId, run, result, previous, onViva, onAgain, onSetup, onSettings, onGraph, aiPref }: Props) {
   const { lang } = run.settings;
   const explanation = useExplanation(result, lang, aiPref);
+  const graph = useTodayGraph({ id: runId, run, result });
 
   function save() {
     const now = new Date();
@@ -253,6 +258,28 @@ export function Result({ run, result, previous, onViva, onAgain, onSetup, onSett
           </>
         )}
       </section>
+
+      <section className="scard">
+        <h2 className="card-title">{t('chart.swingTitle', lang)}</h2>
+        <p className="text-muted">{t('chart.swingSummary', lang)}</p>
+        <SwingChart run={run} say={(k) => t(k, lang)} />
+      </section>
+
+      {graph.fit ? (
+        <LtCard fit={graph.fit} say={(k) => t(k, lang)} />
+      ) : (
+        !run.settings.demo && (
+          <section className="scard">
+            <h2 className="card-title">{t('graph.title', lang)}</h2>
+            <p className="text">
+              {t('graph.needMore', lang)} <b className="num">{graph.needed}</b>
+            </p>
+          </section>
+        )
+      )}
+      <button type="button" className="link-btn" onClick={onGraph}>
+        {t('graph.open', lang)}
+      </button>
 
       <button type="button" className="link-btn" onClick={save}>
         {t('result.saveSamples', lang)}

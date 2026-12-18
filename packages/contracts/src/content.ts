@@ -20,6 +20,10 @@ export type StringKey =
   // app
   | 'app.name'
   | 'app.tagline'
+  | 'chart.swingTitle'
+  | 'chart.swingSummary'
+  | 'chart.time'
+  | 'chart.angle'
   | 'graph.open'
   | 'graph.title'
   | 'graph.intro'

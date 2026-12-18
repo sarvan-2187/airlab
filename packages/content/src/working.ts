@@ -2,12 +2,14 @@
 // run's RunResult and the typed length. No new physics here. Enough digits are
 // printed that redoing each line by hand from the printed figures gives the
 // same g within 0.01 m/s².
-import type { RunResult } from '@airlab/contracts';
+import type { Lang, RunResult, StringKey } from '@airlab/contracts';
 import { EN } from './en';
+import { RECORD_TEXT } from './record';
 
 export type WorkingStep = { label: string; line: string };
 
-export function workingSteps(result: RunResult, lengthM: number): WorkingStep[] {
+export function workingSteps(result: RunResult, lengthM: number, lang: Lang = 'en'): WorkingStep[] {
+  const L_ = (k: StringKey) => (lang !== 'en' && RECORD_TEXT[lang][k]) || EN[k];
   if (result.cycles <= 0) return [];
   const n = result.cycles;
   const T = result.periodS.toFixed(4);
@@ -19,11 +21,11 @@ export function workingSteps(result: RunResult, lengthM: number): WorkingStep[] 
   const gc = result.gCorrected.toFixed(2);
   const theta = result.theta0Deg.toFixed(1);
   return [
-    { label: EN['working.total'], line: `${n} × T = ${total} s` },
-    { label: EN['working.period'], line: `T = ${total} s ÷ ${n} = ${T} s` },
-    { label: EN['working.periodSquared'], line: `T² = ${T}² = ${T2} s²` },
-    { label: EN['working.g'], line: `g = 4π²L / T² = 4 × 9.8696 × ${L} m ÷ ${T2} s² = ${g} m/s²` },
-    { label: EN['working.correction'], line: `At θ₀ = ${theta}°, AGM² = ${agm}` },
-    { label: EN['working.corrected'], line: `g = ${g} ÷ ${agm} = ${gc} m/s²` },
+    { label: L_('working.total'), line: `${n} × T = ${total} s` },
+    { label: L_('working.period'), line: `T = ${total} s ÷ ${n} = ${T} s` },
+    { label: L_('working.periodSquared'), line: `T² = ${T}² = ${T2} s²` },
+    { label: L_('working.g'), line: `g = 4π²L / T² = 4 × 9.8696 × ${L} m ÷ ${T2} s² = ${g} m/s²` },
+    { label: L_('working.correction'), line: `θ₀ = ${theta}°, AGM² = ${agm}` },
+    { label: L_('working.corrected'), line: `g = ${g} ÷ ${agm} = ${gc} m/s²` },
   ];
 }

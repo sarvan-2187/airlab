@@ -27,3 +27,14 @@
 .working { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .working li { display: flex; flex-direction: column; gap: 1px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .working .text-muted { font-size: 12px; }
+
+/* Angle against time for one run. */
+.swing-chart { margin: 0; }
+.swing-chart svg { display: block; width: 100%; height: auto; }
+.sw-band { fill: var(--accent-tint); }
+.sw-line { fill: none; stroke: var(--accent-ink); stroke-width: 1.5; stroke-linejoin: round; }
+@media print {
+  .swing-chart, .lt-chart, .print-keep { break-inside: avoid; }
+  .sw-band { fill: #e3f1e8; }
+  .sw-line, .lt-fit { stroke: #1b2f73; }
+}

@@ -8,6 +8,10 @@ import type { VivaTexts } from './viva';
 export const EN: Record<StringKey, string> = {
   'app.name': 'AirLab',
   'app.tagline': 'Your phone watches, measures and teaches.',
+  'chart.swingTitle': 'How the swing died down',
+  'chart.swingSummary': 'Angle of the string from vertical, over the whole run.',
+  'chart.time': 'Time (s)',
+  'chart.angle': 'Angle (°)',
   'graph.open': 'L–T² graph from your runs',
   'graph.title': 'L–T² graph',
   'graph.intro': 'Swing at three or more lengths, such as 0.40, 0.60, 0.80 and 1.00 m. Each finished run adds a point.',

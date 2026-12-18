@@ -163,11 +163,13 @@ export function App() {
       const { name: _name, ...a } = screen;
       return (
         <Result
+          runId={a.runId}
           run={a.run}
           result={a.result}
           previous={a.previous}
           aiPref={aiPref}
           onSettings={openSettings}
+          onGraph={() => setScreen({ name: 'graph' })}
           onViva={() => setScreen({ name: 'viva', ...a })}
           onAgain={() => swingAgain(a)}
           onSetup={toSetup}
