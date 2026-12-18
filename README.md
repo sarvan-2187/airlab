@@ -51,6 +51,79 @@ Lab → track the swing → corrected g with the main mistake → Play the worki
   </tr>
 </table>
 
+## Features
+
+Everything below is built and runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+
+### Two experiments
+
+| | Pendulum | Spring |
+| --- | --- | --- |
+| Measures | g, from the period and the string length | k, from the period and the mass |
+| Correction | Exact large-angle correction (AGM) | The spring's own mass counted |
+| Mistakes it names | Bob lost, too few swings, out of plane, wide release, length suspect | Bob lost, too few cycles, too fast, swinging sideways |
+| Graph | L–T²: g from the slope, the second's pendulum length, a check on the typed lengths | T²–m: k from the slope |
+
+### Setting up
+
+- **Pick the experiment** on the Lab screen and set the length (or mass) with − and +.
+- **Pivot and bob found for you.** The app looks for both in the first frames; one tap on "Find pivot and bob" accepts them. Or tap the pivot, then the bob, by hand.
+- **Any tape colour.** The bob's colour is sampled where it is found or tapped.
+- **Setup checks before Start** *(not yet tried on a phone)*: light, bob found, plain background, phone held steady (gyroscope) and release angle, with the angle shown. They only warn; Start always works.
+- **Coach before release.** The angle arc turns red above 10° and the phone says "bring it lower" in the student's language.
+- **First-time tour** of how to hang the pendulum and place the phone. It can be shown again from Settings.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/live-assist-dark.png">
+  <img src="docs/media/live-assist-light.png" alt="Five AirLab screens from demo mode: setup checks before Start with the release angle flagged at 45 degrees, the live swing curve while recording, the 'You and the ideal pendulum' chart on the result, the replay of the real bob beside an ideal one, and the 'What if you let go lower?' slider with its error curve">
+</picture>
+
+### While it swings
+
+- **Live tracking at 30 fps**, timed by each camera frame, with the screen kept awake.
+- **Live swing curve** of the last 8 seconds, with the ±10° band, and a fading trail behind the bob *(not yet tried on a phone)*.
+- **Tracking dot**: green, amber or red by how many recent frames found the bob.
+- **Bob lost**: a red banner says so and the tracker searches the whole picture; the curve shows a gap instead of a guess.
+- **Swing count and tick** (sound and buzz) for every full swing; stops on its own after 10 swings or 30 seconds.
+
+### The result
+
+- **Corrected g with its uncertainty**, measured g, period, release angle, and how far it is from 9.78 m/s².
+- **The main mistake** with its own figure, for example "Wide release · 45°", and what to do next time.
+- **Explanation** filled from the run's numbers, reworded by the on-device model when one is loaded.
+- **Step-by-step working**: every step of the sum with the run's own figures (below).
+- **Play the working**: a 9:16 reel that replays the student's swing and reads each step aloud in their language.
+- **You and the ideal pendulum** *(not yet tried on a phone)*: the real curve against an ideal pendulum of the same length, first two swings and last two, with how far behind the real bob ended up.
+  - **Replay**: the real bob and the ideal one on one pivot, 4× or 1×, with a time slider and the gap as it grows.
+  - **What if I let go lower?**: pick any angle from 2° to 60° and see the period, the g the simple formula would give, and the error curve.
+- **Last run and this run** side by side after a retry; "You fixed it" only when the rules agree.
+- **Save the samples** as a JSON file.
+
+### Viva and record
+
+- **Viva on the exact mistake**: three options, a reason after each answer, spoken aloud. English, Hindi, Telugu, Tamil and Kannada.
+- **Practical record** built from the run: aim, apparatus, observation table, working, result and an interpretation box. **Print or save as PDF**, in the chosen language.
+
+### Runs, graph and settings
+
+- **Runs**: every run on this phone, newest first.
+- **Graph**: L–T² for the pendulum and T²–m for the spring, from the student's own runs, with an example to show how it works.
+- **Analyse a video file** filmed earlier, instead of the live camera.
+- **Demo mode**: no apparatus needed. A simulated pendulum or spring, in 2D or 3D, with an angle slider; every feature above works on it.
+- **Settings**:
+  - **Language** for the viva and voice.
+  - **Look**: same as the phone, light, or dark (pitch black).
+  - **How much to show** *(not yet tried on a phone)*: Simple keeps each screen to the essentials; Detailed opens the working, the tracking % and frame times.
+  - **AI level**: automatic, or choose Full, Lite or Basic.
+  - **Tick sound, tick buzz and coach voice**, each on or off.
+  - **Your phone**: memory, cores, graphics and the suggested AI model (in Detailed).
+
+### Under the hood
+
+- **Offline** after the first visit; installs as a PWA or the Android APK.
+- **On-device AI** in three tiers, picked by a speed test, with a written fallback for everything.
+- **No server, no login, no analytics.** Camera frames never leave the phone.
+
 ### Every number, worked out
 
 The result shows the whole sum, step by step, with the run's own figures:
@@ -60,7 +133,10 @@ The result shows the whole sum, step by step, with the run's own figures:
 2. Period                     T = 20.846 s ÷ 10 = 2.0846 s
 3. Period squared             T² = 2.0846² = 4.3455 s²
 4. Measured g                 g = 4π²L / T² = 4 × 9.8696 × 1.000 m ÷ 4.3455 s² = 9.085 m/s²
-5. Angle correction           θ₀ = 43.5°; cos(θ₀/2) = 0.9290; [AGM(1, 0.9290)]² = AGM² = 0.9296
+5. Angle correction           θ₀ = 43.5°, so θ₀/2 = 21.7°
+                              cos(θ₀/2) = 0.9290
+                              AGM(1, 0.9290) = 0.96416
+                              AGM² = 0.96416² = 0.9296
 6. Corrected g                g = 9.085 ÷ 0.9296 = 9.77 m/s²
 7. Gap from 9.78 m/s²         |9.77 − 9.78| ÷ 9.78 × 100 = 0.1%
 ```
@@ -131,7 +207,7 @@ The app asks before any download. On the OPPO K13 Turbo Pro both models run at a
 | | Mistake detection | Every 45° take flagged `wide_release` |
 | **Synthetic clips** (20, known answers) | Main mistake | Right on 17 of 20 |
 | **Spring, synthetic** (20 springs, k 8 to 30 N/m, 1.5 px tracking noise) | Spring constant k | Within 0.04% (median, worst 0.12%) with the spring's own mass counted; 4.7% off if it is ignored. 1 run flagged as too fast |
-| **Code** | Automated tests | 400+ across physics, rules, AI fallbacks and all five languages |
+| **Code** | Automated tests | 700+ across physics, rules, the ideal twin, AI fallbacks and all five languages |
 
 Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/README.md). Our own homemade-pendulum and spring runs come next.
 
