@@ -25,8 +25,6 @@
 
 /* The live curve: its side labels take this colour. Layout is in ui.css (.live-curve). */
 .live-curve canvas { color: var(--live-muted); }
-/* The caption sits inside the curve's box, so the card grows by about the height the
-   status pill frees when the run starts, and the camera picture keeps its size. */
-.live .live-curve { position: relative; display: block; }
-.live .live-curve .label { position: absolute; top: 4px; right: 8px; margin: 0; padding: 0 6px; border-radius: 6px; background: var(--live-bg); line-height: 1.5; pointer-events: none; }
+/* No visible caption (it hid the newest point), so the camera picture keeps its size at Start. */
+.live .live-curve { display: block; }
 .live .live-curve canvas { height: 44px; }

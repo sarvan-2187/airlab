@@ -52,11 +52,14 @@ export function paintCurve(canvas: HTMLCanvasElement | null, pts: CurveSample[],
   g.stroke();
 }
 
-/** The live curve's frame. Decoration for screen readers: the numbers beside it carry the reading. */
+/**
+ * The live curve's frame. The caption is for screen readers only: drawn on the curve it hid
+ * the newest part of the swing, and the ±10° labels already say what the curve is.
+ */
 export function AngleCurve({ canvasRef, label }: { canvasRef: Ref<HTMLCanvasElement>; label: string }) {
   return (
     <figure className="live-curve">
-      <figcaption className="label">{label}</figcaption>
+      <figcaption className="visually-hidden">{label}</figcaption>
       <canvas ref={canvasRef} width={CURVE_W} height={CURVE_H} aria-hidden="true" />
     </figure>
   );
