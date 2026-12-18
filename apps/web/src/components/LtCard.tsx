@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { RunResult, StringKey } from '@airlab/contracts';
 import { fitLengthGraph } from '@airlab/physics';
-import type { LengthGraph } from '@airlab/physics';
+import type { LengthGraph, LengthReading } from '@airlab/physics';
 import { listRuns } from '../state/db';
-import { countsForGraph, lengthCount, toReading } from '../state/graphRuns';
+import { countsForGraph, exampleReadings, lengthCount, toReading } from '../state/graphRuns';
 import type { RecordedRun } from '../state/run';
 import { LtChart } from './LtChart';
 
@@ -23,15 +23,44 @@ export function checkLine(fit: LengthGraph, say: Say): string {
 }
 
 type Current = { id: string; run: RecordedRun; result: RunResult };
-export type TodayGraph = { fit: LengthGraph | null; needed: number };
+type Point = { lengthM: number; t2: number };
+export type TodayGraph = {
+  points: Point[];
+  fit: LengthGraph | null;
+  needed: number;
+  /** A demo run: the points are the simulated example, never real runs. */
+  example: boolean;
+};
+
+/** One point per length, T² corrected to a small swing, as fitLengthGraph plots them. */
+function pointsOf(readings: LengthReading[]): Point[] {
+  const groups = new Map<number, LengthReading[]>();
+  for (const r of readings) groups.set(Math.round(r.lengthM * 1000), [...(groups.get(Math.round(r.lengthM * 1000)) ?? []), r]);
+  return [...groups.values()]
+    .map((g) => ({
+      lengthM: g.reduce((a, r) => a + r.lengthM, 0) / g.length,
+      t2: g.reduce((a, r) => a + r.periodS ** 2 * r.agmSquared, 0) / g.length,
+    }))
+    .sort((a, b) => a.lengthM - b.lengthM);
+}
+
+function graphOf(readings: LengthReading[], example: boolean): TodayGraph {
+  const n = lengthCount(readings);
+  const fit = n >= 3 ? fitLengthGraph(readings) : null;
+  return { points: fit ? fit.points : pointsOf(readings), fit, needed: Math.max(0, 3 - n), example };
+}
 
 /**
- * The L–T² graph from today's real runs, this one included. No fit until
- * there are 3 lengths; `needed` says how many more.
+ * The L–T² graph from today's real runs, this one included: the points so far,
+ * and the fitted line once there are 3 lengths. A demo run gets the labelled example.
  */
 export function useTodayGraph({ id, run, result }: Current): TodayGraph {
-  const [state, setState] = useState<TodayGraph>({ fit: null, needed: 3 });
+  const demo = Boolean(run.settings.demo);
+  const [state, setState] = useState<TodayGraph>(() =>
+    demo ? graphOf(exampleReadings(), true) : { points: [], fit: null, needed: 3, example: false },
+  );
   useEffect(() => {
+    if (demo) return;
     let alive = true;
     const today = new Date().toDateString();
     const mine = { id, run, result, savedAt: new Date().toISOString(), interpretation: '' };
@@ -41,36 +70,47 @@ export function useTodayGraph({ id, run, result }: Current): TodayGraph {
         const runs = [mine, ...all.filter((r) => r.id !== id)].filter(
           (r) => countsForGraph(r) && new Date(r.savedAt).toDateString() === today,
         );
-        const readings = runs.map(toReading);
-        const n = lengthCount(readings);
-        if (alive) setState({ fit: n >= 3 ? fitLengthGraph(readings) : null, needed: Math.max(0, 3 - n) });
+        if (alive) setState(graphOf(runs.map(toReading), false));
       });
     return () => {
       alive = false;
     };
-  }, [id, run, result]);
+  }, [id, run, result, demo]);
   return state;
 }
 
-export function LtCard({ fit, say, className = 'scard' }: { fit: LengthGraph; say: Say; className?: string }) {
-  const summary = `${say('graph.summary')} ${fit.points.map((p) => `${p.lengthM.toFixed(2)} m, ${p.t2.toFixed(2)} s²`).join('; ')}.`;
+export function LtCard({ graph, say, className = 'scard' }: { graph: TodayGraph; say: Say; className?: string }) {
+  const { fit, points } = graph;
+  const summary = `${say('graph.summary')} ${points.map((p) => `${p.lengthM.toFixed(2)} m, ${p.t2.toFixed(2)} s²`).join('; ')}.`;
   return (
     <section className={className}>
       <h2 className="card-title">{say('graph.title')}</h2>
-      <LtChart points={fit.points} fit={fit} summary={summary} />
-      <dl className="graph-figures">
-        <div>
-          <dt>{say('graph.gSlope')}</dt>
-          <dd>
-            {fit.g.toFixed(2)} ± {fit.gError.toFixed(2)} m/s²
-          </dd>
-        </div>
-        <div>
-          <dt>{say('graph.secondsLength')}</dt>
-          <dd>{fit.secondsLengthM.toFixed(3)} m</dd>
-        </div>
-      </dl>
-      <p className="text">{checkLine(fit, say)}</p>
+      {graph.example && <p className="text-muted">{say('graph.exampleNote')}</p>}
+      <LtChart points={points} fit={fit} summary={summary} />
+      {fit ? (
+        <>
+          <dl className="graph-figures">
+            <div>
+              <dt>{say('graph.gSlope')}</dt>
+              <dd>
+                {fit.g.toFixed(2)} ± {fit.gError.toFixed(2)} m/s²
+              </dd>
+            </div>
+            <div>
+              <dt>{say('graph.secondsLength')}</dt>
+              <dd>{fit.secondsLengthM.toFixed(3)} m</dd>
+            </div>
+          </dl>
+          {!graph.example && <p className="text">{checkLine(fit, say)}</p>}
+        </>
+      ) : (
+        <>
+          <p className="text">
+            {say('graph.needMore')} <b className="num">{graph.needed}</b>
+          </p>
+          <p className="text-muted">{say('graph.intro')}</p>
+        </>
+      )}
     </section>
   );
 }

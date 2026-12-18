@@ -265,18 +265,7 @@ export function Result({ runId, run, result, previous, onViva, onAgain, onSetup,
         <SwingChart run={run} say={(k) => t(k, lang)} />
       </section>
 
-      {graph.fit ? (
-        <LtCard fit={graph.fit} say={(k) => t(k, lang)} />
-      ) : (
-        !run.settings.demo && (
-          <section className="scard">
-            <h2 className="card-title">{t('graph.title', lang)}</h2>
-            <p className="text">
-              {t('graph.needMore', lang)} <b className="num">{graph.needed}</b>
-            </p>
-          </section>
-        )
-      )}
+      <LtCard graph={graph} say={(k) => t(k, lang)} />
       <button type="button" className="link-btn" onClick={onGraph}>
         {t('graph.open', lang)}
       </button>

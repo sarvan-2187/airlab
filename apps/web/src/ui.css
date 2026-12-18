@@ -51,7 +51,7 @@
 }
 
 :root[data-theme='dark'] {
-  --band-wave: #22398a;
+  --band-wave: #121418;
   --card-solid: rgba(30, 36, 48, 0.82);
   --hero: rgba(30, 36, 48, 0.8);
   --card-solid-edge: rgba(255, 255, 255, 0.08);
@@ -79,7 +79,7 @@
   --live-bg: #0f131a;
   --live-ink: #f5f7fa;
   --live-muted: #b7c0cc;
-  --live-ground: radial-gradient(130% 55% at 50% 100%, #1c2849, transparent 75%), linear-gradient(#0f131a, #151c2c);
+  --live-ground: radial-gradient(130% 55% at 50% 100%, #1b1e24, transparent 75%), linear-gradient(#0f131a, #111317);
   --g-fill: linear-gradient(rgba(74, 84, 108, 0.5), rgba(44, 52, 72, 0.46));
   --g-rim: linear-gradient(155deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1) 35%, rgba(255, 255, 255, 0.05) 65%, rgba(255, 255, 255, 0.34));
   --g-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -6px 14px rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.36);
@@ -93,7 +93,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --band-wave: #22398a;
+    --band-wave: #121418;
     --card-solid: rgba(30, 36, 48, 0.82);
     --hero: rgba(30, 36, 48, 0.8);
     --card-solid-edge: rgba(255, 255, 255, 0.08);
@@ -121,7 +121,7 @@
     --live-bg: #0f131a;
     --live-ink: #f5f7fa;
     --live-muted: #b7c0cc;
-    --live-ground: radial-gradient(130% 55% at 50% 100%, #1c2849, transparent 75%), linear-gradient(#0f131a, #151c2c);
+    --live-ground: radial-gradient(130% 55% at 50% 100%, #1b1e24, transparent 75%), linear-gradient(#0f131a, #111317);
     --g-fill: linear-gradient(rgba(74, 84, 108, 0.5), rgba(44, 52, 72, 0.46));
     --g-rim: linear-gradient(155deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1) 35%, rgba(255, 255, 255, 0.05) 65%, rgba(255, 255, 255, 0.34));
     --g-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -6px 14px rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.36);
@@ -292,7 +292,7 @@ fieldset.field-stack { border: 0; margin: 0; padding: 0; min-width: 0; }
 .stepper button:disabled { opacity: 0.4; }
 .angle-row { display: flex; align-items: baseline; justify-content: space-between; }
 .angle-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.slider { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); background: transparent; }
+.slider { width: 100%; height: 44px; margin: 0; accent-color: var(--accent-ink); background: transparent; }
 .angle-note { margin: 0; font-size: 13px; font-weight: 600; }
 .angle-good { color: var(--ok); }
 .angle-wide { color: var(--warn); }

@@ -185,7 +185,7 @@ export function Record({ runId, run, result, onBack, onAgain }: Props) {
           <p className="text-muted">{say('chart.swingSummary')}</p>
           <SwingChart run={run} say={say} />
         </section>
-        {graph.fit && <LtCard fit={graph.fit} say={say} className="print-keep" />}
+        {graph.fit && !graph.example && <LtCard graph={graph} say={say} className="print-keep" />}
         <section>
           <h2>{say('record.result')}</h2>
           <p>
