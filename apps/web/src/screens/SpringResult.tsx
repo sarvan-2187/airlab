@@ -182,11 +182,12 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
 
       {playing && (
         <PlayWorking
+          lang={lang}
           samples={run.samples}
           pivot={run.calibration.pivot}
           steps={working.map(([label = '', line = '']) => ({ label, line }))}
-          narration={springNarration(result)}
-          meaning={springExplanation(result)}
+          narration={springNarration(result, lang)}
+          meaning={lang === 'en' ? springExplanation(result) : main ? say(`spring.${main.id}.advice`) : say('spring.noMistake')}
           onClose={() => setPlaying(false)}
         />
       )}

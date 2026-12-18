@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { t } from '@airlab/content';
+import { narrationIntro, t } from '@airlab/content';
 import { speak, stopSpeaking } from '@airlab/ai';
-import type { Sample } from '@airlab/contracts';
+import type { Lang, Sample } from '@airlab/contracts';
 import { Icon } from './Icon';
 
 type Step = { label: string; line: string };
 
 type Props = {
+  lang: Lang;
   /** The run's own frames and pivot: the first scene replays them. */
   samples: Sample[];
   pivot: { x: number; y: number };
   steps: Step[];
-  /** What the phone says for each step, same order as steps. */
+  /** What the phone says for each step, in the student's language, same order as steps. */
   narration: string[];
-  /** The last scene: the explanation, reworded by the on-device model when one is loaded. */
+  /** The last scene, in the student's language. */
   meaning?: string;
   onClose(): void;
 };
@@ -23,12 +24,16 @@ const REPLAY_S = 6;
 
 type Scene = { kind: 'swing' } | { kind: 'step'; i: number } | { kind: 'meaning' };
 
+/** A rough length for a spoken line, only for the story bar's fill. */
+const estimateMs = (text: string) => 1500 + text.length * 70;
+
 /**
- * "Play the working": replays the student's swing, then shows each step of the
- * sum one at a time while the phone reads it aloud. Every number comes from the
- * run; with no voice it waits long enough to read, and the text is on screen.
+ * "Play the working" as a 9:16 reel: replays the student's swing, then shows
+ * each step of the sum while the phone reads it aloud in the student's
+ * language, with the line as a subtitle. Tap the left or right of the frame
+ * to go back or on, the middle to pause. Every number comes from the run.
  */
-export function PlayWorking({ samples, pivot, steps, narration, meaning, onClose }: Props) {
+export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, onClose }: Props) {
   const scenes = useMemo<Scene[]>(
     () => [{ kind: 'swing' }, ...steps.map((_, i) => ({ kind: 'step' as const, i })), ...(meaning ? [{ kind: 'meaning' as const }] : [])],
     [steps, meaning],
@@ -36,11 +41,13 @@ export function PlayWorking({ samples, pivot, steps, narration, meaning, onClose
   const [at, setAt] = useState(0);
   const [paused, setPaused] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
+  const [ended, setEnded] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const done = at >= scenes.length - 1;
+  const last = scenes.length - 1;
   const scene = scenes[at]!;
+  const said = scene.kind === 'swing' ? narrationIntro(lang) : scene.kind === 'step' ? (narration[scene.i] ?? steps[scene.i]!.line) : meaning!;
 
-  // Focus the dialog, close on Escape, keep the page behind it still.
+  // Focus the reel, close on Escape, keep the page behind it still.
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -56,99 +63,105 @@ export function PlayWorking({ samples, pivot, steps, narration, meaning, onClose
 
   // Each scene: say its line, wait a beat, move on. A new scene or a pause cancels the old one.
   useEffect(() => {
-    if (paused) return;
+    if (paused || ended) return;
     let alive = true;
-    const text = scene.kind === 'swing' ? t('play.swingSaid') : scene.kind === 'step' ? (narration[scene.i] ?? steps[scene.i]!.line) : meaning!;
     const minMs = scene.kind === 'swing' ? REPLAY_S * 1000 : 0;
     const started = performance.now();
     (async () => {
-      const spoke = await speak(text, 'en');
+      const spoke = await speak(said, lang);
       if (!alive) return;
       if (!spoke) setNoVoice(true);
-      // No voice: give the student time to read the line.
-      const readMs = spoke ? 700 : 2500 + text.length * 45;
+      // No voice: give the student time to read the subtitle.
+      const readMs = spoke ? 700 : 2500 + said.length * 45;
       const wait = Math.max(readMs, minMs - (performance.now() - started));
       await new Promise((r) => setTimeout(r, wait));
-      if (alive && at < scenes.length - 1) setAt((a) => a + 1);
+      if (!alive) return;
+      if (at < last) setAt((a) => a + 1);
+      else setEnded(true);
     })();
     return () => {
       alive = false;
       stopSpeaking();
     };
-  }, [at, paused, scene, scenes.length, narration, steps, meaning]);
+  }, [at, paused, ended, scene, said, lang, last]);
 
   const go = (next: number) => {
     stopSpeaking();
-    setAt(Math.max(0, Math.min(scenes.length - 1, next)));
+    setEnded(false);
+    setAt(Math.max(0, Math.min(last, next)));
   };
+  const togglePause = () => {
+    if (ended) return go(0);
+    if (!paused) stopSpeaking();
+    setPaused((p) => !p);
+  };
+  const barMs = scene.kind === 'swing' ? Math.max(REPLAY_S * 1000, estimateMs(said)) : estimateMs(said);
 
   return (
-    <div className="player" role="dialog" aria-modal="true" aria-labelledby="player-title">
-      <div className="player-inner">
-        <header className="player-top">
-          <h2 id="player-title">{t('play.title')}</h2>
-          <button ref={closeRef} type="button" className="round" onClick={onClose} aria-label={t('play.close')}>
+    <div className="reel-backdrop" role="dialog" aria-modal="true" aria-labelledby="reel-title">
+      <div className={`reel${paused ? ' is-paused' : ''}`}>
+        <div className="reel-bars" aria-hidden="true">
+          {scenes.map((_, i) => (
+            <span key={i} className={i < at || (ended && i === at) ? 'is-done' : ''}>
+              {i === at && !ended && <i key={`${at}-${paused}`} style={{ animationDuration: `${barMs}ms` }} />}
+            </span>
+          ))}
+        </div>
+
+        <header className="reel-top">
+          <h2 id="reel-title">{t('play.title')}</h2>
+          <button type="button" className="reel-btn" onClick={togglePause} aria-pressed={paused} aria-label={t(paused ? 'play.resume' : 'play.pause')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {paused || ended ? <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /> : <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />}
+            </svg>
+          </button>
+          <button ref={closeRef} type="button" className="reel-btn" onClick={onClose} aria-label={t('play.close')}>
             <Icon name="cross" className="" />
           </button>
         </header>
 
-        <div className="player-dots" aria-hidden="true">
-          {scenes.map((_, i) => (
-            <span key={i} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} />
-          ))}
-        </div>
-
-        <section className="player-stage" aria-live="polite">
+        <section className="reel-stage" aria-live="polite">
           {scene.kind === 'swing' && (
-            <>
-              <p className="player-kicker">{t('play.swing')}</p>
+            <div className="reel-scene">
+              <p className="reel-kicker">{t('play.swing')}</p>
               <Replay samples={samples} pivot={pivot} paused={paused} />
-            </>
+            </div>
           )}
           {scene.kind === 'step' && (
-            <div key={scene.i} className="player-card">
-              <p className="player-kicker">
-                {t('play.step')} {scene.i + 1} {t('play.of')} {steps.length} · {steps[scene.i]!.label}
+            <div key={scene.i} className="reel-scene reel-in">
+              <p className="reel-kicker">
+                {t('play.step')} {scene.i + 1} {t('play.of')} {steps.length}
               </p>
-              <p className="player-line num">{steps[scene.i]!.line}</p>
-              <p className="player-said">{narration[scene.i]}</p>
+              <p className="reel-label">{steps[scene.i]!.label}</p>
+              <p className="reel-line num">{steps[scene.i]!.line}</p>
             </div>
           )}
           {scene.kind === 'meaning' && (
-            <div className="player-card">
-              <p className="player-kicker">{t('play.meaning')}</p>
-              <p className="player-said player-meaning">{meaning}</p>
+            <div className="reel-scene reel-in">
+              <p className="reel-kicker">{t('play.meaning')}</p>
+              <p className="reel-meaning" lang={lang}>
+                {meaning}
+              </p>
             </div>
           )}
+
+          {/* Tap zones, as in a reel: left goes back, right goes on, the middle pauses. */}
+          <button type="button" className="reel-tap reel-tap-back" onClick={() => go(at - 1)} disabled={at === 0} aria-label={t('play.back')} />
+          <button type="button" className="reel-tap reel-tap-mid" onClick={togglePause} tabIndex={-1} aria-hidden="true" />
+          <button type="button" className="reel-tap reel-tap-next" onClick={() => go(at + 1)} disabled={at === last} aria-label={t('play.next')} />
         </section>
 
-        {noVoice && <p className="player-novoice">{t('play.noVoice')}</p>}
-
-        <div className="player-controls">
-          <button type="button" className="btn btn-secondary" onClick={() => go(at - 1)} disabled={at === 0}>
-            {t('play.back')}
+        {scene.kind !== 'meaning' && (
+          <p key={at} className="reel-caption reel-in" lang={lang}>
+            {said}
+          </p>
+        )}
+        {noVoice && <p className="reel-novoice">{t('play.noVoice')}</p>}
+        {ended && (
+          <button type="button" className="btn btn-primary reel-again" onClick={() => go(0)}>
+            {t('play.again')}
           </button>
-          {done && !paused ? (
-            <button type="button" className="btn btn-primary" onClick={() => go(0)}>
-              {t('play.again')}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary"
-              aria-pressed={paused}
-              onClick={() => {
-                if (!paused) stopSpeaking();
-                setPaused((p) => !p);
-              }}
-            >
-              {t(paused ? 'play.resume' : 'play.pause')}
-            </button>
-          )}
-          <button type="button" className="btn btn-secondary" onClick={() => go(at + 1)} disabled={done}>
-            {t('play.next')}
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -160,14 +173,14 @@ function Replay({ samples, pivot, paused }: { samples: Sample[]; pivot: { x: num
   const [idx, setIdx] = useState(0);
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Fit the pivot and every bob position into the drawing, with a margin.
+  // Fit the pivot and every bob position into a tall drawing, with a margin.
   const box = useMemo(() => {
     const xs = [pivot.x, ...found.map((s) => s.x)];
     const ys = [pivot.y, ...found.map((s) => s.y)];
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const pad = 24;
-    const scale = Math.min((320 - 2 * pad) / Math.max(1, maxX - minX), (220 - 2 * pad) / Math.max(1, maxY - minY));
-    const ox = 160 - ((minX + maxX) / 2) * scale;
+    const pad = 30;
+    const scale = Math.min((300 - 2 * pad) / Math.max(1, maxX - minX), (360 - 2 * pad) / Math.max(1, maxY - minY));
+    const ox = 150 - ((minX + maxX) / 2) * scale;
     const oy = pad - minY * scale;
     return { scale, ox, oy };
   }, [found, pivot]);
@@ -192,9 +205,9 @@ function Replay({ samples, pivot, paused }: { samples: Sample[]; pivot: { x: num
   }, [found, paused, reduce]);
 
   if (found.length === 0) return null;
-  const [px, py] = P(pivot.x, pivot.y);
   // Reduced motion: no playback, the whole path and the last position.
   const shown = reduce ? found.length - 1 : idx;
+  const [px, py] = P(pivot.x, pivot.y);
   const bob = found[shown]!;
   const [bx, by] = P(bob.x, bob.y);
   const trail = found
@@ -202,13 +215,13 @@ function Replay({ samples, pivot, paused }: { samples: Sample[]; pivot: { x: num
     .map((s) => P(s.x, s.y).join(','))
     .join(' ');
   return (
-    <svg className="player-replay" viewBox="0 0 320 220" role="img" aria-label={t('play.swing')}>
-      <line x1={px - 60} y1={py} x2={px + 60} y2={py} className="replay-rail" />
+    <svg className="reel-replay" viewBox="0 0 300 360" role="img" aria-label={t('play.swing')}>
+      <line x1={px - 70} y1={py} x2={px + 70} y2={py} className="replay-rail" />
       <polyline points={trail} className="replay-trail" />
       <line x1={px} y1={py} x2={bx} y2={by} className="replay-string" />
-      <circle cx={px} cy={py} r={3.5} className="replay-pivot" />
-      <circle cx={bx} cy={by} r={11} className="replay-bob" />
-      <text x={312} y={212} textAnchor="end" className="replay-time">
+      <circle cx={px} cy={py} r={4} className="replay-pivot" />
+      <circle cx={bx} cy={by} r={13} className="replay-bob" />
+      <text x={292} y={352} textAnchor="end" className="replay-time">
         {(bob.t - found[0]!.t).toFixed(1)} s
       </text>
     </svg>

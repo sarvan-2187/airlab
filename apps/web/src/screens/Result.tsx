@@ -267,11 +267,13 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
 
       {playing && (
         <PlayWorking
+          lang={lang}
           samples={run.samples}
           pivot={run.calibration.pivot}
           steps={steps}
-          narration={workingNarration(result, run.settings.lengthM)}
-          meaning={explanation.state === 'ready' ? explanation.text : undefined}
+          narration={workingNarration(result, run.settings.lengthM, lang)}
+          // English: the explanation, AI-reworded when a model is loaded. Other languages: the spoken feedback in that language.
+          meaning={lang !== 'en' ? spokenFeedback(result, lang) : explanation.state === 'ready' ? explanation.text : undefined}
           onClose={() => setPlaying(false)}
         />
       )}
