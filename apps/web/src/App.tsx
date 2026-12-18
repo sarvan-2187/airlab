@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { WIDE_RELEASE_DEG, analyseRun } from '@airlab/physics';
+import { WIDE_RELEASE_DEG, analyseRun, analyseSpring } from '@airlab/physics';
+import type { SpringResult as SpringRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
@@ -8,6 +9,7 @@ import { Record } from './screens/Record';
 import { Result } from './screens/Result';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { Setup } from './screens/Setup';
+import { SpringResult } from './screens/SpringResult';
 import { LengthGraph } from './screens/LengthGraph';
 import { Viva } from './screens/Viva';
 import { TabBar } from './components/TabBar';
@@ -32,7 +34,9 @@ type MainScreen =
   | { name: 'live'; settings: Settings; video?: File }
   | ({ name: 'result' } & Analysed)
   | ({ name: 'viva' } & Analysed)
-  | ({ name: 'record' } & Analysed);
+  | ({ name: 'record' } & Analysed)
+  | { name: 'springResult'; run: RecordedRun; spring: SpringRun }
+  | { name: 'springViva'; run: RecordedRun; spring: SpringRun };
 
 type Screen = MainScreen | { name: 'settings'; from: MainScreen };
 
@@ -85,6 +89,16 @@ export function App() {
     setScreen({ name: 'live', settings: wide ? { ...settings, demo: 'careful', demoDeg: DEMO_RELEASE_DEG.careful } : settings });
   }, []);
   const onRecorded = useCallback((run: RecordedRun) => {
+    if (run.settings.experiment === 'spring') {
+      // Not saved with the pendulum runs: the L-T² graph and the run list read those as pendulum runs.
+      const spring = analyseSpring(run.samples, {
+        pivot: run.calibration.pivot,
+        massKg: (run.settings.massG ?? 200) / 1000,
+        springMassKg: (run.settings.springMassG ?? 0) / 1000,
+      });
+      setScreen({ name: 'springResult', run, spring });
+      return;
+    }
     const result = analyseRun(run.samples, run.calibration);
     const runId = newRunId();
     const previous = againFrom.current ?? undefined;
@@ -102,12 +116,19 @@ export function App() {
   const main = screen.name === 'settings' ? screen.from : screen;
   const lang =
     main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
-  const active: Tab = main.name === 'setup' || main.name === 'live' || main.name === 'graph' ? 'lab' : main.name === 'result' ? 'runs' : main.name;
+  const active: Tab =
+    main.name === 'setup' || main.name === 'live' || main.name === 'graph'
+      ? 'lab'
+      : main.name === 'result' || main.name === 'springResult'
+        ? 'runs'
+        : main.name === 'springViva'
+          ? 'viva'
+          : main.name;
   const pickTab = (tab: Tab) => {
     if (tab === 'lab') return toSetup();
     // The tab shows the run on screen, else the latest one.
     let a: Analysed | null = latest;
-    if ('run' in main) {
+    if ('run' in main && 'result' in main) {
       const { name: _n, ...rest } = main;
       a = rest;
     }
@@ -187,6 +208,26 @@ export function App() {
         />
       );
     }
+    case 'springResult':
+      return (
+        <SpringResult
+          run={screen.run}
+          result={screen.spring}
+          onViva={() => setScreen({ ...screen, name: 'springViva' })}
+          onAgain={() => setScreen({ name: 'live', settings: screen.run.settings })}
+          onSetup={toSetup}
+        />
+      );
+    case 'springViva':
+      return (
+        <Viva
+          lang={screen.run.settings.lang}
+          mistake="none"
+          spring={screen.spring.mistakes[0]?.id ?? 'none'}
+          onDone={() => setScreen({ ...screen, name: 'springResult' })}
+          onBack={() => setScreen({ ...screen, name: 'springResult' })}
+        />
+      );
     case 'record': {
       const { name: _name, ...a } = screen;
       return (

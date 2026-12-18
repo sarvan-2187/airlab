@@ -23,3 +23,5 @@ export function explanationTemplate(result: RunResult, _lang: Lang): string {
 }
 export { spokenFeedback } from './feedback';
 export { coachLine } from './coach';
+export { springExplanation, springRecordT, springT, springVivaFor } from './spring';
+export type { SpringFigures, SpringKey, SpringVivaKey } from './spring';

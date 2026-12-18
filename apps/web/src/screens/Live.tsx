@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { speak, stopSpeaking } from "@airlab/ai";
-import { coachLine, t } from "@airlab/content";
+import { coachLine, springT, t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from "@airlab/physics";
 import { createCoach } from "../live/coach";
@@ -15,6 +15,7 @@ import {
   supportsFrameCallback,
 } from "../camera/openBackCamera";
 import { releaseDemoBob } from "../camera/demoPendulum";
+import { releaseDemoSpring } from "../camera/demoSpring";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
 import { keepScreenOn } from "../camera/wakeLock";
@@ -182,7 +183,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     };
     const run = e.run;
     if (!run) return;
-    if (phaseRef.current === "ready" && run.pivot && run.last) {
+    if (phaseRef.current === "ready" && run.pivot && run.last && settingsRef.current.experiment !== "spring") {
       // The 10° either side of vertical where a release gives a true g.
       const p = run.pivot;
       const r = Math.hypot(run.last.x - p.x, run.last.y - p.y);
@@ -390,7 +391,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       );
       if (done) finishRecording("done");
 
-      if (phaseRef.current === "ready" && e.run) {
+      if (phaseRef.current === "ready" && e.run && settingsRef.current.experiment !== "spring") {
         const { say, show } = e.coach.push(heldAngleDeg(e.run), meta.mediaTime);
         coachShow.current = show;
         const { lang: voice } = settingsRef.current;
@@ -426,7 +427,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     e.width = dims.width;
     e.height = dims.height;
     e.ctx = work.getContext("2d", { willReadFrequently: true });
-    e.run = createFrameRun(dims.width, dims.height);
+    e.run = createFrameRun(dims.width, dims.height, settingsRef.current.experiment === "spring" ? "spring" : "pendulum");
     // The demo bob cannot be moved by hand, so one spoken warning is enough there.
     e.coach = createCoach(settingsRef.current.demo ? 1 : undefined);
     coachShow.current = null;
@@ -444,7 +445,9 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     if (!video || !supportsFrameCallback()) return;
     const gen = sourceGen.current;
     try {
-      const stream = await openBackCamera(settingsRef.current.demo, settingsRef.current.demoDeg);
+      const st = settingsRef.current;
+      const spring = st.experiment === "spring" ? { massKg: (st.massG ?? 200) / 1000, springMassKg: (st.springMassG ?? 0) / 1000 } : undefined;
+      const stream = await openBackCamera(st.demo, st.demoDeg, spring);
       if (gen !== sourceGen.current) {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
@@ -604,7 +607,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         if (gen === sourceGen.current && run.recording) fail("live.videoError");
       }
     }
-    else if (settingsRef.current.demo) releaseDemoBob();
+    else if (settingsRef.current.demo) {
+      if (settingsRef.current.experiment === "spring") releaseDemoSpring();
+      else releaseDemoBob();
+    }
   }
 
   function recalibrate() {
@@ -639,9 +645,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     status = { key: "live.recording", tone: "rec" };
   const tapping = phase === "tapPivot" || phase === "tapBob";
   const calibrated = phase === "ready" || phase === "recording";
-  const show3d = Boolean(settings.demo) && view === "3d" && calibrated;
+  const isSpring = settings.experiment === "spring";
+  const show3d = Boolean(settings.demo) && !isSpring && view === "3d" && calibrated;
 
-  const zoneNow = live.angleDeg === null ? null : gaugeZone(live.angleDeg);
+  const zoneNow = live.angleDeg === null || isSpring ? null : gaugeZone(live.angleDeg);
   // Anything over the limit is red, like the arc; the words still tell a bit wide from too wide.
   const zoneTone = zoneNow && zoneNow !== "good" ? "tooWide" : zoneNow;
   const coach = phase === "ready" && !notice && live.found ? live.coach : null;
@@ -652,7 +659,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   if (settings.demo && coach === "lower") note = { text: t("live.ready", lang) };
   else if (phase === "ready" && zoneNow && zoneTone) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneTone };
   else if (show3d) note = { text: t("demo.view3dHint", lang) };
-  else if (settings.demo) note = { text: t("demo.banner", lang) };
+  else if (settings.demo) note = { text: isSpring ? springT("spring.demoBanner") : t("demo.banner", lang) };
 
   return (
     <main className={`live${show3d ? " live-3d" : ""}`} lang={lang}>
@@ -668,7 +675,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
             <Icon name="back" />
           </button>
         )}
-        {settings.demo && (
+        {settings.demo && !isSpring && (
           <div className="seg" role="group" aria-label={t("demo.viewLabel", lang)}>
             {(["2d", "3d"] as const).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} disabled={!calibrated} onClick={() => setView(v)}>
@@ -737,10 +744,12 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
               {live.swings}/{TARGET_SWINGS}
             </span>
           </div>
-          <div className={`stat${phase === "ready" && zoneTone ? ` stat-${zoneTone}` : ""}`}>
-            <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
-            <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
-          </div>
+          {!isSpring && (
+            <div className={`stat${phase === "ready" && zoneTone ? ` stat-${zoneTone}` : ""}`}>
+              <span className="label">{t(phase === "recording" ? "live.angleNow" : "gauge.label", lang)}</span>
+              <span className="stat-value">{live.angleDeg === null ? "–" : `${live.angleDeg.toFixed(1)}°`}</span>
+            </div>
+          )}
           <div className="stat">
             <span className="label">{t("live.period", lang)}</span>
             <span className="stat-value">{live.periodS === null ? "–" : `${live.periodS.toFixed(2)} s`}</span>

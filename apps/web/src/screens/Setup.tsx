@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { t } from '@airlab/content';
+import { springT, t } from '@airlab/content';
 import type { AiTier, Lang, StringKey } from '@airlab/contracts';
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
 import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
@@ -10,8 +10,8 @@ import { Logo } from '../components/Logo';
 import { Tour, tourSeen } from '../components/Tour';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
-import { LANGS, parseLengthM } from '../state/settings';
-import type { Settings } from '../state/settings';
+import { DEFAULT_MASS_G, LANGS, MASS_MAX_G, MASS_MIN_G, SPRING_MASS_MAX_G, parseLengthM } from '../state/settings';
+import type { Experiment, Settings } from '../state/settings';
 
 type Source = 'camera' | 'demo' | 'video';
 
@@ -65,6 +65,45 @@ function LabScene() {
   );
 }
 
+/** A whole number of grams with − and + buttons; typing is clamped to the range on blur. */
+function GramStepper(p: { label: string; hint: string; value: number; min: number; max: number; step: number; onChange(v: number): void }) {
+  const id = useId();
+  const hintId = useId();
+  const [text, setText] = useState<string | null>(null); // what is being typed; null shows the value
+  const clamp = (v: number) => Math.min(p.max, Math.max(p.min, Math.round(v)));
+  const commit = (v: number) => {
+    p.onChange(clamp(Number.isFinite(v) ? v : p.value));
+    setText(null);
+  };
+  return (
+    <div className="row">
+      <label className="row-label" htmlFor={id}>
+        {p.label}
+        <small id={hintId}>{p.hint}</small>
+      </label>
+      <div className="stepper">
+        <button type="button" aria-label={`${p.label} −${p.step}`} onClick={() => commit(p.value - p.step)}>
+          −
+        </button>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          enterKeyHint="done"
+          value={text ?? String(p.value)}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => text !== null && commit(text.trim() === '' ? NaN : Number(text.trim()))}
+          aria-describedby={hintId}
+        />
+        <button type="button" aria-label={`${p.label} +${p.step}`} onClick={() => commit(p.value + p.step)}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Props) {
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
   const [lang, setLang] = useState<Lang>(initial.lang ?? 'en');
@@ -81,6 +120,11 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
   const angleId = useId();
   const angleHintId = useId();
   const demo = source === 'demo';
+  const [experiment, setExperiment] = useState<Experiment>(initial.experiment ?? 'pendulum');
+  const [massG, setMassG] = useState(initial.massG ?? DEFAULT_MASS_G);
+  const [springMassG, setSpringMassG] = useState(initial.springMassG ?? 0);
+  const spring = experiment === 'spring';
+  const springSettings = { experiment, massG, springMassG } as const;
 
   /** The stepper moves the typed length by 1 cm, starting from 1.00 m when the box is empty. */
   function nudge(deltaM: number) {
@@ -93,6 +137,12 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (spring) {
+      const lengthM = parseLengthM(lengthText) ?? 1;
+      if (source === 'video') fileRef.current?.click();
+      else onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) });
+      return;
+    }
     if (demo) {
       onContinue({ lengthM: DEMO_LENGTH_M, lang, demo: demoDeg > WIDE_RELEASE_DEG ? 'wide' : 'careful', demoDeg });
       return;
@@ -111,7 +161,8 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
     const file = ev.currentTarget.files?.[0];
     ev.currentTarget.value = '';
     const lengthM = parseLengthM(lengthText);
-    if (file && lengthM !== null) onContinue({ lengthM, lang }, file);
+    if (file && spring) onContinue({ lengthM: lengthM ?? 1, lang, ...springSettings }, file);
+    else if (file && lengthM !== null) onContinue({ lengthM, lang }, file);
   }
 
   return (
@@ -144,10 +195,29 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
 
         <div className="lab-spacer">
           <LabScene />
-          <p className="hint">{t(demo ? 'demo.hint' : 'setup.placementHint', lang)}</p>
+          <p className="hint">{spring ? springT('spring.labHint') : t(demo ? 'demo.hint' : 'setup.placementHint', lang)}</p>
         </div>
 
         <section className="sheet">
+          <fieldset className="field-stack">
+            <legend className="label">{springT('exp.label')}</legend>
+            <div className="seg">
+              {(['pendulum', 'spring'] as const).map((x) => (
+                <label key={x}>
+                  <input type="radio" name="experiment" value={x} checked={experiment === x} onChange={() => setExperiment(x)} />
+                  {springT(x === 'pendulum' ? 'exp.pendulum' : 'exp.spring')}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {spring ? (
+            <>
+              <GramStepper label={springT('spring.mass')} hint={springT('spring.massHint')} value={massG} min={MASS_MIN_G} max={MASS_MAX_G} step={10} onChange={setMassG} />
+              <GramStepper label={springT('spring.springMass')} hint={springT('spring.springMassHint')} value={springMassG} min={0} max={SPRING_MASS_MAX_G} step={5} onChange={setSpringMassG} />
+            </>
+          ) : (
+          <>
           <div className="row">
             <label className="row-label" htmlFor={lengthId}>
               {t('setup.lengthLabel', lang)}
@@ -184,6 +254,8 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
               {t('setup.lengthError', lang)}
             </p>
           )}
+          </>
+          )}
 
           <fieldset className="field-stack">
             <legend className="label">{t('setup.languageLabel', lang)}</legend>
@@ -209,7 +281,7 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
             </div>
           </fieldset>
 
-          {demo && (
+          {demo && !spring && (
             <div className="field-stack">
               <div className="angle-row">
                 <label className="row-label" htmlFor={angleId}>
@@ -238,9 +310,11 @@ export function Setup({ initial, onContinue, onSettings, onGraph, aiPref }: Prop
           )}
         </section>
 
-        <button type="button" className="link-btn graph-open" onClick={onGraph}>
-          {t('graph.open', lang)}
-        </button>
+        {!spring && (
+          <button type="button" className="link-btn graph-open" onClick={onGraph}>
+            {t('graph.open', lang)}
+          </button>
+        )}
 
         <input ref={fileRef} type="file" accept="video/mp4" hidden onChange={onPickVideo} />
         <div className="dock">

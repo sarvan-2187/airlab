@@ -34,7 +34,11 @@ export type FrameRun = {
   push(frame: Frame, mediaTimeS: number): boolean;
 };
 
-export function createFrameRun(width: number, height: number): FrameRun {
+/**
+ * mode 'spring': the bob moves up and down under the pivot, so swings are
+ * counted from its distance to the pivot about the mean so far, not from the angle.
+ */
+export function createFrameRun(width: number, height: number, mode: 'pendulum' | 'spring' = 'pendulum'): FrameRun {
   const tracker = createTracker(width, height);
   let pivot: Point | null = null;
   let target: Hsv | null = null;
@@ -49,6 +53,8 @@ export function createFrameRun(width: number, height: number): FrameRun {
   let counter = createSwingCounter();
   let swings = 0;
   let periodS: number | null = null;
+  let rSum = 0;
+  let rCount = 0;
 
   return {
     get pivot() { return pivot; },
@@ -81,6 +87,7 @@ export function createFrameRun(width: number, height: number): FrameRun {
       counter = createSwingCounter();
       swings = 0;
       periodS = null;
+      rSum = rCount = 0;
       startT = null;
       lastT = -Infinity;
       recording = true;
@@ -116,7 +123,13 @@ export function createFrameRun(width: number, height: number): FrameRun {
       // A lost frame keeps the last known position so the JSON stays numeric; found = false marks it.
       const pos = last ?? pivot;
       samples.push({ t, x: pos.x, y: pos.y, found: hit !== null });
-      if (hit) ({ swings, periodS } = counter.push(t, Math.atan2(hit.x - pivot.x, hit.y - pivot.y)));
+      if (hit && mode === 'spring') {
+        // Distance from the pivot about its mean so far, scaled to a small "angle" so the swing counter's gates apply.
+        const r = Math.hypot(hit.x - pivot.x, hit.y - pivot.y);
+        rSum += r;
+        rCount++;
+        ({ swings, periodS } = counter.push(t, (r - rSum / rCount) / Math.max(1, rSum / rCount)));
+      } else if (hit) ({ swings, periodS } = counter.push(t, Math.atan2(hit.x - pivot.x, hit.y - pivot.y)));
       return swings >= TARGET_SWINGS || t >= MAX_RUN_S;
     },
   };

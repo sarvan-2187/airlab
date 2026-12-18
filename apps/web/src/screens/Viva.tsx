@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { t, vivaFor } from '@airlab/content';
+import { springVivaFor, t, vivaFor } from '@airlab/content';
+import type { SpringVivaKey } from '@airlab/content';
 import { speak } from '@airlab/ai';
 import type { Lang, MistakeId } from '@airlab/contracts';
 import { Band } from '../components/Band';
@@ -10,16 +11,18 @@ import { LANGS } from '../state/settings';
 type Props = {
   lang: Lang;
   mistake: MistakeId | 'none';
+  /** A spring run: its own question bank, keyed by the spring's main mistake. */
+  spring?: SpringVivaKey;
   onDone(): void;
   onBack(): void;
 };
 
 type Voice = 'idle' | 'speaking' | 'missing';
 
-export function Viva({ lang: runLang, mistake, onDone, onBack }: Props) {
+export function Viva({ lang: runLang, mistake, spring, onDone, onBack }: Props) {
   // The student can switch the viva language here without going back to the Lab.
   const [lang, setLang] = useState<Lang>(runLang);
-  const questions = useMemo(() => vivaFor(mistake, lang), [mistake, lang]);
+  const questions = useMemo(() => (spring ? springVivaFor(spring, lang) : vivaFor(mistake, lang)), [mistake, spring, lang]);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [voice, setVoice] = useState<Voice>('idle');
