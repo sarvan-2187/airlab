@@ -219,7 +219,8 @@
 .dock .btn-secondary { border: 0; background: var(--g-fill); box-shadow: var(--g-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 /* With buttons docked above the bar, the page fades out fully behind them,
    so text scrolling under the buttons never shows between or through them. */
-:root:has(.dock) .tabbar::before {
+/* Not on the home screen: .lab isolates its own stacking, so its dock sits under the bar and the fade would hide it. */
+:root:has(.dock):not(:has(.lab .dock)) .tabbar::before {
   top: -112px; opacity: 1; background: linear-gradient(transparent, var(--paper) 34px);
   -webkit-mask: none; mask: none;
 }
