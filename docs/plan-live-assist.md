@@ -78,6 +78,15 @@ The demo draws its pendulum into the same frame the tracker reads, so the featur
 
 Screenshots for the README and the deck come from the demo (`?demo=wide` and the calm demo), in Simple and Detailed, light and dark, at 390 px.
 
+### 2.7 Digital twin screens (added after the first review)
+
+- **Replay** (from a Replay button on the result chart): your bob and a dashed ideal bob swing from one pivot, at 4× or 1×, with a time slider and "Behind the ideal by 0.52 s" growing to 0.76 s.
+- **What if?**: a release-angle slider from 2° to 60° that shows the period, the g that 4π²L/T² would give, and how far low it is, on the error-against-angle curve with the 10° band.
+- Not live during the swing: the gap grows only 0.08 s a swing, too small to see while recording. A ghost bob there would only distract.
+- Everything on these screens is the physics package's formulas (T₀ = 2π√(L / 9.78), AGM). The AI writes none of it.
+
+Also drawn: all checks passing, bob lost (red dot, banner, wider search box, a gap in the curve), demo mode, and the spring.
+
 ## 3. Critical points and risks
 
 1. **Thresholds are guesses.** Light level 55, 48 stray pixels and 3°/s are not tuned. Tune them on the OPPO with the Dec 17 clips before the demo, or the checks will cry wolf.
