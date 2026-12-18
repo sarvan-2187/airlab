@@ -3,6 +3,7 @@ import { explanationTemplate, spokenFeedback, t, workingNarration, workingSteps 
 import { createExplainer, speak } from '@airlab/ai';
 import type { AiTier, Lang, Mistake, RunResult } from '@airlab/contracts';
 import { Band } from '../components/Band';
+import { BeforeAfter } from '../components/BeforeAfter';
 import { Icon } from '../components/Icon';
 import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
@@ -12,7 +13,7 @@ import { StepStrip } from '../components/StepStrip';
 import { tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
-import { plusMinus, signed } from '../state/format';
+import { plusMinus } from '../state/format';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -72,43 +73,6 @@ function useExplanation(result: RunResult, lang: Lang, pref: AiPref): Explanatio
     };
   }, [result, lang, pref]);
   return exp;
-}
-
-/** Last run next to this one: the reattempt step of the loop, in numbers. */
-function Compare({ before, after, lang }: { before: RunResult; after: RunResult; lang: Lang }) {
-  const rows: [string, string, string][] = [
-    [t('result.releaseAngle', lang), `${before.theta0Deg.toFixed(1)}°`, `${after.theta0Deg.toFixed(1)}°`],
-    [t('result.gMeasured', lang), before.gMeasured.toFixed(2), after.gMeasured.toFixed(2)],
-    [t('compare.correction', lang), signed(before.gCorrected - before.gMeasured), signed(after.gCorrected - after.gMeasured)],
-    [t('result.gCorrected', lang), before.gCorrected.toFixed(2), after.gCorrected.toFixed(2)],
-  ];
-  return (
-    <section className="scard">
-      <h2 className="card-title">{t('compare.title', lang)}</h2>
-      <table className="cmp">
-        <thead>
-          <tr>
-            <td />
-            <th scope="col">{t('compare.last', lang)}</th>
-            <th scope="col">{t('compare.this', lang)}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, a, b], i) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              <td>{a}</td>
-              <td>
-                {b}
-                {i > 0 && <>&nbsp;m/s²</>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="text-muted">{t('compare.note', lang)}</p>
-    </section>
-  );
 }
 
 /** The main mistake, why it moved g, and the next step: read aloud in the student's language. */
@@ -209,6 +173,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
       <h1 className="screen-title">{t('result.title', lang)}</h1>
       <StepStrip lang={lang} step="result" onPick={(s) => (s === 'viva' ? onViva() : onRecord())} />
       {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
+      {previous && <BeforeAfter last={previous.result} now={result} lang={lang} />}
 
       <section className="gcard" aria-label={t('result.gCorrected', lang)}>
         <div className="hero-top">
@@ -278,9 +243,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
         />
       )}
 
-      {previous && previous.result.cycles > 0 && ok && <Compare before={previous.result} after={result} lang={lang} />}
-
-      <button type="button" className="scard line-link" onClick={onGraph}>
+            <button type="button" className="scard line-link" onClick={onGraph}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
           <path d="M4 19h16M4 19V5M7.5 15l4-4 3 3 5-6" />
         </svg>

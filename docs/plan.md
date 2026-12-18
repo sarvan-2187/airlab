@@ -278,7 +278,7 @@ Added to the prototype on Dec 17. Requirements: `docs/PRD.md` section 6.7. Promp
 
 - [x] **C-6 Coach before release.** N1 and N2. Done when: the arc turns red above 10° and the line is heard in all four languages on the phone.
   Dec 18: heard on a vivo V29e (USB, stand-in bob): "lower" and "ready" in en, hi, te, ta, silent at Start. Not yet tried with the real camera; hi, te, ta wording still needs native review.
-- [ ] **C-7 Before and after card.** N3 and N4. Done when: tests cover fixed, not fixed, a new mistake and no full swing.
+- [x] **C-7 Before and after card.** N3 and N4. Done when: tests cover fixed, not fixed, a new mistake and no full swing.
 - [ ] **C-8 Live angle curve.** N9. Done when: tracking stays under 10 ms a frame on the phone with the curve on.
 
 ### Account B
