@@ -22,12 +22,14 @@ type Props = {
   /** The interpretation the student wrote before, if any. */
   note: string;
   onNote(text: string): void;
+  /** What to think about in the interpretation; the pendulum's hint talks about g. */
+  hint: string;
 };
 
 const SAVE_DELAY_MS = 400;
 
 /** The practical record in the lab manual's order (give it key={run id}, so a new run starts a fresh note). Headings follow the student's language; the student writes the interpretation. */
-export function RecordPage({ lang, content, note: initial, onNote }: Props) {
+export function RecordPage({ lang, content, note: initial, onNote, hint }: Props) {
   const [note, setNote] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const noteId = useId();
@@ -122,7 +124,7 @@ export function RecordPage({ lang, content, note: initial, onNote }: Props) {
             <label htmlFor={noteId}>{recordT('record.interpretation', lang)}</label>
           </h2>
           <p id={hintId} className="text-muted no-print">
-            {recordT('record.interpretationHint', lang)}
+            {hint}
           </p>
           <textarea id={noteId} className="note-box no-print" aria-describedby={hintId} rows={4} value={note} onChange={(e) => change(e.target.value)} />
           <p className="print-only print-note">{note}</p>

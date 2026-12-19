@@ -15,6 +15,7 @@ const EN = {
   'lab.devBanner': 'Developer view (?dev=1): experiments still in progress are shown.',
   'lab.lastRun': 'Last run',
   'lab.mistake': 'Mistake found',
+  'lab.again': 'Try again',
   'lab.back': 'Back to the Lab',
   'lab.loading': 'Opening the experiment…',
   'lab.loadError': 'This experiment did not open. Go back and try again.',
