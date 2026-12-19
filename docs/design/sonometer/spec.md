@@ -58,7 +58,7 @@ All limits here are starting values, marked `// tune`, until the phone test.
 | `too_few_lengths` | fewer than 5 different lengths | number of lengths | strong |
 | `octave_jump` | n × l is within 5% of 2, 3 or ½ times the median | the ratio | strong |
 | `outlier_length` | n × l differs from the median by more than 5%, and rule 3 did not mark it | difference % | warn |
-| `narrow_range` | longest used length is less than 1.6 times the shortest | the ratio | warn |
+| `narrow_range` | longest length measured is less than 1.6 times the shortest | the ratio | warn |
 | `tension_drift` | n × l changes by more than 3% from first to last reading, steadily (correlation 0.8 or more), and more closely with order than with length | change % | warn |
 
 Two additions to S-1:
