@@ -14,7 +14,7 @@ Each task: write the test, see it fail, make it pass, run `npm run typecheck`, `
 - [ ] 7. App Capture: two-mark + ball taps (`sensors/tapPoints.ts`), `startFrames`, `createTracker`, live path, speed, steady band, 3 drops, lost-ball state.
 - [ ] 8. App Result: `ResultHero`, `MistakeCard`, distance-time graph with the steady band, per-ball table, `WorkingSteps`, Going further. Save with `saveExpRun`.
 - [ ] 9. Reel, Viva (`VivaRunner`), Record (`RecordPage`, TN layout).
-- [ ] 10. Demo: synthetic frames from `simulateDrop` through the real tracker; sliders and 5 toggles.
+- [x] 10. Demo: synthetic frames from `simulateDrop` through the real tracker; sliders and 5 toggles.
 - [ ] 11. Error states: camera blocked, ball lost, camera too slow, offline.
 - [ ] 12. Ship gate (experiment-standard Phase 6), then `ready: true`.
 

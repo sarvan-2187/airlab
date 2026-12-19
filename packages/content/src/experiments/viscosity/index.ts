@@ -88,11 +88,12 @@ const words = {
 type Key = keyof typeof words;
 const ui = {
   title: 'Viscosity', unit: 'Pa s', formula: 'η = 2r²(ρ − σ)g / (9v)',
-  inputLabel: 'Viscosity', inputUnit: 'Pa s', inputHint: 'Enter a positive value.', addRow:'Add reading',
-  demo:'Try the demo', analyse:'Work it out', resultLabel:'Viscosity',
-  'working.mean':'Mean', 'working.error':'Standard error', 'too_few.title':'Too few measurements',
-  'too_few.advice':'Repeat the drop.', apparatus:'Jar, liquid, glass bead, thermometer, ruler, phone',
-  resultStub:'Record the mean.', precaution1:'Release gently.', error1:'A bubble changes the speed.',
+  demo:'Try the demo', analyse:'Work it out', run:'Drop the balls', change:'Change the demo',
+  big:'Use a 6 mm painted steel ball', narrow:'Use a 2.5 cm jar', top:'Time from the surface',
+  dim:'Dim the light', oneBubble:'Leave a bubble on the last ball', drops:'Drops',
+  simulation:'Set the liquid viscosity and bead size. The camera stays off.', simulated:'Simulated liquid',
+  tryMistake:'Try a mistake', target:'Set viscosity', bead:'Ball diameter', jarWidth:'Inside diameter of jar',
+  size:'mm', cm:'cm', seconds:'s', velocity:'m/s', densityUnit:'kg/m³', degrees:'°C',
 };
 export type ViscosityKey = Key | keyof typeof ui;
 export const keys = Object.keys({...words,...ui}) as ViscosityKey[];

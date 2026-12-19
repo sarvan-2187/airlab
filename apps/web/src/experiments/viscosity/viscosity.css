@@ -1,0 +1,4 @@
+.visc label {display:block; margin-block:8px; font-weight:600}
+.visc input[type=range] {display:block; width:100%; min-height:48px; margin:0}
+.visc .choice {display:flex; align-items:center; gap:12px; min-height:48px; margin:0}
+.visc input[type=checkbox] {width:21px; height:21px; flex-shrink:0}
