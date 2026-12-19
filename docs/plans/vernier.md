@@ -19,6 +19,12 @@ Open the Lab with `?dev=1` and choose **Vernier calipers**. This build covers ex
 - The canvas projects solid parts on the device and redraws only on input. Rotation is bounded so the scale stays visible. There are no external models or dependencies. The drawings illustrate the mechanism and are not life size.
 - On main at `b50265d`, typecheck, lint, 845 tests (including 3 new camera tests), the production build and both phone flows passed. The production app reopened offline at 320 px in both themes. The cylinder, rotation, jaw stop and SVG view all worked. The Vernier chunk is 23.67 kB gzipped plus 1.23 kB of CSS. Physical devices and native-language review remain open.
 
+## Instrument feedback
+
+- In both 2D and 3D, the slider requests a short tick on movement and a stronger one on reaching a whole millimetre or the open limit. First contact gives one firm tap, including **Close jaws**. Holding against the object, rotation, switching views and reviewing results are silent.
+- The [Vibration switch](../design/vernier/haptics.png) under the magnified scale saves the instrument preference on this device. Its initial value follows the swing vibration setting and starts off with reduced motion. It does not change swing settings. Without a vibration API the switch is hidden. A green outline and the contact sentence stay available.
+- With haptics, 849 tests pass. The Vernier chunk is 24.24 kB gzipped plus 1.33 kB of CSS. Four additional tests cover the pulse choices, fast drags, jitter and rejected requests. The browser test records requests, checks mute and exercises both views. Browser emulation cannot test the motor.
+
 ## Earlier verification
 
 - The scaffold passed 794 existing tests before implementation. The first five steps passed 830 tests, including 23 Vernier physics tests and 13 Vernier content and reel tests. All four checks passed before each commit. The initial two steps exercised the scaffold's demo and manual paths. Both finished modes were checked from step 4.
@@ -37,6 +43,8 @@ Open the Lab with `?dev=1` and choose **Vernier calipers**. This build covers ex
 - Beaker measurements, volume, density, camera capture and cross-experiment selection are outside this cut. The ship flag remains off.
 
 ## Requests for Sarvan
+
+- Check tactile strength in the target phone browser and Android app. The app manifest has no explicit vibration permission. If the packaged WebView needs native support, handle that in the shared Android project. Confirm that the ratchet and contact taps feel distinct before release.
 
 - Check a real caliper on Android and have native speakers review the four translations before enabling the card. Keep the Lab description focused on diameter for this cut.
 - Handle the shared README, plan tick and any move to `docs/media/` when shipping. Screenshots here stay within the assigned folders.

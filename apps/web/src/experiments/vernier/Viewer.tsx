@@ -101,7 +101,7 @@ export function Viewer({ round, gapMm, closed, shape, move }: Props) {
           onLostPointerCapture={() => { drag.current = null; }}
         />
       )}
-      <p className="text-muted" aria-live="polite">
+      <p className="text-muted" aria-live="polite" data-contact={sliding && gapMm === round.diameterMm}>
         {t(closed ? 'zeroHint' : sliding && gapMm !== round.diameterMm ? flat ? 'drag' : 'drag3d' : 'touching')}
         {!flat && (!sliding || gapMm === round.diameterMm) && ' ' + t('orbitHint')}
       </p>

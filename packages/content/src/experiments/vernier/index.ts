@@ -31,6 +31,7 @@ const ui = {
   grip: 'Move the sliding jaw', touching: 'Jaws in contact. Read the scale.',
   drag: 'Slide the right jaw left until it touches the object. You can also use the arrow keys.',
   closed: 'Closed jaws', object: 'With the sphere', zoom: 'Magnified scale', match: 'Matching line',
+  vibration: 'Vibration', vibrationHint: 'Feel the marks and a firm tap when the jaws touch.',
   demoTools: 'Try a mistake',
   sphere: 'Sphere', cylinder: 'Cylinder', withCylinder: 'With the cylinder',
   view: 'Instrument view', view2d: '2D', view3d: '3D', turnLeft: 'Turn left', turnRight: 'Turn right',

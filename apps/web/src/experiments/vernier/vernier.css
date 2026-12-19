@@ -69,3 +69,11 @@
   .vernier .scard:has(.v-view) { padding-inline: 10px; }
   .vernier .scard:has(.v-view) .seg button { font-size: 12px; }
 }
+
+.vernier .v-vibration .switch { min-height: 32px; }
+.vernier .v-vibration { min-height: 56px; }
+.v-view p[data-contact="true"] { color: var(--ok); }
+.v-sticky[data-contact="true"] .v-zoom { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
+@media (prefers-reduced-motion: no-preference) {
+  .v-sticky .v-zoom { transition: border-color .14s, box-shadow .14s; }
+}

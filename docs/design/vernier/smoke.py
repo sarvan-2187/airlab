@@ -56,7 +56,9 @@ def practice(page, theme):
     if theme == 'light':
         page.get_by_text('Sphere', exact=True).click()
     assert jaw.get_attribute('aria-valuenow') == '20'
+    assert page.evaluate('window.pulses') == []
     jaw.press('ArrowLeft')
+    assert page.evaluate('window.pulses') == [8]
     assert jaw.get_attribute('aria-valuenow') == '19.9'
     jaw.press('ArrowRight')
     assert jaw.get_attribute('aria-valuenow') == '20'
@@ -67,10 +69,12 @@ def practice(page, theme):
     page.mouse.move(box['x'] + 2, y, steps=12)
     page.mouse.up()
     page.get_by_text('Jaws in contact.', exact=False).wait_for(timeout=3000)
+    assert page.evaluate('window.pulses.filter(x => x === 28).length') == 1
     stopped = jaw.get_attribute('aria-valuenow')
     page.get_by_text('2D', exact=True).click()
     drawing = page.locator('svg[role=slider]')
     assert drawing.get_attribute('aria-valuenow') == stopped
+    page.wait_for_timeout(160)
     drawing.press('End')
     assert drawing.get_attribute('aria-valuenow') == '20'
     box = drawing.bounding_box()
@@ -80,6 +84,7 @@ def practice(page, theme):
     page.mouse.move(box['x'] + 2, y, steps=12)
     page.mouse.up()
     assert drawing.get_attribute('aria-valuenow') == stopped
+    assert page.evaluate('window.pulses.filter(x => x === 28).length') == 2
     page.get_by_text('3D', exact=True).click()
     assert jaw.get_attribute('aria-valuenow') == stopped
     main, match = scale(page)
@@ -90,6 +95,14 @@ def practice(page, theme):
     if '--screenshots' in sys.argv:
         jaw.evaluate('el => el.blur()')
         page.screenshot(path=Path(__file__).with_name(f'practice-{theme}.png'))
+    switch = page.get_by_role('switch', name='Vibration')
+    switch.uncheck()
+    page.evaluate('window.pulses = []')
+    jaw.press('End')
+    page.get_by_text('Close jaws', exact=True).click()
+    assert page.evaluate('window.pulses') == []
+    switch.check()
+    assert page.evaluate('window.pulses') == [12]
     for label, value in [('MSR (mm)', main), ('VSC', match), ('Corrected diameter (mm)', answer)]:
         page.get_by_label(label, exact=True).fill(str(value))
     page.locator('.dock button').click()
@@ -149,6 +162,12 @@ if __name__ == '__main__':
         for theme in ['light', 'dark']:
             page = browser.new_page(ignore_https_errors=True, color_scheme=theme,
                                     viewport={'width': 390, 'height': 930})
+            # Capture vibration requests, independent of the test computer's hardware.
+            page.add_init_script("""window.pulses = [];
+                Object.defineProperty(navigator, 'vibrate', {value: pattern => {
+                    window.pulses.push(pattern);
+                    return true;
+                }});""")
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)

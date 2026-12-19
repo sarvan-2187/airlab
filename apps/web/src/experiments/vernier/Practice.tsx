@@ -11,6 +11,7 @@ import type { Shape } from './camera';
 import { Loupe } from './Instrument';
 import { newRound } from './demo';
 import { mm } from './format';
+import { useJawFeedback } from './haptics';
 
 type Props = {
   lang: Lang;
@@ -24,6 +25,11 @@ export function Practice({ lang, back, finish, watch }: Props) {
   const [shape, setShape] = useState<Shape>('sphere');
   const [closed, setClosed] = useState(true);
   const [gapMm, setGap] = useState(maxGapMm);
+  const feedback = useJawFeedback();
+  function move(nextMm: number) {
+    feedback.motion?.(gapMm, nextMm, round.diameterMm);
+    setGap(nextMm);
+  }
   const [zero, setZero] = useState('');
   const [msr, setMsr] = useState('');
   const [vsc, setVsc] = useState('');
@@ -46,7 +52,7 @@ export function Practice({ lang, back, finish, watch }: Props) {
   const dock = closed
     ? <button className="btn btn-primary" onClick={() => inspect(false)}>{t(shape === 'sphere' ? 'object' : 'withCylinder')}</button>
     : !contact
-      ? <button className="btn btn-primary" onClick={() => setGap(round.diameterMm)}>{t('close')}</button>
+      ? <button className="btn btn-primary" onClick={() => move(round.diameterMm)}>{t('close')}</button>
       : <button className="btn btn-primary" disabled={!entry} onClick={() => entry && finish(practiceAttempt(round, entry), shape)}>{t('practiceCheck')}</button>;
   return (
     <ExpScreen lang={lang} title={t('practice')} topLine={t('demoNote')} onBack={back} dock={dock}>
@@ -57,14 +63,21 @@ export function Practice({ lang, back, finish, watch }: Props) {
             <button key={kind} aria-pressed={!closed && shape === kind} onClick={() => inspect(false, kind)}>{t(kind)}</button>
           ))}
         </div>
-        <Viewer round={round} gapMm={gapMm} closed={closed} shape={shape} move={setGap} />
-        <div className="v-sticky">
+        <Viewer round={round} gapMm={gapMm} closed={closed} shape={shape} move={move} />
+        <div className="v-sticky" data-contact={!closed && contact}>
           <div className="card-head">
             <strong>{t('zoom')}</strong>
             <span className="num">{t('lc')} · {mm(practiceLcMm, 1)}</span>
           </div>
           <Loupe gapMm={closed ? 0 : gapMm} zeroErrorMm={round.zeroErrorMm} />
         </div>
+        {feedback.supported && (
+          <label className="set-row set-toggle v-vibration">
+            <span>{t('vibration')}<small>{t('vibrationHint')}</small></span>
+            <input type="checkbox" className="switch" role="switch" aria-label={t('vibration')}
+              checked={feedback.enabled} onChange={e => feedback.change(e.currentTarget.checked)} />
+          </label>
+        )}
         {closed && <p className="text-muted">{t('closedGuide')}</p>}
         <SignedInput value={zero} onChange={setZero} invalid={!!zero && !z.ok} />
         {!!zero && !z.ok && <span className="field-error">{t('signedRange')}</span>}
