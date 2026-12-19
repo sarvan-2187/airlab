@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { SONOMETER_EN, SONOMETER_LOCAL_KEYS, SONOMETER_RULES, sonometerAgent, sonometerT, sonometerVivaFor } from '../src/experiments/sonometer/index';
-import type { SonometerKey } from '../src/experiments/sonometer/index';
 
 const clean = (s: string) => {
   expect(s.trim()).toBe(s);
@@ -45,7 +44,32 @@ describe('sonometer words', () => {
     expect(sonometerAgent.apparatus('en').every((a) => a.home)).toBe(true);
   });
 
-  it('has every gap in the local strings filled by name', () => {
-    for (const k of SONOMETER_LOCAL_KEYS) expect(slots(SONOMETER_EN[k as SonometerKey])).toEqual(slots(sonometerT(k, 'en')));
+  const SCRIPT = { hi: /[\u0900-\u097f]/, te: /[\u0c00-\u0c7f]/, ta: /[\u0b80-\u0bff]/, kn: /[\u0c80-\u0cff]/ };
+  const FORMULA_ONLY = ['w.formulaLine'];
+
+  it.each(['hi', 'te', 'ta', 'kn'] as const)('has every spoken and record line in %s, with the same gaps', (lang) => {
+    for (const k of SONOMETER_LOCAL_KEYS) {
+      const s = sonometerT(k, lang);
+      clean(s);
+      expect(slots(s), k).toEqual(slots(sonometerT(k)));
+      if (!FORMULA_ONLY.includes(k)) expect(s, k).toMatch(SCRIPT[lang]);
+      // Numbers must survive translation: 5 lengths, 60 cm, 25 cm.
+      const nums = (x: string) => (x.replace(/\{\w+\}/g, '').match(/\d+/g) ?? []).filter((n) => Number(n) > 2).sort();
+      expect(nums(s), k).toEqual(nums(sonometerT(k)));
+    }
+    expect(sonometerT('apparatus', lang).split(', ')).toHaveLength(5);
+  });
+
+  it.each(['hi', 'te', 'ta', 'kn'] as const)('asks the same viva in %s', (lang) => {
+    for (const key of ['none', ...SONOMETER_RULES]) {
+      const en = sonometerVivaFor(key, 'en');
+      const qs = sonometerVivaFor(key, lang);
+      expect(qs.map((q) => [q.lang, q.correct, q.id])).toEqual(en.map((q) => [lang, q.correct, q.id]));
+      qs.forEach((q) => {
+        [q.question, q.reason, ...q.options].forEach(clean);
+        expect(q.question).toMatch(SCRIPT[lang]);
+        expect(new Set(q.options).size).toBe(3);
+      });
+    }
   });
 });
