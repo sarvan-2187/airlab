@@ -2,3 +2,5 @@
 .visc input[type=range] {display:block; width:100%; min-height:48px; margin:0}
 .visc .choice {display:flex; align-items:center; gap:12px; min-height:48px; margin:0}
 .visc input[type=checkbox] {width:21px; height:21px; flex-shrink:0}
+.vis-pair {display:grid;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vis-pair .input, .vis-pair label {min-width:0; width:100%}

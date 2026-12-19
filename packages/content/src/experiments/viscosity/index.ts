@@ -87,6 +87,15 @@ const words = {
 } as const;
 type Key = keyof typeof words;
 const ui = {
+  start:'Set up camera', check:'Before you drop', glass:'Coloured glass', custom:'Enter density',
+  material:'Ball material', liquid:'Liquid', honey:'Honey', castor:'Castor oil', glycerine:'Glycerine',
+  purity:'Glycerine purity (%)', predict:'Expected speed', ratio:'Jar width ÷ ball diameter',
+  invalid:'Check the ranges. The ball must be denser than the liquid.',
+  steelTip:'Paint the ball or wrap it in coloured tape. Measure it again afterwards.',
+  phone:'Stand the phone upright, level with the jar. Show about 15 cm of liquid. Keep the top 5 cm out of view. Place a ruler beside the jar.',
+  lang:'Coach and viva language', noRef:'No table value for these conditions. You can still measure the speed.',
+  capture:'Track the ball', ranges:'Ball 1 to 8 mm. Jar 1 to 20 cm. Temperature 10 to 40 °C. Purity 90 to 100%. Ball density 1000 to 20000 kg/m³.',
+  languageNames:'English|हिन्दी|తెలుగు|தமிழ்|ಕನ್ನಡ',
   title: 'Viscosity', unit: 'Pa s', formula: 'η = 2r²(ρ − σ)g / (9v)',
   demo:'Try the demo', analyse:'Work it out', run:'Drop the balls', change:'Change the demo',
   big:'Use a 6 mm painted steel ball', narrow:'Use a 2.5 cm jar', top:'Time from the surface',

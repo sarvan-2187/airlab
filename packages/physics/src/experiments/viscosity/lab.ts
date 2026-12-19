@@ -1,4 +1,4 @@
-import { analyseDrops, G, RULES, simulateDrop, stokesEta, type DropSample } from './drops';
+import { analyseDrops, reynolds, G, RULES, simulateDrop, stokesEta, type DropSample } from './drops';
 import { tableEta, type Liquid } from './table';
 
 export type Setup = {
@@ -42,3 +42,18 @@ export function measure(setup:Setup,drops:DropSample[][],target?:number){
     rows:r.rows.map(row=>({...row,seconds:row.steady ? row.steady.end-row.steady.start:0}))};
 }
 export type Measurement=ReturnType<typeof measure>;
+
+export const materials={glass:defaults.ballDensity,steel:7850};
+export const liquids={glycerine:defaults.liquidDensity,castor:960,honey:1420};
+
+export function preflight(s:Setup){
+  const valid=s.diameterM>=.001 && s.diameterM<=.008 && s.jarDiameterM>=.01 && s.jarDiameterM<=.2
+    && s.ballDensity>=1000 && s.ballDensity<=20000 && s.liquidDensity>0 && s.liquidDensity<s.ballDensity
+    && s.tempC>=10 && s.tempC<=40 && (s.liquid!=='glycerine'||(s.purityPct>=90 && s.purityPct<=100));
+  const eta=valid?tableEta(s.liquid,s.purityPct,s.tempC):null;
+  const radiusM=s.diameterM/2;
+  const speed=eta ? stokesEta(radiusM,s.ballDensity,s.liquidDensity,1)/eta:null;
+  const re=eta && speed ? reynolds(s.liquidDensity,speed,s.diameterM,eta):null;
+  const ratio=s.jarDiameterM/s.diameterM;
+  return {valid,eta,speed,re,radiusM,ratio,fast:re!==null && re>RULES.maxReynolds,narrow:ratio<RULES.minJarRatio};
+}
