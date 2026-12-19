@@ -33,7 +33,7 @@ function figure(m: TubeMistake): string {
     case 'wrong_harmonic':
       return T('fig.times', 'en', { x: m.value.toFixed(1) });
     case 'end_correction_odd':
-      return T('fig.end', 'en', { x: minus(m.value.toFixed(1)) });
+      return T('fig.end', 'en', { x: minus(m.value.toFixed(2)) });
     case 'v_off':
       return T('fig.percent', 'en', { x: signed(m.value, 1) });
   }
@@ -72,7 +72,7 @@ export function working(r: TubeResult, run: TubeRun, s: TubeSetup, lang: Lang): 
     out.push(line('w.speed', `v = 2 f (ℓ₂ − ℓ₁) = 2 × ${f} × (${metres(r.l2)} − ${metres(r.l1)})`));
     out.push(line('w.result', `v = ${whole(r.v)} ± ${errText(r)} m/s`));
   }
-  out.push(line('w.expected', `331 + 0.6 × ${t} = ${whole(r.expectedV)} m/s. ${T('w.diff', lang)} ${signed(r.diffPercent, 1)}%`, { t }));
+  out.push(line('w.expected', `331 + 0.6 × ${t} = ${whole(r.expectedV)} m/s. ${T('w.diff', lang)}\u00a0${signed(r.diffPercent, 1)}%`, { t }));
   if (r.endM !== null) out.push(line('w.end', `e = (ℓ₂ − 3 ℓ₁) ÷ 2 = ${minus((r.endM * 100).toFixed(2))} cm, ${T('w.endExpected', lang, { e: cm(r.expectedEndM) })}`));
   return out;
 }
