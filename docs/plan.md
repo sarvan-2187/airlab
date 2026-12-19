@@ -42,7 +42,7 @@ Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id
 | --- | --- | --- | --- |
 | done | `pendulum` | built | ready |
 | done | `spring` | built | ready |
-| S-1 | `sonometer` | Santhosh | [ ] |
+| S-1 | `sonometer` | Santhosh | [x] live Dec 19; pluck sounds pass on the phone, not yet tried on a real wire |
 | S-2 | `ohms-law` | Santhosh | [ ] |
 | S-3 | `resonance-tube` | Santhosh | [ ] |
 | R-1 | `viscosity` | Rohith | [ ] |
