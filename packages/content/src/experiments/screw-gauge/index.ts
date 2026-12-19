@@ -737,3 +737,125 @@ export const screwGaugeAgent: AgentHooks<AgentResult> = {
   theory: (lang) => THEORY.map((c) => ({ id: c.id, title: c.title[AT[lang]], body: c.body[AT[lang]] })),
   apparatus: (lang) => ITEMS.map((i) => (i.home ? { name: i.name[AT[lang]], home: i.home[AT[lang]] } : { name: i.name[AT[lang]] })),
 };
+
+// ---------------------------------------------------------------------------
+// Professor reel: pitch, least count, zero error and its sign, PSR, CSR,
+// correction, result. Numbers come from physics; these lines only carry them.
+
+export type ScrewGaugeReelFigures = {
+  pitchMm: number;
+  divisions: number;
+  lcMm: number;
+  zeroErrorMm: number;
+  psrMm: number;
+  csrDiv: number;
+  readingMm: number;
+  correctedMm: number;
+  meanMm: number;
+  uncertaintyMm: number;
+  decimals: number;
+};
+
+const REEL: ReadonlyArray<{ label: string; line: string; say: L5 }> = [
+  {
+    label: 'Pitch',
+    line: 'pitch = {pitch} mm',
+    say: [
+      'One full turn moves the screw {pitch} mm. That is the pitch.',
+      'एक पूरा चक्कर पेंच को {pitch} mm आगे बढ़ाता है। यही पिच है।',
+      'ఒక పూర్తి భ్రమణం స్క్రూను {pitch} mm కదిలిస్తుంది. అదే పిచ్.',
+      'ஒரு முழுச் சுற்று திருகை {pitch} mm நகர்த்துகிறது. அதுவே புரியிடைத் தூரம்.',
+      'ಒಂದು ಪೂರ್ಣ ಸುತ್ತು ತಿರುಪನ್ನು {pitch} mm ಚಲಿಸುತ್ತದೆ. ಅದೇ ಪಿಚ್.',
+    ],
+  },
+  {
+    label: 'Least count',
+    line: 'LC = {pitch} ÷ {div} = {lc} mm',
+    say: [
+      'The circular scale has {div} divisions, so one division is {pitch} ÷ {div} = {lc} mm. That is the least count.',
+      'वृत्ताकार पैमाने पर {div} भाग हैं, इसलिए एक भाग {pitch} ÷ {div} = {lc} mm है। यही अल्पतमांक है।',
+      'వృత్తాకార స్కేలుపై {div} భాగాలు ఉన్నాయి, కాబట్టి ఒక భాగం {pitch} ÷ {div} = {lc} mm. అదే కనిష్ఠ కొలత.',
+      'வட்டக் கோலில் {div} பிரிவுகள் உள்ளன, எனவே ஒரு பிரிவு {pitch} ÷ {div} = {lc} mm. அதுவே மீச்சிற்றளவு.',
+      'ವೃತ್ತಾಕಾರ ಅಳತೆಯಲ್ಲಿ {div} ವಿಭಾಗಗಳಿವೆ, ಹಾಗಾಗಿ ಒಂದು ವಿಭಾಗ {pitch} ÷ {div} = {lc} mm. ಅದೇ ಕನಿಷ್ಠ ಎಣಿಕೆ.',
+    ],
+  },
+  {
+    label: 'Zero error',
+    line: 'zero error = {ze} mm',
+    say: [
+      'With the screw closed, the zero error is {ze} mm. It is positive if the circular reading is past zero, negative if it is short of zero.',
+      'पेंच बंद होने पर शून्य त्रुटि {ze} mm है। वृत्ताकार पाठ्यांक शून्य से आगे हो तो धनात्मक, पीछे हो तो ऋणात्मक।',
+      'స్క్రూ మూసినప్పుడు శూన్య దోషం {ze} mm. వృత్తాకార రీడింగ్ సున్నా దాటితే ధన, సున్నా కంటే తక్కువైతే ఋణ.',
+      'திருகு மூடியிருக்கும்போது சுழிப் பிழை {ze} mm. வட்டக் கோல் அளவு சுழியைத் தாண்டினால் நேர், குறைந்தால் எதிர்.',
+      'ತಿರುಪು ಮುಚ್ಚಿದಾಗ ಶೂನ್ಯ ದೋಷ {ze} mm. ವೃತ್ತಾಕಾರ ಓದು ಸೊನ್ನೆ ದಾಟಿದರೆ ಧನ, ಕಡಿಮೆಯಿದ್ದರೆ ಋಣ.',
+    ],
+  },
+  {
+    label: 'PSR',
+    line: 'M = {psr} mm',
+    say: [
+      'On the linear scale, the last mark before the thimble edge is {psr} mm.',
+      'रेखीय पैमाने पर थिंबल के किनारे से पहले का आखिरी चिह्न {psr} mm है।',
+      'రేఖీయ స్కేలుపై థింబుల్ అంచుకు ముందు ఉన్న చివరి గుర్తు {psr} mm.',
+      'நேர்க் கோலில் திம்பிள் விளிம்புக்கு முன் உள்ள கடைசிக் குறி {psr} mm.',
+      'ರೇಖೀಯ ಅಳತೆಯಲ್ಲಿ ಥಿಂಬಲ್ ಅಂಚಿನ ಮೊದಲು ಇರುವ ಕೊನೆಯ ಗುರುತು {psr} mm.',
+    ],
+  },
+  {
+    label: 'CSR',
+    line: 'n × LC = {csr} × {lc} = {csrmm} mm',
+    say: [
+      'On the circular scale, division {csr} sits on the reference line. {csr} × {lc} = {csrmm} mm.',
+      'वृत्ताकार पैमाने पर भाग {csr} संदर्भ रेखा पर है। {csr} × {lc} = {csrmm} mm।',
+      'వృత్తాకార స్కేలుపై భాగం {csr} సూచన గీతపై ఉంది. {csr} × {lc} = {csrmm} mm.',
+      'வட்டக் கோலில் பிரிவு {csr} குறிப்புக் கோட்டின் மேல் உள்ளது. {csr} × {lc} = {csrmm} mm.',
+      'ವೃತ್ತಾಕಾರ ಅಳತೆಯಲ್ಲಿ ವಿಭಾಗ {csr} ಉಲ್ಲೇಖ ರೇಖೆಯ ಮೇಲಿದೆ. {csr} × {lc} = {csrmm} mm.',
+    ],
+  },
+  {
+    label: 'Correction',
+    line: '{reading} − ({ze}) = {corrected} mm',
+    say: [
+      'The reading is {reading} mm. Take away the zero error, {ze} mm, with its sign: {corrected} mm.',
+      'पाठ्यांक {reading} mm है। शून्य त्रुटि {ze} mm, उसके चिह्न सहित, घटाएँ: {corrected} mm।',
+      'రీడింగ్ {reading} mm. శూన్య దోషం {ze} mm ను, దాని గుర్తుతో, తీసివేయండి: {corrected} mm.',
+      'அளவு {reading} mm. சுழிப் பிழை {ze} mm ஐ, அதன் குறியுடன், கழியுங்கள்: {corrected} mm.',
+      'ಓದು {reading} mm. ಶೂನ್ಯ ದೋಷ {ze} mm ಅನ್ನು, ಅದರ ಚಿಹ್ನೆಯೊಂದಿಗೆ, ಕಳೆಯಿರಿ: {corrected} mm.',
+    ],
+  },
+  {
+    label: 'Result',
+    line: '{mean} ± {u} mm',
+    say: [
+      'The mean of all the corrected readings is {mean} ± {u} mm.',
+      'सभी संशोधित पाठ्यांकों का माध्य {mean} ± {u} mm है।',
+      'అన్ని సవరించిన రీడింగ్‌ల సగటు {mean} ± {u} mm.',
+      'எல்லாத் திருத்திய அளவுகளின் சராசரி {mean} ± {u} mm.',
+      'ಎಲ್ಲಾ ಸರಿಪಡಿಸಿದ ಓದುಗಳ ಸರಾಸರಿ {mean} ± {u} mm.',
+    ],
+  },
+];
+
+/** The reel's steps (shown) and narration (spoken), filled from the physics figures. */
+export function screwGaugeReel(f: ScrewGaugeReelFigures, lang: Lang): { steps: { label: string; line: string }[]; narration: string[] } {
+  const d = f.decimals;
+  const sign = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
+  const vars: Record<string, string> = {
+    pitch: String(f.pitchMm),
+    div: String(f.divisions),
+    lc: f.lcMm.toFixed(d),
+    ze: sign(f.zeroErrorMm),
+    psr: f.psrMm.toFixed(2),
+    csr: String(f.csrDiv),
+    csrmm: (f.csrDiv * f.lcMm).toFixed(d),
+    reading: f.readingMm.toFixed(d),
+    corrected: f.correctedMm.toFixed(d),
+    mean: f.meanMm.toFixed(d),
+    u: f.uncertaintyMm.toFixed(d),
+  };
+  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_m, k: string) => vars[k] ?? '');
+  return {
+    steps: REEL.map((r) => ({ label: r.label, line: fill(r.line) })),
+    narration: REEL.map((r) => fill(r.say[AT[lang]])),
+  };
+}

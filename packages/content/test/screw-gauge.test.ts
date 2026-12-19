@@ -74,3 +74,21 @@ describe('screw gauge content', () => {
     expect(screwGaugeAgent.apparatus('en').some((a) => a.home)).toBe(true);
   });
 });
+
+import { screwGaugeReel } from '../src/experiments/screw-gauge';
+
+describe('screw gauge professor reel', () => {
+  const f = { pitchMm: 0.5, divisions: 50, lcMm: 0.01, zeroErrorMm: -0.03, psrMm: 0.5, csrDiv: 22, readingMm: 0.72, correctedMm: 0.75, meanMm: 0.75, uncertaintyMm: 0.01, decimals: 2 };
+
+  it('has the seven steps in order, with the numbers filled in every language', () => {
+    for (const lang of LANGS) {
+      const r = screwGaugeReel(f, lang);
+      expect(r.steps.map((s) => s.label)).toEqual(['Pitch', 'Least count', 'Zero error', 'PSR', 'CSR', 'Correction', 'Result']);
+      expect(r.narration).toHaveLength(7);
+      expect(r.narration.join(' ')).not.toMatch(/\{\w+\}/);
+      expect(r.narration[2]).toContain('−0.03');
+      expect(r.narration[6]).toContain('0.75 ± 0.01');
+    }
+    expect(screwGaugeReel(f, 'en').steps[5]?.line).toBe('0.72 − (−0.03) = 0.75 mm');
+  });
+});

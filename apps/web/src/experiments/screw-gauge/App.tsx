@@ -6,6 +6,7 @@ import { experimentTitle, labT, t } from '@airlab/content';
 import {
   SCREW_GAUGE_ERRORS,
   SCREW_GAUGE_PRECAUTIONS,
+  screwGaugeReel,
   screwGaugeT,
   screwGaugeVivaFor,
 } from '@airlab/content/experiments/screw-gauge';
@@ -13,6 +14,7 @@ import type { ScrewGaugeKey } from '@airlab/content/experiments/screw-gauge';
 import type { ExpRun, Lang } from '@airlab/contracts';
 import { analyseScrewGauge } from '@airlab/physics/experiments/screw-gauge';
 import type { ScrewGaugeResult, ScrewGaugeSetup, ScrewGaugeTrial } from '@airlab/physics/experiments/screw-gauge';
+import { PlayWorking } from '../../components/PlayWorking';
 import { ExpScreen } from '../../components/exp/ExpScreen';
 import { MistakeCard } from '../../components/exp/MistakeCard';
 import { ReadingsTable } from '../../components/exp/ReadingsTable';
@@ -31,7 +33,7 @@ import { Practice } from './Practice';
 
 type Screen = 'setup' | 'result' | 'viva' | 'record';
 type Measured = 'wire' | 'sheet';
-type Saved = { id: string; result: ScrewGaugeResult; measured: Measured; demo: boolean; interpretation: string };
+type Saved = { id: string; result: ScrewGaugeResult; measured: Measured; demo: boolean; interpretation: string; pitchMm: number; divisions: number };
 
 const S = (key: ScrewGaugeKey) => screwGaugeT(key);
 const GAUGE: ReadingColumn[] = [
@@ -106,6 +108,7 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
   const say = (key: ScrewGaugeKey) => screwGaugeT(key, lang);
   const [screen, setScreen] = useState<Screen>(run ? 'result' : 'setup');
   const [mode, setMode] = useState<'check' | 'practise'>('check');
+  const [playing, setPlaying] = useState(false);
   const [measured, setMeasured] = useState<Measured>('wire');
   const [gauge, setGauge] = useState<Record<string, string>[]>([{}]);
   const [rows, setRows] = useState<Record<string, string>[]>([{}, {}, {}, {}]);
@@ -117,6 +120,8 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
           measured: run.inputs.measured === 'sheet' ? 'sheet' : 'wire',
           demo: run.demo,
           interpretation: run.interpretation,
+          pitchMm: Number(run.inputs.pitchMm) || 0.5,
+          divisions: Number(run.inputs.divisions) || 50,
         }
       : null,
   );
@@ -125,6 +130,8 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
     const p = parseTable(gaugeRow, input);
     if (p.lcMm === undefined) return; // ReadingsTable already outlines the empty least count
     const result = analyseScrewGauge(p.trials, p.zeroErrorMm, p.lcMm, p.setup);
+    const divisions = p.setup.circularDivisions ?? 50;
+    const pitchMm = p.setup.pitchMm ?? result.lcMm * divisions;
     const entry: ExpRun<ScrewGaugeResult> = {
       id: crypto.randomUUID(),
       experiment: 'screw-gauge',
@@ -133,12 +140,12 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
       lang,
       headline: `${fmt(result.meanMm, result.decimals)} ± ${fmt(result.uncertaintyMm, result.decimals)} mm`,
       mainMistake: result.mistakes[0]?.id,
-      inputs: { measured: what, readings: result.trials, lcMm: result.lcMm, zeroErrorMm: result.zeroErrorMm },
+      inputs: { measured: what, readings: result.trials, lcMm: result.lcMm, zeroErrorMm: result.zeroErrorMm, pitchMm, divisions },
       result,
       interpretation: '',
     };
     await saveExpRun(entry);
-    setSaved({ id: entry.id, result, measured: what, demo, interpretation: '' });
+    setSaved({ id: entry.id, result, measured: what, demo, interpretation: '', pitchMm, divisions });
     setScreen('result');
   }
 
@@ -306,7 +313,27 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
           ))}
         </ol>
       </section>
-      <WorkingSteps steps={working} />
+      <WorkingSteps steps={working} onPlay={result.rows[0] ? () => setPlaying(true) : undefined} />
+      {playing && result.rows[0] && (() => {
+        const first = result.rows[0];
+        const reel = screwGaugeReel(
+          {
+            pitchMm: saved.pitchMm,
+            divisions: saved.divisions,
+            lcMm: result.lcMm,
+            zeroErrorMm: result.zeroErrorMm,
+            psrMm: first.psrMm,
+            csrDiv: first.csrDiv,
+            readingMm: first.readingMm,
+            correctedMm: first.correctedMm,
+            meanMm: result.meanMm,
+            uncertaintyMm: result.uncertaintyMm,
+            decimals: d,
+          },
+          lang,
+        );
+        return <PlayWorking lang={lang} steps={reel.steps} narration={reel.narration} meaning={resultLine} onClose={() => setPlaying(false)} />;
+      })()}
     </ExpScreen>
   );
 }
