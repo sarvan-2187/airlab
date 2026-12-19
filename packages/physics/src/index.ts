@@ -8,3 +8,5 @@ export { fitSpringGraph, springMassCount, SPRING_GRAPH_MIN_MASSES } from './spri
 export type { SpringGraph, SpringReading } from './springGraph';
 export { agm, agmSquared } from './correction';
 export { LOCAL_G, idealPeriodS, periodAtAngleS, smallAngleG, smallAngleBiasPercent, lagBehindIdealS } from './twin';
+export { HELD_MIN_DEG, pushMarginDeg, releaseCheck } from './push';
+export type { ReleaseCheck } from './push';

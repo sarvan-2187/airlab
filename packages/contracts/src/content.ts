@@ -254,6 +254,12 @@ export type StringKey =
   | 'settings.tickSound'
   | 'settings.tickBuzz'
   | 'settings.coachVoice'
+  | 'settings.pushCheck'
+  | 'settings.pushCheckHint'
+  | 'push.warn'
+  | 'push.held'
+  | 'push.first'
+  | 'push.hand'
   | 'graph.pendulumTab'
   | 'graph.springTab'
   // theme

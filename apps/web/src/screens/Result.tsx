@@ -8,10 +8,14 @@ import { Icon } from '../components/Icon';
 import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
 import { PlayWorking } from '../components/PlayWorking';
+import { revealFold } from '../components/revealFold';
 import { SwingChart } from '../components/SwingChart';
 import { Twin, type TwinView } from '../components/Twin';
 import { TwinChart } from '../components/TwinChart';
 import { loadDetail } from '../state/detail';
+import { toggleOn } from '../state/toggles';
+import { handPushed } from '../tracking/handPush';
+import { releaseCheck } from '@airlab/physics';
 import { finalLag, twinSeries } from '../twin/series';
 import { StepStrip } from '../components/StepStrip';
 import { tierFor } from '../state/ai';
@@ -150,6 +154,15 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
   }
 
   const ok = result.cycles > 0;
+  const push = useMemo(() => {
+    if (!toggleOn('pushCheck') || run.settings.experiment === 'spring') return null;
+    const path = releaseCheck(run.samples, run.calibration.pivot);
+    const found = run.samples.filter((s) => s.found);
+    const mid = found[Math.floor(found.length / 2)];
+    const stringPx = mid ? Math.hypot(mid.x - run.calibration.pivot.x, mid.y - run.calibration.pivot.y) : 0;
+    const hand = run.hands ? handPushed(run.hands, stringPx) : false;
+    return { path, hand, pushed: hand || (path?.pushed ?? false) };
+  }, [run]);
   const [playing, setPlaying] = useState(false);
   const [detail] = useState(loadDetail);
   const [twinView, setTwinView] = useState<TwinView | null>(null);
@@ -183,6 +196,18 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
       <h1 className="screen-title">{t('result.title', lang)}</h1>
       <StepStrip lang={lang} step="result" onPick={(s) => (s === 'viva' ? onViva() : onRecord())} />
       {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
+      {push?.pushed && (
+        <Notice kind="warn">
+          {t('push.warn', lang)}
+          {push.path?.pushed && (
+            <>
+              {' '}
+              {t('push.held', lang)} {push.path.heldDeg.toFixed(0)}°, {t('push.first', lang)} {push.path.firstSwingDeg.toFixed(0)}°.
+            </>
+          )}
+          {push.hand && <> {t('push.hand', lang)}</>}
+        </Notice>
+      )}
       {previous && <BeforeAfter last={previous.result} now={result} lang={lang} />}
 
       <section className="gcard" aria-label={t('result.gCorrected', lang)}>
@@ -219,7 +244,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
 
       {ok && (
         <details className="scard details" open={detail === 'detailed'}>
-          <summary>{t('result.workingTitle', lang)}</summary>
+          <summary onClick={revealFold}>{t('result.workingTitle', lang)}</summary>
           <button type="button" className="btn btn-primary btn-block play-btn" onClick={() => setPlaying(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
@@ -286,7 +311,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
       </button>
 
       <details className="scard details">
-        <summary>{t('result.details', lang)}</summary>
+        <summary onClick={revealFold}>{t('result.details', lang)}</summary>
         <h2 className="card-title">{t('chart.swingTitle', lang)}</h2>
         <p className="text-muted">{t('chart.swingSummary', lang)}</p>
         <SwingChart run={run} say={(k) => t(k, lang)} />

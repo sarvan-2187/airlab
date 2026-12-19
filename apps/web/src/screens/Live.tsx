@@ -25,6 +25,9 @@ import { loadDetail } from "../state/detail";
 import { sceneCheck } from "../tracking/tracker";
 import type { Point, SceneCheck } from "../tracking/tracker";
 import { toggleOn } from "../state/toggles";
+import { fingertipDistancePx, loadHands } from "../tracking/hands";
+import type { HandMark } from "../tracking/handPush";
+import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { AngleCurve, paintCurve } from "../components/AngleCurve";
 import { Demo3D } from "../components/Demo3D";
 import { openVideoFile, showFirstFrame } from "../camera/openVideoFile";
@@ -111,8 +114,13 @@ type Engine = {
   curve: Array<{ t: number; v: number }>; // angle in degrees, or the spring's distance in px
   scene: SceneCheck | null;
   frameNo: number;
+  hands: HandMark[]; // early looks for a hand on the bob, push check only
   releaseWakeLock: () => void;
 };
+
+/** Hand looks happen only this long after Start, every HAND_EVERY frames, to keep the frame budget. */
+const HAND_WINDOW_S = 2.5;
+const HAND_EVERY = 3;
 
 const NO_READING = {
   found: false,
@@ -148,6 +156,7 @@ function newEngine(): Engine {
     curve: [],
     scene: null,
     frameNo: 0,
+    hands: [],
     releaseWakeLock: () => undefined,
   };
 }
@@ -158,6 +167,18 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoUrlRef = useRef<string | null>(null);
+  // Hand tracker for the pushed-release check: loaded only when that switch is on.
+  const handsRef = useRef<HandLandmarker | null>(null);
+  useEffect(() => {
+    if (!toggleOn("pushCheck")) return;
+    let alive = true;
+    void loadHands().then((h) => {
+      if (alive) handsRef.current = h;
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const frameCbRef = useRef<number | null>(null);
   const engine = useRef<Engine>(newEngine());
   const curveRef = useRef<HTMLCanvasElement>(null);
@@ -368,6 +389,15 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       e.frame = e.ctx.getImageData(0, 0, e.width, e.height);
       const done = e.run.push(e.frame, mediaTimeS);
       const run = e.run;
+      const hands = handsRef.current;
+      const first = hands && run.recording && run.found && run.last && run.samples.length % HAND_EVERY === 0 && mediaTimeS - run.samples[0]!.t < HAND_WINDOW_S ? run.samples.find((s) => s.found) : undefined;
+      if (hands && run.last && first) {
+        e.hands.push({
+          t: mediaTimeS,
+          dPx: fingertipDistancePx(hands, video, mediaTimeS * 1000, run.last, e),
+          movedPx: Math.hypot(run.last.x - first.x, run.last.y - first.y),
+        });
+      }
       if (run.pivot && run.target) {
         e.hist[e.histI] = run.found ? 1 : 0;
         e.histI = (e.histI + 1) % CONF_FRAMES;
@@ -453,6 +483,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
           calibration: { pivot: run.pivot!, lengthM: current.lengthM },
           frame: { width: e.width, height: e.height },
           samples: run.samples,
+          hands: handsRef.current ? e.hands : undefined,
         });
         return;
       }
@@ -708,6 +739,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     }
     e.releaseWakeLock = release;
     run.start();
+    e.hands = [];
     setPhase("recording");
     if (e.source === "video") {
       // The paused first frame is the release, so it is the first sample.

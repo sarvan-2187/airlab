@@ -1,4 +1,5 @@
 import type { Calibration, Sample } from '@airlab/contracts';
+import type { HandMark } from '../tracking/handPush';
 import type { Settings } from './settings';
 
 /** One recorded run, as handed from the Live screen to the Result screen. */
@@ -7,6 +8,7 @@ export type RecordedRun = {
   calibration: Calibration;
   frame: { width: number; height: number }; // analysis frame the samples are in
   samples: Sample[];
+  hands?: HandMark[]; // early looks for a hand on the bob, only when the push check is on
 };
 
 /** Analysis frame: 320 px on the long side, keeping the camera's aspect ratio. */

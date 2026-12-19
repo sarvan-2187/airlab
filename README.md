@@ -85,6 +85,9 @@ Everything below is built and runs on the phone with no server. Items marked *(n
 - **Tracking dot**: green, amber or red by how many recent frames found the bob.
 - **Bob lost**: a red banner says so and the tracker searches the whole picture; the curve shows a gap instead of a guess.
 - **Swing count and tick** (sound and buzz) for every full swing; stops on its own after 10 swings or 30 seconds.
+- **Pushed-release check** *(off by default, turn on in Settings; not yet tried on real pushes)*:
+  - **From the bob's path**: a bob let go from rest cannot swing wider than where it was held. If the first swing goes more than 3° (or 10%) past the held angle, the result says it was pushed, with both angles.
+  - **From your hand**: on-device hand tracking looks for fingers still on the bob after it has started to move, for the first 2.5 seconds only. It downloads about 12 MB once and costs frame time, which is why it starts off.
 
 ### The result
 
@@ -109,13 +112,14 @@ Everything below is built and runs on the phone with no server. Items marked *(n
 - **Runs**: every run on this phone, newest first.
 - **Graph**: L–T² for the pendulum and T²–m for the spring, from the student's own runs, with an example to show how it works.
 - **Analyse a video file** filmed earlier, instead of the live camera.
-- **Demo mode**: no apparatus needed. A simulated pendulum or spring, in 2D or 3D, with an angle slider; every feature above works on it.
+- **Demo mode**: no apparatus needed. A simulated pendulum or spring, in 2D or 3D, with an angle slider; every feature above works on it. The 3D view leaves a glowing trail behind the bob that turns with the view.
 - **Settings**:
   - **Language** for the viva and voice.
   - **Look**: same as the phone, light, or dark (pitch black).
   - **How much to show** *(not yet tried on a phone)*: Simple keeps each screen to the essentials; Detailed opens the working, the tracking % and frame times.
   - **AI level**: automatic, or choose Full, Lite or Basic.
   - **Tick sound, tick buzz and coach voice**, each on or off.
+  - **Check for a pushed release**, off unless you turn it on.
   - **Your phone**: memory, cores, graphics and the suggested AI model (in Detailed).
 
 ### Under the hood
@@ -287,4 +291,4 @@ python iris/check.py && python iris/demo_gif.py     # needs the IRIS clips, see 
 ## Credits
 
 - **IRIS dataset:** Khanbayov, Barhdadi, Serpedin and Kurban, ECCV 2026 ([Hugging Face](https://huggingface.co/datasets/rasulkhanbayov/IRIS), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). The GIF is cropped from `Pendulum/pendulum_45/01.mp4` with AirLab's overlay added; non-commercial use.
-- **Models:** unmodified Google web builds, mirrored at [sarvan-2187/airlab-models](https://huggingface.co/sarvan-2187/airlab-models). Gemma 3 1B under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); Gemma 4 E2B under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **Models:** unmodified Google web builds, mirrored at [sarvan-2187/airlab-models](https://huggingface.co/sarvan-2187/airlab-models). Gemma 3 1B under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); Gemma 4 E2B under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Hand tracking uses Google's MediaPipe hand landmark model, loaded from Google's model storage, under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).

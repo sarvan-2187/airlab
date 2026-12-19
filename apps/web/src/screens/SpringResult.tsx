@@ -9,6 +9,7 @@ import type { Step } from '../components/StepStrip';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { PlayWorking } from '../components/PlayWorking';
+import { revealFold } from '../components/revealFold';
 import { SpringChart } from '../components/SpringChart';
 import { SpringGraphCard, springGraphFor } from '../components/SpringGraphCard';
 import { isNativeApp } from '../state/platform';
@@ -160,7 +161,7 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
 
       {working.length > 0 && (
         <details className="scard details no-print" open>
-          <summary>{t('result.workingTitle')}</summary>
+          <summary onClick={revealFold}>{t('result.workingTitle')}</summary>
           <button type="button" className="btn btn-primary btn-block play-btn" onClick={() => setPlaying(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />

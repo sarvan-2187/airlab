@@ -248,7 +248,9 @@ const TOGGLE_LABEL: Record<Toggle, StringKey> = {
   tickSound: 'settings.tickSound',
   tickBuzz: 'settings.tickBuzz',
   coachVoice: 'settings.coachVoice',
+  pushCheck: 'settings.pushCheck',
 };
+const TOGGLE_HINT: Partial<Record<Toggle, StringKey>> = { pushCheck: 'settings.pushCheckHint' };
 
 /** On/off switches: native checkboxes with role="switch", so screen readers say on and off. */
 function Toggles({ lang }: { lang: Lang }) {
@@ -260,7 +262,10 @@ function Toggles({ lang }: { lang: Lang }) {
       </h2>
       {TOGGLES.map((k) => (
         <label key={k} className="set-row set-toggle">
-          <span>{t(TOGGLE_LABEL[k], lang)}</span>
+          <span>
+            {t(TOGGLE_LABEL[k], lang)}
+            {TOGGLE_HINT[k] && <small className="set-hint text-muted">{t(TOGGLE_HINT[k], lang)}</small>}
+          </span>
           <input
             type="checkbox"
             role="switch"
