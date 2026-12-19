@@ -14,6 +14,24 @@
 
 **Clock:** written Dec 16, 21:00 IST. Code freeze Dec 20, 12:00. Submission ready Dec 20, 18:00. Portal closes 23:59.
 
+## Status, Dec 19 morning
+
+Checked against `main` at `3640f21`: typecheck, lint, 717 tests and the build pass.
+
+**Everything in the prototype column is built.** What is left is proof on a real pendulum and the release:
+
+| Left to do | Tasks | Who |
+| --- | --- | --- |
+| Ten real runs on the OPPO with a homemade pendulum; nothing real has been measured yet | A2.2, A2.3, A4.4, B2.4, B3.2, A-6 | Humans, then Claude fixes the worst failure |
+| Check this week's screens on the phone: setup checks, gyroscope, live curve speed, arc red above 10° | A3.5, A-6, C-8 recheck | Humans |
+| Native review of hi, te, ta, kn; 36 lines from Dec 18 are English only | B3.3 | Humans |
+| Airplane-mode second visit, cached load under 2 s | A4.2 | Humans |
+| Signed APK from the frozen `main` (v0.1.0 is from Dec 17) | A4.3, A5.1, A-7 | Humans |
+| Make the repo public | B4.1 | Team lead |
+| Demo video, team video, deck, portal | Dec 20 | Humans |
+
+Ticks below mean the task's "Done when" check passed. A task that is built but still waits on its phone check stays open, with a "Dec 19" note saying what is left.
+
 ---
 
 ## How this plan works
@@ -71,8 +89,9 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
   Done when: committed to `main`.
 - [x] **A1.1 Monorepo, contracts and day-zero stubs.** Prompt A1 steps 1 to 3. Root `package.json` with workspaces and scripts, `tsconfig.base.json`, `.gitignore`; `packages/contracts` (types word for word from `AGENTS.md`, plus `mocks.ts` and the full `StringKey` union); stubs for every function in "Package APIs" returning mocks; one passing test per package; `packages/ai/playground` with "Load model" and "Speak" buttons.
   Done when: `npm install`, `npm run typecheck`, `npm test` pass from the root and it is on `main`. Tell Account B to pull.
-- [ ] **A1.2 Camera test page and deploy.** Prompt A1 steps 4 and 5. `apps/web` with `@vitejs/plugin-basic-ssl`, page `/camera-test` showing live fps, dropped frames and ms per frame; deploy to Vercel.
+- [x] **A1.2 Camera test page and deploy.** Prompt A1 steps 4 and 5. `apps/web` with `@vitejs/plugin-basic-ssl`, page `/camera-test` showing live fps, dropped frames and ms per frame; deploy to Vercel.
   Done when: `/camera-test` runs on the OPPO phone over the LAN and on Vercel at about 30 fps, and the fps figure is written in the risks table below.
+  Dec 16: 28 to 30 fps on Vercel, in the risks table. LAN, dropped frames and ms per frame not recorded.
 
 ### Track B
 
@@ -83,8 +102,9 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 ### Humans
 
-- [ ] Put the Gemma 3 1B and Gemma 4 E2B web model files, with licence and terms, in the team's public Hugging Face repo, so B0.2 has a URL.
+- [x] Put the Gemma 3 1B and Gemma 4 E2B web model files, with licence and terms, in the team's public Hugging Face repo, so B0.2 has a URL.
 - [ ] Build the pendulum (CONTEXT.md section 13) so it is ready for filming tomorrow.
+  Dec 19: still needed; it blocks every real-run task.
 - [x] Install the design and copy skills on Account A's machine (skills table at the end).
 - [ ] Install antislop and antislop-copywriting on Account B's machine, and check humanizer is there.
 
@@ -110,10 +130,13 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
   Done when: a unit test shows `100` and `0.05` rejected and `1.0` accepted; the chosen language survives a reload.
 - [ ] **A2.2 Calibration and live tracking.** Tap the pivot, tap the bob to sample HSV, then HSV threshold and centroid of the largest patch near the last position at 320×240, a dot on the bob and a line to the pivot. Camera-denied state shown. The tracker is a pure function with a unit test on a synthetic frame.
   Done when: a real pendulum is tracked on the phone in good light with no lost bob, and tracking measures under 10 ms per frame.
+  Dec 19: built, with tests, auto-detect of pivot and bob, and the bob-lost search. Tracking measured on the demo pendulum only: 8.7 ms a frame on a Galaxy A55, 6.2 to 6.4 ms on a vivo V29e. Open: a real pendulum on the OPPO.
 - [ ] **A2.3 Recording a run.** Start and Stop, collect `Sample[]` with media time, Screen Wake Lock, auto stop at 10 swings or 30 s, a run marked incomplete if the tab is hidden, `analyseRun` (stub or real) shown raw on the Result screen, and "Save samples as JSON".
   Done when: one real run on the phone produces a JSON file, committed to the shared `docs/samples/` folder. Track B copies what it wants into its own fixtures.
+  Dec 19: built (Start, Stop, wake lock, auto stop, "Save the samples"). Open: one real run's JSON in `docs/samples/`, which does not exist yet.
 - [ ] **A2.4 Capacitor smoke test.** `npx cap add android`, wrap the current build, open `/camera-test` inside the APK.
   Done when: the camera works in the APK and its fps is written in the risks table; WebGPU presence inside the WebView noted.
+  Dec 19: superseded by the v0.1.0 APK release (Dec 17). APK fps and WebGPU in the WebView still not written down.
 
 ### Track B (prompt B1)
 
@@ -123,12 +146,14 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
   Done when: Vitest passes AGM² at 5°, 10°, 45°, 60° against the `CONTEXT.md` table (0.999, 0.996, 0.925, 0.868), the period from a synthetic sine, and the interpolation test.
 - [x] **B1.3 Mistake rules and real `analyseRun`.** `rules.ts` in the order `bob_lost`, `too_few`, `out_of_plane`, `wide_release`, `length_suspect`; `analyseRun.ts` replaces the stub, same signature.
   Done when: each rule has a firing and a not-firing test, rule order is tested, fixtures match Python within 0.5% for g and exactly for the main mistake, and `analyseRun` runs under 200 ms on a 30 s series.
-- [ ] **B1.4 Morpheus external check.** Prompt B1 task 3. Licence first: stop if it does not allow this use.
+- [x] **B1.4 Morpheus external check.** Prompt B1 task 3. Licence first: stop if it does not allow this use.
   Done when: `analysis/morpheus/report.md` shows lost-frame share, release-angle order, and corrected period spread against raw period spread.
+  Done Dec 17. The IRIS check (`analysis/iris/report.md`, 80 real lab runs) was added on top and is the one the README quotes.
 
 ### Humans
 
 - [ ] Film the 26 labelled clips (CONTEXT.md section 14), fill `analysis/labels.csv`, share the clips on Drive.
+  Dec 19: not filmed; `labels.csv` holds the 20 synthetic clips only. If time is short, the ten real runs of A4.4 come first.
 
 ### Merge 14:00
 
@@ -154,32 +179,38 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
 
 ### Track A (prompt A3)
 
-- [ ] **A3.1 Visual direction.** Use the taste skill (`design-taste-frontend`) for direction only: it targets marketing sites, so take its palette, type and tone thinking, not its hero sections or effects. Write `docs/design.md`: palette with contrast ratios, type scale, spacing, components, and the states each screen needs.
+- [x] **A3.1 Visual direction.** Use the taste skill (`design-taste-frontend`) for direction only: it targets marketing sites, so take its palette, type and tone thinking, not its hero sections or effects. Write `docs/design.md`: palette with contrast ratios, type scale, spacing, components, and the states each screen needs.
   Done when: `docs/design.md` is committed and every text colour pair is at least 4.5:1.
-- [ ] **A3.2 Live screen.** Use impeccable. Preview, bob dot, pivot line, swing count, live period, readable from 1.5 m. Apply antislop (core) while building.
+- [x] **A3.2 Live screen.** Use impeccable. Preview, bob dot, pivot line, swing count, live period, readable from 1.5 m. Apply antislop (core) while building.
   Done when: a screenshot taken from 1.5 m on the phone shows the swing count and period clearly.
-- [ ] **A3.3 Setup and Result screens.** Use impeccable and antislop. Result shows measured g, corrected g, the main mistake card, the explanation slot and the AI chip slot.
+- [x] **A3.3 Setup and Result screens.** Use impeccable and antislop. Result shows measured g, corrected g, the main mistake card, the explanation slot and the AI chip slot.
   Done when: both screens render with `mockRunResult()` and real copy keys.
-- [ ] **A3.4 Viva and Record screens.** Use impeccable and antislop. Viva: question, three options, feedback, speak button, text shown when no voice. Record: aim, apparatus, observation table (L, T, θ₀, measured g, corrected g), result, empty interpretation box.
+- [x] **A3.4 Viva and Record screens.** Use impeccable and antislop. Viva: question, three options, feedback, speak button, text shown when no voice. Record: aim, apparatus, observation table (L, T, θ₀, measured g, corrected g), result, empty interpretation box.
   Done when: both screens render from mocks in all four languages without text overflow.
+  Viva and Record now run on real copy in five languages (Kannada added Dec 17); Tamil viva on the phone in `docs/screens/phone-viva-tamil.jpg`.
 - [ ] **A3.5 Checks, critique and polish.** Run antislop-ui, antislop-layoutmobile and antislop-human on every screen: contrast, 48 px targets, focus, and the states (camera denied, bob not found, model not loaded, voice missing). Then impeccable critique and polish.
   Done when: every state can be triggered and looks finished; before and after phone screenshots are in `docs/screens/`.
+  Dec 19: screens redesigned (glass, light and pitch-black dark) and checked at 390 and 320 px in a desktop browser. Open: the state-by-state check on the phone (camera denied, bob not found, model not loaded, voice missing).
 
 ### Track B (prompt B2)
 
-- [ ] **B2.1 Explainer tiers.** `createExplainer` for Basic (template) and Lite (Gemma 3 1B). Prompt gives the model the numbers and the template sentence and asks only for a plain rewrite. 8 s timeout. Full tier only behind the tier check, and only if `docs/ai-results.md` shows 8 or more tokens per second.
+- [x] **B2.1 Explainer tiers.** `createExplainer` for Basic (template) and Lite (Gemma 3 1B). Prompt gives the model the numbers and the template sentence and asks only for a plain rewrite. 8 s timeout. Full tier only behind the tier check, and only if `docs/ai-results.md` shows 8 or more tokens per second.
   Done when: tests show `explain()` resolving with template text when the model is missing, fails to load, or times out, and when WebGPU is mocked away `detectTier()` returns `basic`.
-- [ ] **B2.2 English copy and templates.** Use humanizer and antislop-copywriting. `en.ts` for every `StringKey`; `explanationTemplate` for each rule with number slots.
+  Tests in `packages/ai/test/explainer.test.ts` and `ai.test.ts`.
+- [x] **B2.2 English copy and templates.** Use humanizer and antislop-copywriting. `en.ts` for every `StringKey`; `explanationTemplate` for each rule with number slots.
   Done when: the test "every `StringKey` exists in `en`" passes and each template renders with `mockRunResult()` with no empty slots.
 - [x] **B2.3 Viva bank.** Use humanizer and antislop-copywriting for English, then `hi.ts`, `te.ts`, `ta.ts` with "NEEDS NATIVE REVIEW" at the top.
   Done when: the test "every `MistakeId` has viva questions in all four languages" passes with at least 5 for `wide_release` and 2 for each other rule.
 - [ ] **B2.4 First run on the real clips.** Run `analysis/run_clips.py` over the 26 clips filmed on Dec 17, with today's thresholds. No tuning yet.
   Done when: `results.csv` is committed and the two metrics are printed; worst clips listed for tomorrow.
+  Dec 19: blocked, no real clips filmed. Run on synthetic and IRIS clips instead (`analysis/metrics.md`).
 
 ### Humans
 
 - [ ] Native review of Hindi, Telugu and Tamil viva questions as soon as B2.3 is on `main` (a Tamil speaker checks Tamil, a Telugu speaker checks Telugu).
-- [ ] Draft the demo script (CONTEXT.md section 15) and the deck outline.
+  Dec 19: not done. Kannada now needs a reviewer too.
+- [x] Draft the demo script (CONTEXT.md section 15) and the deck outline.
+  Dec 19: `docs/demo-script.md` and `docs/deck.md`, with blanks for the real-run numbers.
 
 ### Merge 14:00
 
@@ -209,10 +240,13 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
   Checked Dec 17 on a Samsung Galaxy A55 (Chrome, demo pendulum, Tamil viva): 30 fps, 8.7 ms a frame, g 9.09 measured, 9.79 ± 0.03 corrected, wide release 45°, Tamil voice read the question, run and note saved to IndexedDB. Screens in `docs/screens/phone-*.jpg`.
 - [ ] **A4.2 Offline and saved runs.** `vite-plugin-pwa` service worker and manifest; runs and records saved to IndexedDB. Model files stay in the model loader's own cache, not the service worker precache.
   Done when: a second visit works in airplane mode, past runs are listed, and cached load is under 2 s.
+  Dec 19: built (service worker precaches the app shell; runs in IndexedDB; Runs tab lists them). Open: the airplane-mode second visit and the 2 s load, timed on the phone.
 - [ ] **A4.3 Android APK.** Capacitor build of the real app. If WebGPU or the model does not work in the WebView, the APK uses the Basic tier.
   Done when: the APK installs, runs a full pendulum run, and its tier is noted in `docs/ai-results.md`.
+  Dec 19: v0.1.0 APK released Dec 17 (GitHub Releases). Open: a build with this week's work, and its tier noted in `docs/ai-results.md`.
 - [ ] **A4.4 Ten real runs.** Ten runs on the phone; fix the single worst failure. Deploy to Vercel.
   Done when: the ten results are logged in `docs/runs-dec19.md` and the fix is merged.
+  Dec 19: the most important task left. Needs the pendulum.
 
 ### Track B (prompt B3)
 
@@ -226,6 +260,7 @@ Cases the spec implies but is easy to miss. Each is pinned to the task that owns
   Done when: the decision is written in `docs/ai-results.md` and viva tests still pass.
 - [ ] **B3.4 README.** Use humanizer and antislop-copywriting. Sections as prompt B3 step 3.
   Done when: README has the real metrics, the live link and the APK install steps.
+  Dec 19: README has the IRIS and synthetic metrics, the live link, the APK link and a full feature list. Open: the homemade-run numbers from A4.4.
 
 ### Humans
 
@@ -286,12 +321,23 @@ Added to the prototype on Dec 17. Requirements: `docs/PRD.md` section 6.7. Promp
 
 - [x] **B-6 L–T² fit.** N5, N6 and N7. Done when: tests pass and `analysis/lt2.md` holds the precision table.
 - [ ] **B-7 Graph screen.** N5 to N8. Done when: three saved runs at different lengths draw a graph on the phone.
+  Dec 19: built (Graph tab, L–T² and spring T²–m, example points). Open: three real runs at different lengths on the phone.
 - [x] **B-8 Show the working.** N10. Done when: the printed figures give the same g by hand.
 
 ### Account A
 
 - [ ] **A-6 Phone check.** Done by a person with the checklist; Claude only fixes one failure.
 - [ ] **A-7 Release build.** Done when: the signed APK from the frozen `main` runs on a phone that never had the app.
+
+### Dec 18 additions: live assist and the ideal pendulum
+
+Asked for by the team lead on Dec 18, outside the frozen column in `CONTEXT.md` section 5. Plan: `docs/plan-live-assist.md`.
+
+- [x] **Setup checks before Start**: light, bob, background, phone steady (gyroscope), release angle. Warn only.
+- [x] **Live curve, trail, tracking dot, bob-lost banner** with a gap in the curve.
+- [x] **You and the ideal pendulum** on Result, with Replay and "What if I let go lower?".
+- [x] **Simple or Detailed** in Settings.
+  All four built and tested in a desktop browser. Open: thresholds (light 55, stray 48 px, 3°/s) and the gyroscope on the OPPO.
 
 ---
 
@@ -312,10 +358,11 @@ Added to the prototype on Dec 17. Requirements: `docs/PRD.md` section 6.7. Promp
 
 Measured results go here as tests run:
 
-- Camera fps in Chrome: _pending A1.2_
-- Camera fps in the APK: _pending A2.4_
-- Lite tokens per second: _pending B0.2_
-- Voices present: _pending B0.2_
+- Camera fps in Chrome: 28 to 30 fps on Vercel (Dec 16); 30 fps, 8.7 ms a frame on a Galaxy A55 (Dec 17, demo)
+- Camera fps in the APK: _not recorded_
+- Lite tokens per second: 19.5 to 27 (Dec 16, OPPO); Full 19.9
+- Voices present: `en_IN`, `hi_IN`, `te_IN`, `ta_IN`, all offline on the OPPO
+- Tracking with the live curve on: 6.2 to 6.4 ms a frame on a vivo V29e (Dec 18, demo); OPPO not yet
 
 ## If we fall behind
 
