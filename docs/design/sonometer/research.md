@@ -105,7 +105,7 @@ So at home, with 1 kg, any length over about 75 cm falls below 100 Hz, where a p
 
 ## What the first sound tests showed (Dec 19, on the laptop)
 
-A YIN pitch detector, 4096 samples, tried on made-up sounds. The phone test is only part done, see the next section.
+A YIN pitch detector, 4096 samples, tried on made-up sounds. The phone results are in the next section.
 
 | Sound | Result, 110 to 600 Hz |
 | --- | --- |
@@ -118,16 +118,23 @@ A YIN pitch detector, 4096 samples, tried on made-up sounds. The phone test is o
 
 Screens: the "Sonometer screens" canvas, 46 frames, with pictures of every frame in this folder.
 
-## What the phone showed (Dec 19, vivo V29e, Chrome, tones from a laptop)
+## What the phone showed (Dec 19, vivo V29e, Chrome)
 
-Partly done. No real wire has been tested yet, so `ready` stays `false`.
+The sounds were made up and played through a speaker. **No real wire has been tested yet, so `ready` stays `false`.**
 
 | Check | Result | Pass? |
 | --- | --- | --- |
-| 440 Hz tone, 22 dB below full scale | Median 440.03 Hz, within 0.5 Hz for 5.9 s | Yes |
-| 220 Hz tone, only about 4 dB above the room | Median 219.97 Hz, but clear in 24 of 134 blocks and steady for 0.2 s | No, repeat it louder |
-| Time per block | Median 7 ms, a few up to 55 ms (target 25 ms). Longest gap between blocks 0.064 s, so none were missed | Median only |
-| Quiet room | 41 to 44 dB below full scale | Yes, under the loud room limit of 35 dB |
-| Pluck sounds from a speaker, and a real wire | Not done | To do |
+| 440 Hz tone from a laptop | Median 440.03 Hz, within 0.5 Hz for 5.9 s | Yes |
+| 440 Hz tone from the phone's own speaker | Median 439.98 Hz, within 0.5 Hz for 3.8 s | Yes |
+| 220 Hz tone from the phone's own speaker, 12 dB above the room | Median 220.31 Hz. Single blocks wander, so it held within 0.5 Hz for only 0.3 s. Medians over 0.8 s were 0.1 to 0.7 Hz high | No. Off by 0.3% at most |
+| 15 plucks, stopped with a finger: 276.5, 368.7 and 442.4 Hz | 15 of 15 clear, 0.3 to 0.5 Hz high (about 0.1%), spread under 0.1 Hz | Yes |
+| 5 plucks, 1.6 s apart, never stopped: 368.7 Hz | 5 of 5 clear, 0.5 Hz high | Yes |
+| Taps and noises that were not a ringing wire | None accepted as a note | Yes |
+| Time per block | Median 7 ms, a few up to 55 ms (target 25 ms). No blocks missed while listening to the laptop | Median only |
+| Quiet room | 41 to 46 dB below full scale | Yes, under the loud room limit of 35 dB |
 
-Made-up plucks in made-up noise, run through the app's own pluck catcher: all 5 of 5 were read within 0.4 Hz from 19 dB above the room upwards. At 13 dB, 3 of 5 were read, the rest came back unclear. None gave a badly wrong note.
+The limits marked `// tune` were left as they are.
+
+A weak pluck is the main risk. In made-up noise, 5 of 5 plucks were read within 0.4 Hz from 19 dB above the room upwards. At 13 dB, 3 of 5 were read and the rest came back unclear. None gave a badly wrong note.
+
+Still to do: a real steel wire on the phone, with two lengths and five plucks each.
