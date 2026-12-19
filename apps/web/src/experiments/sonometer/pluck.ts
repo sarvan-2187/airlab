@@ -7,7 +7,7 @@ export const BLOCK = 4096;
 
 export type PluckEvent = { kind: 'start' } | { kind: 'clear'; hz: number } | { kind: 'unclear' };
 
-const OVER_ROOM_DB = 12; // tune: a pluck stands this far above the room
+export const OVER_ROOM_DB = 12; // tune: a pluck stands this far above the room
 const JUMP_DB = 6; // tune: and rises this much within LOOK_BACK_S
 const LOOK_BACK_S = 0.12;
 const SETTLE_S = 0.25; // one pluck cannot start twice in this time

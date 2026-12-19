@@ -18,8 +18,8 @@ export const sonometerAgent: AgentHooks<SonometerAgentResult> = {
   facts(r) {
     const all: Array<Omit<Fact, 'value'> & { value: number | null }> = [
       { key: 'nl', label: 'Frequency times length', value: r.nl, unit: 'Hz m', digits: 1 },
-      { key: 'nlSd', label: 'Spread of n × l', value: r.nlSd, unit: 'Hz m', digits: 1 },
-      { key: 'theoryNl', label: 'n × l from theory', value: r.theoryNl, unit: 'Hz m', digits: 1 },
+      { key: 'nlSd', label: 'Spread of n × ℓ', value: r.nlSd, unit: 'Hz m', digits: 1 },
+      { key: 'theoryNl', label: 'n × ℓ from theory', value: r.theoryNl, unit: 'Hz m', digits: 1 },
       { key: 'diffPercent', label: 'Difference from theory', value: r.diffPercent, unit: '%', digits: 1 },
       { key: 'lengths', label: 'Different lengths measured', value: r.lengths, unit: '', digits: 0 },
       { key: 'used', label: 'Readings used in the mean', value: r.used, unit: '', digits: 0 },
@@ -30,12 +30,12 @@ export const sonometerAgent: AgentHooks<SonometerAgentResult> = {
     const main = r.mistakes[0];
     if (main) return [{ id: main.id, text: local[`${main.id}.advice` as keyof typeof local] }];
     return [
-      { id: 'new_weight', text: 'Hang a different weight and repeat. n × l stays constant again, at a new value.' },
+      { id: 'new_weight', text: 'Hang a different weight and repeat. n × ℓ stays constant again, at a new value.' },
       { id: 'viva', text: 'Take the viva to check you can explain the result.' },
     ];
   },
   theory: () => [
-    { id: 'formula', title: 'Why n × l is constant', body: 'A wire plucked at its middle moves in one loop, so the wave is 2l long. The wave speed is √(T/m), which depends only on the tension and the wire. So n = (1/2l) √(T/m), and n × l does not change.' },
+    { id: 'formula', title: 'Why n × ℓ is constant', body: 'A wire plucked at its middle moves in one loop, so the wave is 2ℓ long. The wave speed is √(T/m), which depends only on the tension and the wire. So n = (1/2ℓ) √(T/m), and n × ℓ does not change.' },
     { id: 'overtone', title: 'Why an overtone spoils a reading', body: 'A wire can also move in two or three loops. Then its frequency is 2 or 3 times the lowest one. Touching the middle of the wire makes it move in two loops.' },
     { id: 'tension', title: 'Why the weight must hang still', body: 'The hung mass M sets the tension, T = M g. If the weight moves or the wire slips, T changes and so does every note after it.' },
     { id: 'bridges', title: 'Why we measure between the bridges', body: 'Only the wire between the two bridges vibrates to give the note. Measure from the edge of one bridge to the edge of the other.' },

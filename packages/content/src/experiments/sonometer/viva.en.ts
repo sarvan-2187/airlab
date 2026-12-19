@@ -9,14 +9,14 @@ export const viva: SonometerQ[] = [
     question: 'You make the wire shorter and keep the same weight. What happens to the note?',
     options: ['It gets higher', 'It gets lower', 'It stays the same'],
     correct: 0,
-    reason: 'n is proportional to 1/l, so a shorter wire has a higher frequency.',
+    reason: 'n is proportional to 1/ℓ, so a shorter wire has a higher frequency.',
   },
   {
     mistake: 'none',
     question: 'A wire 60 cm long gives 180 Hz. What will 30 cm of the same wire give, at the same tension?',
     options: ['90 Hz', '180 Hz', '360 Hz'],
     correct: 2,
-    reason: 'n × l stays constant. Half the length gives twice the frequency.',
+    reason: 'n × ℓ stays constant. Half the length gives twice the frequency.',
   },
   {
     mistake: 'none',
@@ -49,9 +49,9 @@ export const viva: SonometerQ[] = [
   {
     mistake: 'too_few_lengths',
     question: 'Which graph is a straight line through the origin?',
-    options: ['l against n', 'n × l against n', '1/l against n'],
+    options: ['Length against frequency', 'Frequency times length against frequency', '1 over length against frequency'],
     correct: 2,
-    reason: 'n is proportional to 1/l. The graph of l against n is a curve.',
+    reason: 'n is proportional to 1/ℓ. The graph of ℓ against n is a curve.',
   },
   {
     mistake: 'octave_jump',
@@ -69,17 +69,17 @@ export const viva: SonometerQ[] = [
   },
   {
     mistake: 'outlier_length',
-    question: 'Which length is l in n = (1/2l) √(T/m)?',
+    question: 'Which length goes into the formula for the frequency?',
     options: ['The whole wire', 'The length of the box', 'The part of the wire between the two bridges'],
     correct: 2,
     reason: 'Only the part between the bridges vibrates to give the note.',
   },
   {
     mistake: 'outlier_length',
-    question: 'You read one length too long. What happens to n × l for that reading?',
+    question: 'You read one length too long. What happens to frequency times length for that reading?',
     options: ['It comes out too high', 'It comes out too low', 'It does not change'],
     correct: 0,
-    reason: 'The frequency is right but l is too big, so the product is too big.',
+    reason: 'The frequency is right but ℓ is too big, so the product is too big.',
   },
   {
     mistake: 'narrow_range',
@@ -90,10 +90,10 @@ export const viva: SonometerQ[] = [
   },
   {
     mistake: 'narrow_range',
-    question: 'n × l stays constant. Does that mean n stays constant?',
-    options: ['No, n falls when l grows', 'Yes, n is always the same', 'No, n grows when l grows'],
+    question: 'Frequency times length stays constant. Does that mean the frequency stays constant?',
+    options: ['No, it falls when the length grows', 'Yes, it is always the same', 'No, it grows when the length grows'],
     correct: 0,
-    reason: 'Only the product stays the same. When l is larger, n is smaller.',
+    reason: 'Only the product stays the same. When ℓ is larger, n is smaller.',
   },
   {
     mistake: 'tension_drift',
@@ -104,7 +104,7 @@ export const viva: SonometerQ[] = [
   },
   {
     mistake: 'tension_drift',
-    question: 'What is m in n = (1/2l) √(T/m)?',
+    question: 'What is m in the formula for the frequency?',
     options: ['The mass hung on the wire', 'The mass of each metre of the wire', 'The mass of the box'],
     correct: 1,
     reason: 'm is the mass per unit length of the wire. The hung mass M sets the tension, T = M g.',
