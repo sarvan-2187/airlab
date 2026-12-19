@@ -9,10 +9,11 @@ import {openBackCamera} from '../../camera/openBackCamera';
 import {FRAME_H,FRAME_W,startFrames} from '../../sensors/cameraFrames';
 import {tapToFrame} from '../../sensors/tapPoints';
 import {createTracker,sampleHsv,MIN_TARGET_SAT,type Hsv} from '../../tracking/tracker';
+import {frameRate,cameraFault} from './errors';
 import {session} from './session';
 
-type Props={lang:Lang;settings:Setup;back:()=>void;finish:(r:Measurement)=>void};
-export function Capture({lang,settings,back,finish}:Props){
+type Props={lang:Lang;settings:Setup;back:()=>void;demo:()=>void;finish:(r:Measurement)=>void};
+export function Capture({lang,settings,back,demo,finish}:Props){
   const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const latest=useRef<ImageData|null>(null);
   const [marks,mark]=useState<Pixel[]>([]);
@@ -36,7 +37,10 @@ export function Capture({lang,settings,back,finish}:Props){
     const v=video.current!,ctx=canvas.current!.getContext('2d')!;
     let dead=false,stream:MediaStream|undefined,stop:(()=>void)|undefined;
     let near:Pixel|null=null,lastUpdate=-1,band:[Pixel,Pixel]|null=null;
+    let watchdog:number|undefined,epoch:number|undefined,frames=0;
+    function stall(){close();fail('slowVideo');}
     function close(){
+      window.clearTimeout(watchdog);
       dead=true;
       stop?.();
       stream?.getTracks().forEach(track=>track.stop());
@@ -44,8 +48,17 @@ export function Capture({lang,settings,back,finish}:Props){
     async function open(){
       stream=await openBackCamera();
       if(dead){close();return;}
+      watchdog=window.setTimeout(stall,5000);
       stop=await startFrames(v,stream,({t:time,image})=>{
         if(dead) return;
+        window.clearTimeout(watchdog);
+        watchdog=window.setTimeout(stall,3000);
+        epoch??=time;
+        frames++;
+        if(time-epoch>=2){
+          if(frameRate(frames-1,time-epoch)){stall();return;}
+          epoch=time;frames=1;
+        }
         latest.current=image;
         ctx.putImageData(image,0,0);
         const c=calibration.current;
@@ -60,8 +73,12 @@ export function Capture({lang,settings,back,finish}:Props){
         s.frame(time,hit);
         if(s.lost || s.done){
           close();
-          if(s.lost || !s.drops.length) fail('light');
-          else c.finish(measure(c.settings,s.drops));
+          if(s.lost || !s.drops.length) fail('lost');
+          else {
+            const result=measure(c.settings,s.drops);
+            if(result.eta) c.finish(result);
+            else fail('slowVideo');
+          }
           return;
         }
         save(s.drops.length);
@@ -88,7 +105,7 @@ export function Capture({lang,settings,back,finish}:Props){
       });
       if(dead) close();
     }
-    void open().catch(()=>{if(!dead){close();fail('blocked');}});
+    void open().catch((e:unknown)=>{if(!dead){close();fail(cameraFault(e instanceof Error?e.name:''));}});
     return close;
   },[]);
   function tap(x:number,y:number){
@@ -106,8 +123,8 @@ export function Capture({lang,settings,back,finish}:Props){
     aim(colour);show('remove');
   }
   return <ExpScreen lang={lang} title={t('capture')} onBack={back}
-    dock={failure?<button className="btn btn-secondary" onClick={back}>{t('again')}</button>:
-      running?<button className="btn btn-primary" disabled={!count} onClick={()=>finish(measure(settings,active.current!.drops))}>{t('analyse')}</button>:
+    dock={failure?<><button className="btn btn-secondary" onClick={back}>{t('again')}</button><button className="btn btn-primary" onClick={demo}>{t('demo')}</button></>:
+      running?<button className="btn btn-primary" disabled={!count} onClick={()=>{const r=measure(settings,active.current!.drops);if(r.eta) finish(r);else fail('slowVideo');}}>{t('analyse')}</button>:
       <button className="btn btn-primary" disabled={!target||!(distance>0 && Number.isFinite(distance))}
         onClick={()=>{
           active.current=session([marks[0]!,marks[1]!],distance);
@@ -116,15 +133,15 @@ export function Capture({lang,settings,back,finish}:Props){
     <section className="scard">
       <video ref={video} hidden playsInline muted/>
       <p aria-live="polite" className="text">{t(failure??status,lang)}</p>
-      <canvas ref={canvas} width={FRAME_W} height={FRAME_H} style={{width:'100%',borderRadius:16}} aria-label={t('capture')}
-        onPointerDown={e=>tap(e.clientX,e.clientY)}/>
+      {!failure && <canvas ref={canvas} width={FRAME_W} height={FRAME_H} style={{width:'100%',borderRadius:16}} aria-label={t('capture')}
+        onPointerDown={e=>tap(e.clientX,e.clientY)}/>}
       {!running && !failure && <>
         <label className="field">{t('gap')} ({t('cm')})
           <input className="input" type="number" inputMode="decimal" defaultValue={gapM*100} onChange={e=>setDistance(e.target.valueAsNumber/100)}/>
         </label>
         <button className="btn btn-secondary" onClick={()=>{mark([]);aim(null);show('upper');}}>{t('reset')}</button>
       </>}
-      {running && <><p>{t('drops')} · {count}</p><p>{t('speed')} · {speed?speed.toPrecision(3)+' '+t('velocity'):'…'}</p></>}
+      {running && !failure && <><p>{t('drops')} · {count}</p><p>{t('speed')} · {speed?speed.toPrecision(3)+' '+t('velocity'):'…'}</p></>}
     </section>
   </ExpScreen>;
 }

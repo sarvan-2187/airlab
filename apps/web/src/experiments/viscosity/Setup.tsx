@@ -6,9 +6,9 @@ import type {Lang} from '@airlab/contracts';
 import {ExpScreen} from '../../components/exp/ExpScreen';
 import {LANGS} from '../../state/settings';
 
-type Props={lang:Lang;value:Settings;change:(s:Settings)=>void;pick:(l:Lang)=>void;demo:()=>void;back:()=>void;start:()=>void};
+type Props={offline:boolean;lang:Lang;value:Settings;change:(s:Settings)=>void;pick:(l:Lang)=>void;demo:()=>void;back:()=>void;start:()=>void};
 
-export function Setup({lang,value:s,change,pick,demo,back,start}:Props){
+export function Setup({offline,lang,value:s,change,pick,demo,back,start}:Props){
   const [material,choose]=useState<keyof typeof materials|'custom'>(s.ballDensity===materials.glass?'glass':s.ballDensity===materials.steel?'steel':'custom');
   const p=preflight(s);
   function field(key:Exclude<keyof Settings,'liquid'>,label:ViscosityKey,unit?:ViscosityKey,scale=1){
@@ -22,6 +22,7 @@ export function Setup({lang,value:s,change,pick,demo,back,start}:Props){
     dock={<><button className="btn btn-secondary" onClick={demo}>{t('demo')}</button>
       <button className="btn btn-primary" disabled={!p.valid} onClick={start}>{t('start')}</button></>}>
     <section className="scard">
+      {offline && <p role="status">{t('offline')}</p>}
       <p className="text">{t('aim',lang)}</p>
       <label className="field">{t('lang')}
         <select className="input" value={lang} onChange={e=>pick(e.target.value as Lang)}>

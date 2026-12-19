@@ -1,4 +1,4 @@
-import {useState,useCallback,type CSSProperties} from 'react';
+import {useEffect,useState,useCallback,type CSSProperties} from 'react';
 import {PlayWorking} from '../../components/PlayWorking';
 import {VivaRunner} from '../../components/exp/VivaRunner';
 import {RecordPage} from '../../components/exp/RecordPage';
@@ -14,6 +14,7 @@ import {saveExpRun,saveExpInterpretation} from '../../state/expRuns';
 import type {ExpRun} from '@airlab/contracts';
 import type {ExperimentAppProps} from '../types';
 import {Demo} from './Demo';
+import {connection} from './errors';
 import {Capture} from './Capture';
 import {Setup} from './Setup';
 import {saveSettings,loadSettings} from '../../state/settings';
@@ -21,6 +22,12 @@ import './viscosity.css';
 
 export function App({lang:initial,onExit,run}:ExperimentAppProps){
   const [saved,set]=useState<ExpRun<Measurement>|null>(()=>run && (run.result as Measurement)?.drops?run as ExpRun<Measurement>:null);
+  const [online,update]=useState(navigator.onLine);
+  useEffect(()=>{
+    function sync(){update(navigator.onLine);}
+    window.addEventListener('online',sync);window.addEventListener('offline',sync);
+    return ()=>{window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};
+  },[]);
   const [failed,warn]=useState(false);
   const r=saved?.result;
   const [lang,setLang]=useState(run?.lang??initial);
@@ -37,8 +44,8 @@ export function App({lang:initial,onExit,run}:ExperimentAppProps){
     void saveExpRun(item).catch(()=>warn(true));
   }
   if(!r && mode==='demo') return <Demo lang={lang} back={back} finish={finish}/>;
-  if(!r && mode==='capture') return <Capture lang={lang} settings={settings} back={back} finish={finish}/>;
-  if(!r) return <Setup lang={lang} value={settings} change={change} pick={l=>{setLang(l);saveSettings({lengthM:1,...loadSettings(),lang:l});}}
+  if(!r && mode==='capture') return <Capture lang={lang} settings={settings} demo={()=>go('demo')} back={back} finish={finish}/>;
+  if(!r) return <Setup offline={!!connection(online)} lang={lang} value={settings} change={change} pick={l=>{setLang(l);saveSettings({lengthM:1,...loadSettings(),lang:l});}}
     start={()=>go('capture')} demo={()=>go('demo')} back={onExit}/>;
   const b=lesson(r,lang);
   const demoNote=saved?.demo?labT('lab.demo'):undefined;

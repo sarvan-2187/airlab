@@ -55,3 +55,9 @@ On the OPPO over HTTPS: film 3 drops of a coloured bead in glycerine, castor oil
 - A small ball is few pixels: use 4 to 5 mm coloured glass, and 15 cm in frame.
 - The table η moves 8% per °C and 19% per 1% water, so the % difference is only a guide. Say so on Result.
 - Bubbles on a ball: the spread rule catches them.
+
+## Implementation notes before the OPPO spike
+
+The camera uses the media clock. It waits for the sampled ball to leave view, starts on a sighting in the upper part of the frame and ends when a low ball disappears. A local straight fit smooths centroid steps. For long tracks the steady-speed search uses at most 200 sampled points. Compare missing-frame rates with raw camera counts during the spike. The 10 fps slow-stream warning over 2 seconds and all existing tune thresholds need device validation.
+
+Demo frames are spaced to move about 3 pixels per frame at terminal speed. The 6 mm option uses painted steel to demonstrate fast fall. The top timing option exaggerates acceleration and limits the observed depth. A changed viscosity slider models a custom liquid with the same density. These are simulated conditions.

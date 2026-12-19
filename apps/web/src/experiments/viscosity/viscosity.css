@@ -16,3 +16,4 @@
 }
 @keyframes vis-fall {to {background-position:center bottom}}
 @media(prefers-reduced-motion:reduce){.vis-reel .reel-stage .reel-scene::after{animation:none!important}}
+.vis-reel .reel.is-paused .reel-stage .reel-scene::after {animation-play-state:paused}

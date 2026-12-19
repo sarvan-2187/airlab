@@ -93,6 +93,10 @@ const words = {
 } as const;
 type Key = keyof typeof words;
 const ui = {
+  offline:'Offline. Tracking and the demo work on this phone. A voice may need a downloaded language.',
+  missing:'No camera found. Try another phone or use the demo.', busy:'Close other apps using the camera and try again.',
+  slowVideo:'The camera is too slow. Close other apps and improve the light. Try again or use the demo.',
+  lost:'The ball left the track. Use a bright bead and a plain background. Keep the whole fall in view.',
   graph:'Distance and time', band:'Green marks the steady part. Its slope gives speed', ball:'Ball',
   tableValue:'Table value', diff:'Difference', guide:'Use this as a guide. Temperature and water content affect viscosity. Castor oil values are approximate.',
   further:'Going further', wallNote:'The walls slow the ball. R is the jar radius. This wall correction is separate from your result.',
