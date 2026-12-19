@@ -17,7 +17,7 @@ describe('working', () => {
     expect(lines).toEqual([
       'n = (1/2ℓ) √(T/m), so n × ℓ = ½ √(T/m)',
       'T = M g = 2.0 × 9.78 = 19.6 N',
-      '109.4, 109.9, 108.9, 109.6, 110.3, 109.2 Hz m',
+      '109.4, 109.9, 108.9, 109.6, 110.3, 109.2 Hz\u00a0m',
       'n × ℓ = 109.6 ± 0.5 Hz m',
       '½ √(19.6 ÷ 0.00040) = 110.6 Hz m',
       '−0.9%',
@@ -27,7 +27,7 @@ describe('working', () => {
     expect(working(plain, undefined, 'en')).toHaveLength(3);
   });
   it('lists only the readings used in the mean', () => {
-    expect(working(octave, undefined, 'en')[1]!.line).toBe('109.4, 108.9, 109.6, 110.3, 109.2 Hz m');
+    expect(working(octave, undefined, 'en')[1]!.line).toBe('109.4, 108.9, 109.6, 110.3, 109.2 Hz\u00a0m');
   });
   it('has no mean line without a mean', () => {
     const none = analyseSonometer(readings.slice(0, 1));

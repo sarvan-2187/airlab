@@ -12,6 +12,13 @@ export function niceStep(max: number): number {
   return ten * ([1, 2, 5, 10].find((m) => m * ten >= raw * 0.999) ?? 10);
 }
 
+/** Puts the label of a marked reading clear of the line and inside the graph. `off` is n over the n the line gives. */
+function labelAt(x: number, y: number, off: number) {
+  if (off < 0.95) return { x: x - 10, y: y - 10, textAnchor: x > 110 ? ('end' as const) : ('start' as const) };
+  const tight = x > W - 76;
+  return { x: x + (tight ? 8 : 10), y: y + (tight && off < 1.05 ? -12 : 20), textAnchor: tight ? ('end' as const) : ('start' as const) };
+}
+
 /** 1/ℓ up and n across, both from zero, as the NCERT and Tamil Nadu manuals plot them. Marked readings are ringed in red. */
 export function Graph({ result }: { result: SonometerResult }) {
   const { rows, slope } = result;
@@ -60,7 +67,7 @@ export function Graph({ result }: { result: SonometerResult }) {
             <g key={i}>
               <circle className="sono-bad-ring" cx={x(r.nHz)} cy={y(r.invL)} r="7" />
               <circle className="sono-bad-dot" cx={x(r.nHz)} cy={y(r.invL)} r="3" />
-              <text className="lt-label" x={x(r.nHz) + (x(r.nHz) > W - 84 ? -10 : 10)} y={y(r.invL) + (x(r.nHz) > W - 84 ? -10 : 18)} textAnchor={x(r.nHz) > W - 84 ? 'end' : 'start'}>
+              <text className="lt-label" {...labelAt(x(r.nHz), y(r.invL), slope === null ? 1 : r.nHz / (slope * r.invL))}>
                 {T('graph.reading', 'en', { r: i + 1 })}
               </text>
             </g>

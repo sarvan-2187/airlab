@@ -55,7 +55,7 @@ export function working(r: SonometerResult, wire: Wire | undefined, lang: Lang):
   const theory = wire && r.tensionN !== null && r.theoryNl !== null;
   if (theory) out.push(line('w.tension', `T = M g = ${fixed(wire.massKg)} × ${LOCAL_G} = ${fixed(r.tensionN!)} N`));
   const used = r.rows.filter((x) => !x.mark);
-  if (used.length) out.push(line('w.each', `${used.map((x) => fixed(x.nl)).join(', ')} Hz m`));
+  if (used.length) out.push(line('w.each', `${used.map((x) => fixed(x.nl)).join(', ')} Hz\u00a0m`));
   if (r.nl !== null && r.nlSd !== null) out.push(line('w.mean', `n × ℓ = ${fixed(r.nl)} ± ${fixed(r.nlSd)} Hz m`));
   if (theory) out.push(line('w.theory', `½ √(${fixed(r.tensionN!)} ÷ ${wire.massPerM.toFixed(5)}) = ${fixed(r.theoryNl!)} Hz m`));
   if (r.diffPercent !== null) out.push(line('w.diff', `${signed(r.diffPercent, 1)}%`));
