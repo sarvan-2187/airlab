@@ -35,7 +35,7 @@ One teacher watches a whole physics lab. When a student's g comes out at 9.1 ins
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/screens-dark.png">
-  <img src="docs/media/screens-light.png" alt="Six AirLab screens: the Lab home, live tracking, the result with corrected g, Play the working, the viva, the practical record">
+  <img src="docs/media/screens-light.png" alt="Six AirLab screens: the Lab home, live tracking with the swing curve drawing, the result with corrected g and a wide-release mistake, Play the working, the viva, the practical record">
 </picture>
 
 Lab → track the swing → corrected g with the main mistake → Play the working → viva on that mistake → practical record. Three tabs: **Lab**, **Runs** (every run, newest first) and **Graph** (L–T² for the pendulum, T²–m for the spring). Inside a run, a **Result · Viva · Record** strip moves between the steps.
