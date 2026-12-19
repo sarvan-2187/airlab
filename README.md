@@ -62,7 +62,7 @@ The **Lab** home follows the NCERT physics lab kit manual: the ready experiments
 
 ## Features
 
-Three experiments are live on the Lab home: the **pendulum**, the **spring** and the **sonometer**. Ohm's law, the vernier and the screw gauge are built and wait for their ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Three experiments are live on the Lab home: the **pendulum**, the **spring** and the **sonometer**. Ohm's law, the resonance tube, the vernier and the screw gauge are built and wait for their ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
 ### Pendulum and spring
 
@@ -108,6 +108,24 @@ Three experiments are live on the Lab home: the **pendulum**, the **spring** and
 - **Mistakes it names:** too few readings, currents too close together, one reading misread, a line that misses zero, a wire that warmed up, resistivity far from the book value.
 - **Compare wires:** CBSE asks for two or three, so each result lists the ones measured before it.
 - **Demo:** two needle meters and a rheostat to drag, with five mistakes to cause on purpose. Its readings go through the same table and checks as typed ones.
+
+### Resonance tube
+
+*Demo tested; not yet tried with real apparatus. Hidden on the Lab home until its ship gate. On a vivo V29e the phone heard its own 512 Hz tone well above the room, but no tube has been used yet.*
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/resonance-tube-dark.png">
+    <img src="docs/media/resonance-tube-light.png" width="800" alt="Resonance tube screens: the loudness at the loud point, the demo tube, the speed of sound, and the wave at each loud point">
+  </picture>
+</p>
+
+- **The phone replaces the tuning fork.** It plays one tone over the tube, follows how loud that tone is, and marks the loud point as the water moves. A real fork works too.
+- **Finds** the speed of sound from two loud points, with its uncertainty, next to the expected speed at the room's temperature. It shows the end correction as well.
+- **The student measures and types the lengths,** twice for each loud point: water falling, then water rising.
+- **Mistakes it names:** tone too faint, only one loud point, a loud point skipped, a length misread, a speed that does not match.
+- **The sound stays on the phone.** It is measured in memory and never saved or sent.
+- **Demo:** slide the water and cause three mistakes on purpose, or try a hot room. The made-up sound goes through the same detector as the microphone.
 
 ### In development
 

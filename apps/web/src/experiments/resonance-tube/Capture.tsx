@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { speak, stopSpeaking } from '@airlab/ai';
 import { tubeT as T } from '@airlab/content/experiments/resonance-tube';
 import type { Lang } from '@airlab/contracts';
@@ -66,7 +66,6 @@ export function Capture({ lang, setup, from, readings, onAction, demo, onDemo, o
   const water = useMemo(() => (faults ? { factor: demoFactor(waterCm / 100, faults), noise: demoNoise(faults) } : null), [faults, waterCm]);
   const { phase, heard, trace, found, start, stop, again, forget } = useTone(setup.hz, from, water);
   const offline = useOffline();
-  useEffect(() => stopSpeaking, []);
 
   const target = faults ? demoTarget(step, faults) : expectedLengths(setup)[step < 2 ? 0 : 1];
   const near = { l: (target * 100).toFixed(0), from: ((target - SPARE_M) * 100).toFixed(0) };
@@ -83,12 +82,21 @@ export function Capture({ lang, setup, from, readings, onAction, demo, onDemo, o
     void start();
   }
 
-  function say(next: number) {
-    if (demo || !toggleOn('coachVoice')) return;
-    const key = next >= 4 ? 'coach.done' : next === 2 ? 'coach.second' : 'coach.rising';
+  function say(count: number) {
+    // The lines say "Play the tone", so a student with a fork reads the screen instead.
+    if (demo || fork || !toggleOn('coachVoice')) return;
+    const key = count === 0 ? 'coach.start' : count >= 4 ? 'coach.done' : count === 2 ? 'coach.second' : 'coach.rising';
     const l2 = expectedLengths(setup)[1];
     void speak(T(key, lang, { l: (l2 * 100).toFixed(0), from: ((l2 - SPARE_M) * 100).toFixed(0) }), lang);
   }
+
+  const welcome = useEffectEvent(() => {
+    if (countOf(readings) === 0) say(0);
+  });
+  useEffect(() => {
+    welcome();
+    return stopSpeaking;
+  }, []);
 
   function save() {
     if (lengthM === null) return;

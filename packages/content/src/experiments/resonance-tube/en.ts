@@ -227,7 +227,6 @@ export const ui = {
   'demo.lower': 'Lower the water a little',
   'demo.up': 'Raise the water',
   'demo.down': 'Lower the water',
-  'demo.start': 'Play the tone, then slide the water.',
   'demo.past': 'You went past it. Go back until the bar reaches the orange mark. Use the small buttons.',
   'demo.at': 'That is the loud point. Save the length.',
   'demo.stop': 'Stop',
