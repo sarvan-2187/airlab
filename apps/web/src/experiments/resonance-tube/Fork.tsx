@@ -83,7 +83,7 @@ export function Fork({ onUse, onDemo, onBack }: Props) {
   const text = hz?.toFixed(1) ?? '';
   const usable = hz !== null && readField('hz', text) !== null;
   const stamped = hz === null ? undefined : FORKS.find((f) => Math.abs(hz / f - 1) <= NEAR);
-  const say = phase === 'listening' ? T('fork.hearing') : hz === null ? T('fork.how') : !usable ? T('fork.range') : stamped ? T('fork.near', 'en', { hz: stamped }) : T('fork.later');
+  const say = phase === 'listening' ? T('fork.hearing') : hz === null ? T('fork.how') : !usable ? T('fork.range') : stamped ? T('fork.near', 'en', { hz: stamped }) : '';
   const again = (
     <button type="button" className={`btn ${hz === null ? 'btn-primary' : 'btn-secondary'}`} disabled={phase === 'listening'} onClick={() => void listen()}>
       {T(hz === null ? 'fork.listen' : 'fork.again')}

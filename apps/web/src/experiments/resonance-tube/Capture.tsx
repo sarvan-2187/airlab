@@ -156,7 +156,7 @@ export function Capture({ lang, setup, from, readings, onAction, demo, onDemo, o
   const stopButton = (
     <button type="button" className="btn btn-danger" onClick={stop}>
       <span className="stop-sq" aria-hidden="true" />
-      {T(demo ? 'demo.stop' : fork ? 'stopFork' : 'stop')}
+      {T(demo || (fork && canType) ? 'demo.stop' : fork ? 'stopFork' : 'stop')}
     </button>
   );
   const saveButton = (ready: boolean) => (
