@@ -5,7 +5,7 @@ import type {Measurement} from '@airlab/physics/experiments/viscosity';
 import {ResultHero} from '../../components/exp/ResultHero';
 import {MistakeCard} from '../../components/exp/MistakeCard';
 import {WorkingSteps} from '../../components/exp/WorkingSteps';
-import {Jar} from './Demo';
+import {Jar} from './DemoPanel';
 import {eta,report} from './report';
 
 function Graph({r}:{r:Measurement}){
