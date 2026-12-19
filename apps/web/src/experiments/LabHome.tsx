@@ -36,14 +36,16 @@ function useTier(pref: AiPref): AiTier | null {
   return tier;
 }
 
-const TAG = { ready: 'lab.demo', dev: 'lab.dev', soon: 'lab.soon' } as const;
+/** Ready experiments carry no tag; only the ones that are not open to everyone say so. */
+const TAG = { ready: null, dev: 'lab.dev', soon: 'lab.soon' } as const;
 
 function Tile({ card, onOpen }: { card: LabCard; onOpen(id: ExperimentId): void }) {
+  const tag = TAG[card.status];
   return (
     <button type="button" className={`lab-tile is-${card.status}`} disabled={!card.openable} onClick={() => onOpen(card.id)}>
       <span className="lab-tile-top">
         <ExpIcon id={card.id} />
-        <span className="lab-tag">{labT(TAG[card.status])}</span>
+        {tag && <span className="lab-tag">{labT(tag)}</span>}
       </span>
       <b>{experimentTitle(card.id)}</b>
       <small>{experimentLine(card.id)}</small>
