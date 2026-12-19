@@ -4,7 +4,7 @@ import type { AiTier, ExperimentId, Lang } from '@airlab/contracts';
 import { AiDownload } from '../components/AiDownload';
 import { Band } from '../components/Band';
 import { Logo } from '../components/Logo';
-import { ExpIcon } from '../components/exp/ExpIcon';
+import { ExpIcon, ManualIcon } from '../components/exp/ExpIcon';
 import { LastRunCard, useLastRun } from '../components/exp/LastRunCard';
 import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
@@ -41,22 +41,12 @@ function useTier(pref: AiPref): AiTier | null {
 /** Ready experiments carry no tag; only the ones that are not open to everyone say so. */
 const TAG = { ready: null, dev: 'lab.dev', soon: 'lab.soon' } as const;
 
-/** A plain flask for manual experiments AirLab has not drawn an icon for yet. */
-function SoonIcon() {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M16 6h8M17 6v10L9 31a3 3 0 0 0 2.7 4h16.6A3 3 0 0 0 31 31L23 16V6" />
-      <path d="M13 26h14" />
-    </svg>
-  );
-}
-
 function Tile({ tile, ready, onOpen }: { tile: LabTile; ready: boolean; onOpen(id: ExperimentId): void }) {
   if (tile.kind === 'manual') {
     return (
       <button type="button" className="lab-tile is-soon" disabled>
         <span className="lab-tile-top">
-          <SoonIcon />
+          <ManualIcon cls={tile.entry.cls} code={tile.entry.code} />
           <span className="lab-tag">{labT('lab.soon')}</span>
         </span>
         <span className="lab-code">{tile.entry.code}</span>
@@ -67,23 +57,24 @@ function Tile({ tile, ready, onOpen }: { tile: LabTile; ready: boolean; onOpen(i
   }
   const { card, code } = tile;
   const tag = TAG[card.status];
-  const where = ready ? `${labT(card.cls === 11 ? 'lab.class11' : 'lab.class12')}${code ? ` · ${code}` : ''}` : code;
+  const cls = labT(card.cls === 11 ? 'lab.class11' : 'lab.class12');
+  const where = ready ? `${cls}${code ? ` · ${code}` : ''}` : (code ?? cls);
   return (
     <button type="button" className={`lab-tile is-${card.status}`} disabled={!card.openable} onClick={() => onOpen(card.id)}>
       <span className="lab-tile-top">
         <ExpIcon id={card.id} />
         {tag && <span className="lab-tag">{labT(tag)}</span>}
       </span>
-      <span className="lab-code">{where ?? labT('lab.notInManual')}</span>
+      <span className="lab-code">{where}</span>
       <b>{experimentTitle(card.id)}</b>
       <small>{experimentLine(card.id)}</small>
     </button>
   );
 }
 
-const HEADING = { ready: 'lab.ready', c11: 'lab.class11', c12: 'lab.class12' } as const;
+const HEADING = { ready: 'lab.ready', c11: 'lab.class11', c12: 'lab.class12', extra: 'lab.extra' } as const;
 
-/** The Lab home: ready experiments, then the NCERT kit manual's list, Class 11 then Class 12. */
+/** The Lab home: ready experiments, then the NCERT kit manual's list, Class 11 then Class 12, then additional experiments. */
 export function LabHome({ lang, dev, aiPref, onOpen, onOpenRun, onSettings, onAsk }: Props) {
   const tier = useTier(aiPref);
   const last = useLastRun();
