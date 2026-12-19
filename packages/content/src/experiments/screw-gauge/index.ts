@@ -31,6 +31,7 @@ const UI = {
   readingLabel: 'Your reading',
   correctedLabel: 'Your corrected value',
   optional: 'optional',
+  rangeHint: 'Type a number from {min} to {max} {unit}',
   addRow: 'Add a reading',
   demo: 'Try with demo readings',
   demoMistake: 'Demo with a mistake',
