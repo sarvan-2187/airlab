@@ -4,6 +4,12 @@ export const issues = ['bead_lost','not_terminal','fast_fall','wall_too_close','
 export type Issue = typeof issues[number];
 const fixes = { bead_lost:'light', not_terminal:'lower', fast_fall:'slow', wall_too_close:'wide', too_few_beads:'repeat', spread:'bubble' } as const;
 const words = {
+  squareLabel:['Radius squared','त्रिज्या का वर्ग','వ్యాసార్థం వర్గం','ஆரத்தின் வர்க்கம்','ತ್ರಿಜ್ಯದ ವರ್ಗ'],
+  dropTitle:['The falling ball','गिरती गेंद','పడే బంతి','விழும் பந்து','ಬೀಳುವ ಚೆಂಡು'],
+  terminal:['The ball speeds up, then falls at a steady speed.','गेंद की चाल बढ़ती है, फिर स्थिर हो जाती है।','బంతి వేగం పెరిగి ఆపై స్థిరపడుతుంది.','பந்தின் வேகம் கூடி பின்னர் சீராகிறது.','ಚೆಂಡಿನ ವೇಗ ಹೆಚ್ಚಾಗಿ ನಂತರ ಸ್ಥಿರವಾಗುತ್ತದೆ.'],
+  bubbleError:['An air bubble can slow the ball.','हवा का बुलबुला गेंद को धीमा कर सकता है।','గాలి బుడగ బంతి వేగాన్ని తగ్గించవచ్చు.','காற்றுக் குமிழி பந்தின் வேகத்தைக் குறைக்கலாம்.','ಗಾಳಿಯ ಗುಳ್ಳೆ ಚೆಂಡಿನ ವೇಗ ಕಡಿಮೆ ಮಾಡಬಹುದು.'],
+  wallError:['A narrow jar slows the fall.','तंग जार में गेंद धीमी गिरती है।','ఇరుకు పాత్రలో బంతి నెమ్మదిగా పడుతుంది.','குறுகிய சாடியில் பந்து மெதுவாக விழும்.','ಕಿರಿದಾದ ಜಾಡಿಯಲ್ಲಿ ಚೆಂಡು ನಿಧಾನವಾಗಿ ಬೀಳುತ್ತದೆ.'],
+  tempError:['A temperature change alters viscosity.','तापमान बदलने से श्यानता बदलती है।','ఉష్ణోగ్రతతో స్నిగ్ధత మారుతుంది.','வெப்பநிலை மாறினால் பாகுநிலை மாறும்.','ತಾಪಮಾನ ಬದಲಾದರೆ ಸ್ನಿಗ್ಧತೆ ಬದಲಾಗುತ್ತದೆ.'],
   aim: ["Find the viscosity of a liquid from the steady speed of a small falling ball.","गिरती छोटी गेंद की स्थिर चाल से द्रव की श्यानता ज्ञात करें।","చిన్న బంతి స్థిర పతన వేగంతో ద్రవ స్నిగ్ధతను కనుగొనండి.","விழும் சிறு பந்தின் சீரான வேகத்தால் திரவத்தின் பாகுநிலையைக் காண்க.","ಬೀಳುವ ಸಣ್ಣ ಚೆಂಡಿನ ಸ್ಥಿರ ವೇಗದಿಂದ ದ್ರವದ ಸ್ನಿಗ್ಧತೆ ಕಂಡುಹಿಡಿಯಿರಿ."],
   result: ["At {t} °C the viscosity is {eta} Pa s ({p} poise).","{t} °C पर श्यानता {eta} Pa s ({p} poise) है।","{t} °C వద్ద స్నిగ్ధత {eta} Pa s ({p} poise).","{t} °C இல் பாகுநிலை {eta} Pa s ({p} poise).","{t} °C ನಲ್ಲಿ ಸ್ನಿಗ್ಧತೆ {eta} Pa s ({p} poise)."],
   jar: ["Tall glass jar","लंबा काँच का जार","పొడవైన గాజు జాడీ","உயரமான கண்ணாடிச் சாடி","ಎತ್ತರದ ಗಾಜಿನ ಜಾಡಿ"],
@@ -90,7 +96,7 @@ const ui = {
   graph:'Distance and time', band:'Green marks the steady part. Its slope gives speed', ball:'Ball',
   tableValue:'Table value', diff:'Difference', guide:'Use this as a guide. Temperature and water content affect viscosity. Castor oil values are approximate.',
   further:'Going further', wallNote:'The walls slow the ball. R is the jar radius. This wall correction is separate from your result.',
-  squareLabel:'Radius squared', saveError:'This run could not be saved. You can still read the result.',
+  saveError:'This run could not be saved. You can still read the result.',
   upper:'Tap the upper ruler mark beside the liquid.', bottom:'Tap the lower ruler mark.',
   separate:'Choose a lower mark farther down the ruler.', colourTap:'Hold the ball beside the jar and tap its centre.',
   brightTap:'Use a brighter colour. Tap the centre of the ball again.', remove:'Move the ball out of view. Start, then drop three balls one at a time.',

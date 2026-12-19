@@ -7,3 +7,12 @@
 .visc-table {overflow-x:auto}
 .visc-table .obs5 :is(th,td) {padding:8px 3px; font-size:13px}
 .visc-table .obs5 th {overflow-wrap:anywhere}
+/* The first scene uses the measured depth at each media timestamp. */
+.vis-reel .reel-stage:has(.reel-tap-back:disabled) .reel-scene::after {
+  content:""; display:block; margin:10px auto 0; width:30px; height:8vh;
+  background:radial-gradient(circle,#ff8539 0 5px,transparent 6px) center top/100% 14px no-repeat #67cdec38;
+  border:1px solid #adeaff; border-top:0; border-radius:0 0 10px 10px;
+  animation:vis-fall 2s var(--vis-fall,linear) infinite;
+}
+@keyframes vis-fall {to {background-position:center bottom}}
+@media(prefers-reduced-motion:reduce){.vis-reel .reel-stage .reel-scene::after{animation:none!important}}
