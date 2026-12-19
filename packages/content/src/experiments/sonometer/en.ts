@@ -158,6 +158,9 @@ export const ui = {
 
   'demo.title': 'Drag the bridge, then pluck',
   'demo.tag': 'Demo',
+  'demo.orbit': 'Drag the round handle to set the length. Tap the orange wire to pluck. Drag the background to turn the model.',
+  'demo.reset': 'Reset view',
+  'demo.buzz': 'Vibration',
   'demo.bridge': 'Right bridge, length in centimetres',
   'demo.alt': 'A wire over two bridges on a hollow box, with a weight M on the end',
   'demo.touched': 'Finger left on the middle',

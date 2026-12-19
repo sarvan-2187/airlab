@@ -14,7 +14,8 @@ import { Level } from './Level';
 import { OVER_ROOM_DB } from './pluck';
 import { Problem } from './Problem';
 import { Readings } from './Readings';
-import { Rig } from './Rig';
+import { Model } from './Model';
+import { buzz } from './model3d';
 import { CLEAR_PLUCKS, MAX_CM, MIN_CM, parseLength, session } from './session';
 import type { Action, Session } from './session';
 import { Spectrum } from './Spectrum';
@@ -117,10 +118,14 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
     stopEar();
     send({ type: 'stop' });
   }
+  const [strike, setStrike] = useState(0);
+  const [feedback, setFeedback] = useState(() => toggleOn('tickBuzz'));
   function pluck() {
     if (cm === null) return;
     stopSpeaking();
     const p = demoPluck(cm, s.redo ?? s.readings.length, faults, s.tries);
+    setStrike(n => n + 1);
+    if (feedback) buzz([13, 24, 7]);
     setPlucking({ cm: p.typedCm });
     void play((rate) => demoSound(p, rate));
   }
@@ -132,6 +137,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
     const readings: SonometerReading[] = [];
     for (const step of demoSteps(faults, source?.sampleRate ?? 48000)) {
       if (turn !== fillTurn.current) return;
+      setStrike(n => n + 1);
       source?.play?.(step.sound);
       readings.push(step.reading);
       onSession({ ...session(s, { type: 'load', readings: [...readings] }), last: { kind: 'saved', index: readings.length - 1 } });
@@ -200,7 +206,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
 
       {demo ? (
         <section className="lcard sono-card sono-demo">
-          <Rig cm={cm ?? 50} loops={faults.touched ? 2 : 1} onCm={(v) => !busy && v !== cm && send({ type: 'length', cm: String(v) })} />
+          <Model cm={cm ?? 50} strike={strike} disabled={busy} pluck={pluck} feedback={feedback} setFeedback={setFeedback} loops={faults.touched ? 2 : 1} onCm={(v) => !busy && v !== cm && send({ type: 'length', cm: String(v) })} />
         </section>
       ) : (
         <section className="lcard sono-card">
