@@ -12,7 +12,7 @@ Each task: write the test, see it fail, make it pass, run `npm run typecheck`, `
 - [ ] 5. Spike page (throwaway): camera + tracker + `analyseDrops` on 3 real drops on the OPPO. Record the numbers in spec.md and retune `RULES`.
 - [x] 6. App Setup (`apps/web/src/experiments/viscosity/`): inputs, pre-drop check, phone drawing, language. Shared blocks only.
 - [x] 7. App Capture: two-mark + ball taps (`sensors/tapPoints.ts`), `startFrames`, `createTracker`, live path, speed, steady band, 3 drops, lost-ball state.
-- [ ] 8. App Result: `ResultHero`, `MistakeCard`, distance-time graph with the steady band, per-ball table, `WorkingSteps`, Going further. Save with `saveExpRun`.
+- [x] 8. App Result: `ResultHero`, `MistakeCard`, distance-time graph with the steady band, per-ball table, `WorkingSteps`, Going further. Save with `saveExpRun`.
 - [ ] 9. Reel, Viva (`VivaRunner`), Record (`RecordPage`, TN layout).
 - [x] 10. Demo: synthetic frames from `simulateDrop` through the real tracker; sliders and 5 toggles.
 - [ ] 11. Error states: camera blocked, ball lost, camera too slow, offline.

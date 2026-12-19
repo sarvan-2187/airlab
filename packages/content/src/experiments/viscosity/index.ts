@@ -87,6 +87,10 @@ const words = {
 } as const;
 type Key = keyof typeof words;
 const ui = {
+  graph:'Distance and time', band:'Green marks the steady part. Its slope gives speed', ball:'Ball',
+  tableValue:'Table value', diff:'Difference', guide:'Use this as a guide. Temperature and water content affect viscosity. Castor oil values are approximate.',
+  further:'Going further', wallNote:'The walls slow the ball. R is the jar radius. This wall correction is separate from your result.',
+  squareLabel:'Radius squared', saveError:'This run could not be saved. You can still read the result.',
   upper:'Tap the upper ruler mark beside the liquid.', bottom:'Tap the lower ruler mark.',
   separate:'Choose a lower mark farther down the ruler.', colourTap:'Hold the ball beside the jar and tap its centre.',
   brightTap:'Use a brighter colour. Tap the centre of the ball again.', remove:'Move the ball out of view. Start, then drop three balls one at a time.',

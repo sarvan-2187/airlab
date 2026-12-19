@@ -4,3 +4,6 @@
 .visc input[type=checkbox] {width:21px; height:21px; flex-shrink:0}
 .vis-pair {display:grid;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vis-pair .input, .vis-pair label {min-width:0; width:100%}
+.visc-table {overflow-x:auto}
+.visc-table .obs5 :is(th,td) {padding:8px 3px; font-size:13px}
+.visc-table .obs5 th {overflow-wrap:anywhere}
