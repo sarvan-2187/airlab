@@ -30,6 +30,26 @@ Checked against `main` at `3640f21`: typecheck, lint, 717 tests and the build pa
 | Make the repo public | B4.1 | Team lead |
 | Demo video, team video, deck, portal | Dec 20 | Humans |
 
+### Dec 19 afternoon: ten experiments (mentor direction)
+
+- [x] **P-0 Experiment platform** (Sarvan, Prompt 0). Registry and Lab home, generic route and run store, shared blocks and sensors, agent hooks for pendulum and spring, `npm run new-experiment <id>`, `docs/experiment-platform.md`. Pendulum and spring screens unchanged (before and after screenshots, light and dark); main chunk +2.7 KB gzipped.
+- [ ] **P-1 Ask AirLab** chat and lab agent (Sarvan, Prompt 1)
+
+Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id>`, and shows as Coming soon until its ship gate passes.
+
+| Order | Id | Owner | Status |
+| --- | --- | --- | --- |
+| done | `pendulum` | built | ready |
+| done | `spring` | built | ready |
+| S-1 | `sonometer` | Santhosh | [ ] |
+| S-2 | `ohms-law` | Santhosh | [ ] |
+| S-3 | `resonance-tube` | Santhosh | [ ] |
+| R-1 | `viscosity` | Rohith | [ ] |
+| R-2 | `tangent-galvanometer` | Rohith | [ ] |
+| R-3 | `emi` | Rohith | [ ] |
+| last | `vernier` | Sarvan | [ ] |
+| last | `screw-gauge` | Sarvan | [ ] |
+
 Ticks below mean the task's "Done when" check passed. A task that is built but still waits on its phone check stays open, with a "Dec 19" note saying what is left.
 
 ---

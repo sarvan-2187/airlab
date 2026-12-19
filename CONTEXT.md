@@ -94,6 +94,8 @@ One experiment, the simple pendulum, done properly end to end.
 
 The four rows marked "added Dec 17" joined the prototype that day. Requirements are in `docs/PRD.md` section 6.7, prompts in `docs/prompts-3-accounts.md`. Nothing else joins the prototype column.
 
+**Dec 19, mentor direction.** The mentor asked us to grow AirLab from 2 to about 10 experiments (list and owners in `docs/prompts/experiment-standard.md`), with demo mode and the professor reel for each, plus agentic features and a chat panel. The experiment platform landed the same day (`docs/experiment-platform.md`): every experiment registers itself and shows as Coming soon until it passes the ship gate. Only experiments that pass the gate join the prototype; the rest stay Coming soon at the freeze.
+
 **Out of scope, no debate:** teacher dashboard, accounts, cloud sync, any backend server, analytics.
 
 **Rule for new ideas:** anything not in the prototype column goes into `docs/FINALE.md`. It is not built before Dec 20.

@@ -13,7 +13,7 @@ Three Claude Code accounts work at the same time, on separate machines, in separ
 | **Core: AI and content** | Account C (from Dec 17) | `packages/ai/`, `packages/content/` | AI tiers and voice, copy and viva bank |
 | Shared | All accounts, by agreement | `packages/contracts/`, root config, `docs/` | Types, mocks, workspace config, plans |
 
-**Exception for the Dec 17 additions (until the Dec 20 freeze):** Account A has almost no usage left, so B and C also edit named files in `apps/web`. The file list in `docs/prompts-3-accounts.md`, "Dec 17 additions", says who owns which file. Nobody edits a file on another account's list. B and C may add the `StringKey` entries those prompts need.
+**From Dec 19: ownership by experiment folder.** The Dec 17 exception is closed. Each experiment's owner works only in its four folders: `packages/physics/src/experiments/<id>/` (and its tests), `packages/content/src/experiments/<id>/`, `apps/web/src/experiments/<id>/`, and `docs/design/<id>/` with `docs/plans/<id>.md`. The platform (registry, Lab home, shared blocks in `apps/web/src/components/exp/` and `apps/web/src/sensors/`, the scaffold) is Sarvan's; the needle reader is Rohith's; contracts need all three to agree. Owners are in `docs/prompts/experiment-standard.md`, section 1. How to add one: `docs/experiment-platform.md`.
 
 **The rule that makes this work:** each track writes only inside its own folders. The two tracks meet only through `packages/contracts/`. The App track never imports a package's internals, only its public `src/index.ts`.
 
