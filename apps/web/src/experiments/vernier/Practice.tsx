@@ -1,16 +1,27 @@
 import { useState } from 'react';
+import type { Lang } from '@airlab/contracts';
 import { vernierT as t } from '@airlab/content/experiments/vernier';
 import { maxGapMm, maxZeroMm, practiceAttempt, practiceDivisions, practiceLcMm, RULE_ORDER } from '@airlab/physics/experiments/vernier';
 import { ExpScreen } from '../../components/exp/ExpScreen';
 import { parseReading } from '../../components/exp/readings';
 import { SignedInput } from './Readings';
-import type { CaptureProps } from './Readings';
-import { Instrument, Loupe } from './Instrument';
+import type { VernierResult } from '@airlab/physics/experiments/vernier';
+import { Viewer } from './Viewer';
+import type { Shape } from './camera';
+import { Loupe } from './Instrument';
 import { newRound } from './demo';
 import { mm } from './format';
 
-export function Practice({ lang, back, finish, watch }: CaptureProps & { watch: CaptureProps['finish'] }) {
+type Props = {
+  lang: Lang;
+  back(): void;
+  finish(result: VernierResult, shape: Shape): void;
+  watch(result: VernierResult, shape: Shape): void;
+};
+
+export function Practice({ lang, back, finish, watch }: Props) {
   const [round] = useState(newRound);
+  const [shape, setShape] = useState<Shape>('sphere');
   const [closed, setClosed] = useState(true);
   const [gapMm, setGap] = useState(maxGapMm);
   const [zero, setZero] = useState('');
@@ -27,24 +38,26 @@ export function Practice({ lang, back, finish, watch }: CaptureProps & { watch: 
   const entry = msrOk && vscOk && z.ok && d.ok
     ? { zeroErrorMm: z.value, msrMm: m.value, vsc: v.value, correctedMm: d.value }
     : undefined;
-  const inspect = (showClosed: boolean) => {
+  const inspect = (showClosed: boolean, next = shape) => {
+    setShape(next);
     setClosed(showClosed);
     window.scrollTo(0, 0);
   };
   const dock = closed
-    ? <button className="btn btn-primary" onClick={() => inspect(false)}>{t('object')}</button>
+    ? <button className="btn btn-primary" onClick={() => inspect(false)}>{t(shape === 'sphere' ? 'object' : 'withCylinder')}</button>
     : !contact
       ? <button className="btn btn-primary" onClick={() => setGap(round.diameterMm)}>{t('close')}</button>
-      : <button className="btn btn-primary" disabled={!entry} onClick={() => entry && finish(practiceAttempt(round, entry))}>{t('practiceCheck')}</button>;
+      : <button className="btn btn-primary" disabled={!entry} onClick={() => entry && finish(practiceAttempt(round, entry), shape)}>{t('practiceCheck')}</button>;
   return (
-    <ExpScreen lang={lang} title={t('practice')} topLine={t('title')} onBack={back} demoNote={t('demoNote')} dock={dock}>
+    <ExpScreen lang={lang} title={t('practice')} topLine={t('demoNote')} onBack={back} dock={dock}>
       <section className="scard">
         <div className="seg" role="group" aria-label={t('title')}>
           <button aria-pressed={closed} onClick={() => inspect(true)}>{t('closed')}</button>
-          <button aria-pressed={!closed} onClick={() => inspect(false)}>{t('object')}</button>
+          {(['sphere', 'cylinder'] as const).map(kind => (
+            <button key={kind} aria-pressed={!closed && shape === kind} onClick={() => inspect(false, kind)}>{t(kind)}</button>
+          ))}
         </div>
-        <p className="text-muted" aria-live="polite">{t(closed ? 'zeroHint' : contact ? 'touching' : 'drag')}</p>
-        <Instrument round={round} gapMm={gapMm} closed={closed} move={setGap} />
+        <Viewer round={round} gapMm={gapMm} closed={closed} shape={shape} move={setGap} />
         <div className="v-sticky">
           <div className="card-head">
             <strong>{t('zoom')}</strong>
@@ -71,14 +84,14 @@ export function Practice({ lang, back, finish, watch }: CaptureProps & { watch: 
           <p className={entry ? 'text-muted' : 'field-hint'}>{t('practiceHint')}</p>
         </>}
       </section>
-      <button className="btn btn-secondary" onClick={() => watch(practiceAttempt(round))}>{t('watch')}</button>
+      <button className="btn btn-secondary" onClick={() => watch(practiceAttempt(round), shape)}>{t('watch')}</button>
       <details className="scard details">
         <summary>{t('demoTools')}</summary>
         <p className="text-muted">{t('trySlip')}</p>
         {RULE_ORDER.map(id => id !== 'too_few_trials' && (
           <button key={id} className="btn btn-secondary"
             disabled={round.zeroErrorMm === 0 && (id === 'zero_error_sign' || id === 'no_zero_correction')}
-            onClick={() => finish(practiceAttempt(round, id))}>{t(`${id}.title`)}</button>
+            onClick={() => finish(practiceAttempt(round, id), shape)}>{t(`${id}.title`)}</button>
         ))}
       </details>
     </ExpScreen>

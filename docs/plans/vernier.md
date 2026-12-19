@@ -12,9 +12,16 @@ Open the Lab with `?dev=1` and choose **Vernier calipers**. This build covers ex
 4. **Practise on a drawn vernier** · Use closed jaws to read the signed offset. Tap **With the sphere** and drag, press arrow keys, or tap **Close jaws**. The magnifier stays visible while entering answers. The result highlights the matching mark. **Try a mistake** demonstrates five reading errors. Enter one or two real rows to try the sixth rule.
 5. **Professor reel** · **Watch a round** or **Play the working** shows six steps using poses 3, 6, 4, 2, 5 and 7. No camera scene. The example calculation uses the first row, then gives the mean across all rows.
 
-## Verification
+## 3D inspection
 
-- The scaffold passed 794 existing tests before implementation. The branch passes 830 tests, including 23 Vernier physics tests and 13 Vernier content and reel tests. All four checks passed before each commit. The initial two steps exercised the scaffold's demo and manual paths. Both finished modes were checked from step 4.
+- In **Practise on a drawn vernier**, choose **Sphere** or **Cylinder**. Drag the blue carriage or the sliding jaw. Drag elsewhere to rotate. The view buttons turn or reset the camera. Arrow keys step by 0.1 mm, Home closes, End opens, and Shift with arrows rotates.
+- Both shapes use the same random diameter and signed offset within a round. **2D** keeps the jaw position and all entries. The magnifier reads the same marks in either view. Saved practice results remember the shape. Older practice runs open with a sphere.
+- The canvas projects solid parts on the device and redraws only on input. Rotation is bounded so the scale stays visible. There are no external models or dependencies. The drawings illustrate the mechanism and are not life size.
+- On main at `b50265d`, typecheck, lint, 845 tests (including 3 new camera tests), the production build and both phone flows passed. The production app reopened offline at 320 px in both themes. The cylinder, rotation, jaw stop and SVG view all worked. The Vernier chunk is 23.67 kB gzipped plus 1.23 kB of CSS. Physical devices and native-language review remain open.
+
+## Earlier verification
+
+- The scaffold passed 794 existing tests before implementation. The first five steps passed 830 tests, including 23 Vernier physics tests and 13 Vernier content and reel tests. All four checks passed before each commit. The initial two steps exercised the scaffold's demo and manual paths. Both finished modes were checked from step 4.
 - The drawn scale was tested across 91 diameters and 11 zero offsets, including transitions across a main mark. A negative error of −0.2 mm on 12.3, 12.4 and 12.5 mm returns 12.6 ± 0.1 mm.
 - With the local HTTPS server running, use `python docs/design/vernier/smoke.py` in a Python Playwright environment. Chromium passed both themes, pointer and key input, the six poses, viva, record and reopening a saved note. No console errors. [Light](../design/vernier/practice-light.png) · [Dark](../design/vernier/practice-dark.png)
 - A production preview worked offline after the service worker installed and the reel had been opened. The saved run, note and cached professor art survived reload. A fresh calculation also worked offline. The four translated reels, viva and record were opened in Chromium. Actual speech depends on installed voices.
@@ -25,7 +32,7 @@ Open the Lab with `?dev=1` and choose **Vernier calipers**. This build covers ex
 
 - The [NCERT Class XI laboratory manual](https://www.ncert.nic.in/pdf/publication/sciencelaboratorymanuals/classXI/physics/kelm102.pdf) supplies the aim in experiment 1(i), the worked zero errors on pp. 26–27, the table and the precautions. Its diameter table has blank observations. The worked fifth-mark example is from the manual. Numerical diameters in tests are synthetic.
 - A typed table has no independent view of the instrument. Its MSR, VSC and zero error are observations. The app checks their format, range and arithmetic. Practice has independent scale values and checks all four answers. An unexplained numerical mismatch is marked on the step without inventing a rule. There is no reference diameter for arbitrary real objects.
-- A 1 mm main division, diameter up to 150 mm and signed offsets up to 1 mm are assumed for the lab table. Practice uses a 10-division scale, a 7.0 to 16.0 mm sphere and offsets from −0.5 to +0.5 mm.
+- A 1 mm main division, diameter up to 150 mm and signed offsets up to 1 mm are assumed for the lab table. Practice uses a 10-division scale, a 7.0 to 16.0 mm sphere or cylinder and offsets from −0.5 to +0.5 mm.
 - Android hardware, physical calipers, native-language review and voice quality remain unverified. Browser checks used mobile viewports. The local dev server bound to localhost because unrestricted interface enumeration failed. The team approved using the shared screens and browser checks in place of the unavailable design and copy tools.
 - Beaker measurements, volume, density, camera capture and cross-experiment selection are outside this cut. The ship flag remains off.
 

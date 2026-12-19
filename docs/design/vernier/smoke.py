@@ -44,7 +44,18 @@ def practice(page, theme):
     zero = round(main + match / 10, 1)
     page.locator('#v-zero').fill(str(zero))
     page.locator('.dock button').click()
-    jaw = page.locator('svg[role=slider]')
+    jaw = page.locator('canvas[role=slider]')
+    pixels = 'el => el.toDataURL()'
+    start_view = jaw.evaluate(pixels)
+    jaw.press('Shift+ArrowRight')
+    assert jaw.evaluate(pixels) != start_view
+    page.get_by_label('Reset view').click()
+    assert jaw.evaluate(pixels) == start_view
+    page.get_by_text('Cylinder', exact=True).click()
+    assert jaw.evaluate(pixels) != start_view
+    if theme == 'light':
+        page.get_by_text('Sphere', exact=True).click()
+    assert jaw.get_attribute('aria-valuenow') == '20'
     jaw.press('ArrowLeft')
     assert jaw.get_attribute('aria-valuenow') == '19.9'
     jaw.press('ArrowRight')
@@ -55,7 +66,22 @@ def practice(page, theme):
     page.mouse.down()
     page.mouse.move(box['x'] + 2, y, steps=12)
     page.mouse.up()
-    page.get_by_text('The jaws touch the sphere. Read the scale.').wait_for()
+    page.get_by_text('Jaws in contact.', exact=False).wait_for(timeout=3000)
+    stopped = jaw.get_attribute('aria-valuenow')
+    page.get_by_text('2D', exact=True).click()
+    drawing = page.locator('svg[role=slider]')
+    assert drawing.get_attribute('aria-valuenow') == stopped
+    drawing.press('End')
+    assert drawing.get_attribute('aria-valuenow') == '20'
+    box = drawing.bounding_box()
+    y = box['y'] + box['height'] * .5
+    page.mouse.move(box['x'] + box['width'] * .68, y)
+    page.mouse.down()
+    page.mouse.move(box['x'] + 2, y, steps=12)
+    page.mouse.up()
+    assert drawing.get_attribute('aria-valuenow') == stopped
+    page.get_by_text('3D', exact=True).click()
+    assert jaw.get_attribute('aria-valuenow') == stopped
     main, match = scale(page)
     assert match >= 0
     answer = round(main + match / 10 - zero, 1)
@@ -68,6 +94,7 @@ def practice(page, theme):
         page.get_by_label(label, exact=True).fill(str(value))
     page.locator('.dock button').click()
     assert float(page.locator('.big-value').inner_text()) == answer
+    assert page.locator('canvas.v-model').count() == 1
     assert page.locator('.v-check').count() == 4
     assert page.locator('.v-check.is-off').count() == 0
     page.locator('.play-btn').click()
@@ -121,7 +148,7 @@ if __name__ == '__main__':
                                              args=['--disable-gpu', '--disable-dev-shm-usage'])
         for theme in ['light', 'dark']:
             page = browser.new_page(ignore_https_errors=True, color_scheme=theme,
-                                    viewport={'width': 390, 'height': 884})
+                                    viewport={'width': 390, 'height': 930})
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
