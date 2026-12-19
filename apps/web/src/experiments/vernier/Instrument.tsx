@@ -87,7 +87,7 @@ export function Instrument({ round, gapMm, closed, move }: Props) {
         </g>
       ))}
       <g transform={`translate(${jawX} 0)`}>
-        <path transform={closed ? 'translate(0 11) scale(1 .65)' : undefined} d="M0 41H18V149L5 185L0 188Z"  fill={`url(#${id})`} stroke="#627289" />
+        <path transform={closed ? 'translate(0 11) scale(1 .65)' : undefined} d="M0 41H18V149L5 185L0 188Z" fill={`url(#${id})`} stroke="#627289" />
         <rect x="-12" y="41" width="120" height="28" rx="3" fill="#2748a7" />
         <path d="M6 94v27m4-27v27m4-27v27" stroke="#586e88" strokeWidth="1.5" />
       </g>

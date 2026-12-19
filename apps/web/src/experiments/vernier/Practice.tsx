@@ -9,7 +9,7 @@ import { Instrument, Loupe } from './Instrument';
 import { newRound } from './demo';
 import { mm } from './format';
 
-export function Practice({ lang, back, finish }: CaptureProps) {
+export function Practice({ lang, back, finish, watch }: CaptureProps & { watch: CaptureProps['finish'] }) {
   const [round] = useState(newRound);
   const [closed, setClosed] = useState(true);
   const [gapMm, setGap] = useState(maxGapMm);
@@ -71,6 +71,7 @@ export function Practice({ lang, back, finish }: CaptureProps) {
           <p className={entry ? 'text-muted' : 'field-hint'}>{t('practiceHint')}</p>
         </>}
       </section>
+      <button className="btn btn-secondary" onClick={() => watch(practiceAttempt(round))}>{t('watch')}</button>
       <details className="scard details">
         <summary>{t('demoTools')}</summary>
         <p className="text-muted">{t('trySlip')}</p>

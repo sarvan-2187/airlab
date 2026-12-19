@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { experimentTitle, labT, t } from '@airlab/content';
-import { vernierAgent, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
+import { vernierAgent, vernierNarration, vernierPoses, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
 import type { ExpRun, Lang } from '@airlab/contracts';
 import type { Entry, VernierResult } from '@airlab/physics/experiments/vernier';
+import { PlayWorking } from '../../components/PlayWorking';
 import { ExpScreen } from '../../components/exp/ExpScreen';
 import { MistakeCard } from '../../components/exp/MistakeCard';
 import { RecordPage } from '../../components/exp/RecordPage';
@@ -33,7 +34,7 @@ function Checks({ result }: { result: VernierResult }) {
         return (
           <div key={key} className={ok ? 'v-check' : 'v-check is-off'}>
             <span>{key !== 'lcMm' && `${i + 1}. `}{say(fields[key])}</span>
-            <b>{say(ok ? 'right' : 'wrong')} · {row.student[key]} {unit}</b>
+            <b>{say(ok ? 'right' : 'wrong')} · {Number(row.student[key]!.toPrecision(13))} {unit}</b>
             {!ok && <small>{say('expected')} {fixed(row[key], digits)} {unit}</small>}
           </div>
         );
@@ -50,6 +51,7 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
   const prior = run as Saved | undefined;
   const [saved, setSaved] = useState(prior?.result.rows?.length ? prior : undefined);
   const [screen, setScreen] = useState<Screen>(saved ? 'result' : 'setup');
+  const [playing, setPlaying] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const main = saved?.result.mistakes[0];
   const questionsFor = useCallback((language: Lang) => vernierVivaFor(main?.id ?? 'none', language), [main?.id]);
@@ -70,7 +72,7 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
     open('result');
   }
   const back = () => open('setup');
-  if (screen === 'practice') return <Practice lang={lang} back={back} finish={r => finish(r, true)} />;
+  if (screen === 'practice') return <Practice lang={lang} back={back} finish={r => finish(r, true)} watch={r => { finish(r, true); setPlaying(true); }} />;
   if (screen === 'manual') return <Readings lang={lang} back={back} finish={finish} />;
   if (screen === 'setup' || !saved) {
     return (
@@ -145,7 +147,11 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
       )}
       <Checks result={result} />
       <Observations result={result} lang={lang} />
-      <WorkingSteps steps={working} />
+      <WorkingSteps steps={working} onPlay={() => setPlaying(true)} />
+      {playing && (
+        <PlayWorking lang={lang} steps={working} poses={vernierPoses}
+          narration={vernierNarration(result, lang)} onClose={() => setPlaying(false)} />
+      )}
     </ExpScreen>
   );
 }

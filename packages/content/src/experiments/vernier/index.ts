@@ -6,17 +6,17 @@ export { vernierVivaFor } from './viva';
 
 // Interface in English. Record, advice, voice and viva follow the selected language.
 const ui = {
-  title: 'Vernier calipers', unit: 'mm', inputUnit: 'mm', inputLabel: 'Reading', inputHint: 'Enter a reading in mm.',
-  addRow: 'Add a reading', demo: 'Try with demo readings', analyse: 'Check readings',
+  title: 'Vernier calipers', unit: 'mm', inputHint: 'Enter a reading in mm.',
+  addRow: 'Add a reading', analyse: 'Check readings',
   manual: 'Check my readings', practice: 'Practise on a drawn vernier', watch: 'Watch a round',
   labIntro: 'Use your own calipers. Enter the marks you see. AirLab checks the sums.',
   practiceIntro: 'Read the scales on screen. No equipment needed.',
   phone: 'Lay the phone flat beside your notebook. Keep both hands free for the calipers.',
-  kit: 'What you need', home: 'At home', setup: 'Before you measure',
+  kit: 'What you need', setup: 'Before you measure',
   intro: 'Close the jaws first and check the zeros. Hold the object gently. Turn it between readings.',
   guide: 'MSR is the last whole millimetre at or before vernier zero. VSC is the number of the matching line.',
   divisions: 'Vernier divisions', scale: 'One main division is 1 mm. Choose the number of vernier divisions.',
-  zeroLabel: 'Zero error (± mm)', lcLabel: 'Least count (mm)', sign: 'Change sign', signSymbol: '±', calibration: 'Check the scale', raw: 'Your readings', full: 'All lengths are in mm.', compareLC: 'Check LC against the number of divisions.',
+  zeroLabel: 'Zero error (± mm)', lcLabel: 'Least count (mm)', sign: 'Change sign', signSymbol: '±', calibration: 'Check the scale', raw: 'Your readings', compareLC: 'Check LC against the number of divisions.',
   zeroHint: 'Right of the main zero is positive. Left is negative. Use 0 mm if the zeros match.',
   lcHint: 'Enter a least count above 0 mm and up to 1 mm.',
   invalidZero: 'Use a multiple of the scale’s least count between −1 mm and +1 mm.',
@@ -25,26 +25,23 @@ const ui = {
   countHint: 'Take at least 3 readings. For the full record, take 6 readings in different directions.',
   compare: 'Check my sums too', compareHint: 'Enter VSC × LC, the observed reading and the corrected diameter. Scroll across to see all columns.',
   calculated: 'Calculated readings', fromScale: 'Check the scale marks on your calipers. AirLab checked the arithmetic.',
-  checking: 'Your steps', right: 'Correct', wrong: 'Check', expected: 'Expected', entered: 'Your answer',
+  checking: 'Your steps', right: 'Correct', wrong: 'Check', expected: 'Expected',
   savedError: 'Storage is full or unavailable. Keep this result open to copy it.',
-  checkAgain: 'Check the marked step', retry: 'Try again', next: 'New object', close: 'Close jaws',
+  checkAgain: 'Check the marked step', next: 'New object', close: 'Close jaws',
   grip: 'Move the sliding jaw', touching: 'The jaws touch the sphere. Read the scale.',
   drag: 'Slide the right jaw left until it touches the sphere. You can also use the arrow keys.',
   closed: 'Closed jaws', object: 'With the sphere', zoom: 'Magnified scale', match: 'Matching line',
-  jaw: 'Sliding jaw', stepLeft: 'Move left', stepRight: 'Move right', demoTools: 'Try a mistake',
+  demoTools: 'Try a mistake',
   demoNote: 'Practice with a simulated sphere', line: 'line', msr: 'MSR', vsc: 'VSC', fraction: 'VSC × LC',
-  observed: 'Observed', corrected: 'Corrected', diameter: 'Diameter', number: '#', reading: 'Reading',
+  observed: 'Observed', corrected: 'Corrected', number: '#',
   practiceHint: 'Enter all four values. MSR is a whole mark from 0 to 20 mm. VSC runs from 0 to 9. Use 0 to 20 mm for the answer.',
   closedGuide: 'Count from 0 for a shift to the right. For a shift to the left, count back from 10. Multiply by the least count.',
   signedRange: 'Enter a number between −1 mm and +1 mm.',
   trySlip: 'Pick a step to see a worked mistake. Sign and correction need a non-zero error.',
-  practiceCheck: 'Check my steps', objectHint: 'Read the closed jaws first. Then slide the jaw onto the sphere.',
+  practiceCheck: 'Check my steps',
   'zero_error_sign.title': 'Sign of the zero error', 'lc_wrong.title': 'Least count',
   'msr_misread.title': 'Main scale mark', 'vsc_misread.title': 'Matching line',
   'no_zero_correction.title': 'Missing zero correction', 'too_few_trials.title': 'Too few readings',
-
-
-
 };
 
 const local = {
@@ -81,7 +78,7 @@ const local = {
   correctedShort: ['Corr.','शुद्ध','సవరణ','திருத்தம்','ತಿದ್ದುಪಡಿ'],
 } satisfies Record<string, Words>;
 
-const shared = { ...ui, formula: 'LC = 1 mm ÷ N. R = MSR + VSC × LC. D = R − e.', apparatus: 'Vernier calipers, small sphere or cylinder, magnifying glass' };
+const shared = { ...ui, formula: 'LC = 1 mm ÷ N. R = MSR + VSC × LC. D = R − e.' };
 export type VernierKey = keyof typeof shared | keyof typeof local;
 export function vernierT(key: VernierKey, lang: Lang = 'en'): string {
   return key in local ? word(local[key as keyof typeof local], lang) : shared[key as keyof typeof shared];
@@ -113,3 +110,5 @@ export const vernierAgent: AgentHooks<AgentResult> = {
     return (['tool', 'body', 'lens'] as const).map(k => ({ name: vernierT(k, lang), home: vernierT(`${k}Home`, lang) }));
   },
 };
+
+export { vernierNarration, vernierPoses } from './reel';
