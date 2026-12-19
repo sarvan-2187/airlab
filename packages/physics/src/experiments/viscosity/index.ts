@@ -25,3 +25,5 @@ export function analyseViscosity(readings: number[]): ViscosityResult {
   const mistakes: ViscosityMistake[] = n < VISCOSITY_MIN_READINGS ? [{ id: 'too_few', severity: 'strong', value: n }] : [];
   return { value, error: n > 1 ? spread / Math.sqrt(n) : 0, readings: n, mistakes };
 }
+
+export * from './drops';
