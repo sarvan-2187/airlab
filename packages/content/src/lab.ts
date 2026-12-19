@@ -5,7 +5,9 @@ import type { ExperimentId, Lang } from '@airlab/contracts';
 
 const EN = {
   'lab.title': 'Pick an experiment',
-  'lab.sub': 'Every one has a demo, so you can try it without apparatus.',
+  'lab.sub': 'In the order of the NCERT lab kit manual. Each ready one has a demo you can try without apparatus.',
+  'lab.ready': 'Ready now',
+  'lab.notInManual': 'Not in the kit manual',
   'lab.class11': 'Class 11',
   'lab.class12': 'Class 12',
   'lab.more': 'More experiments arrive in future updates.',

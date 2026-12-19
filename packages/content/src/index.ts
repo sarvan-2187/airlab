@@ -34,3 +34,5 @@ export { ASK_ORDER, ASK_PHRASES, EXPERIMENT_ALIASES, askT } from './ask';
 export type { AskIntent, AskKey } from './ask';
 export { modelT } from './models';
 export type { ModelKey } from './models';
+export { MANUAL, manualCode } from './manual';
+export type { ManualEntry } from './manual';

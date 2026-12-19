@@ -57,6 +57,8 @@
 .lab-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: auto; }
 .lab-tile svg { width: 32px; height: 32px; flex: none; }
 .lab-tile b { font-size: 15px; line-height: 1.2; }
+.lab-code { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--live-muted); letter-spacing: 0.02em; }
+.lab-tile.is-soon .lab-code { color: var(--soon-ink); }
 .lab-tile small { font-size: 13px; line-height: 1.25; color: var(--live-muted); }
 .lab-tag { font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 999px; white-space: nowrap; background: var(--tag-bg); color: var(--tag-ink); }
 .lab-tile.is-soon { cursor: default; color: var(--soon-ink); background: var(--tile-soon); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
