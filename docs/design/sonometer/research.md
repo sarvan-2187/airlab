@@ -105,7 +105,7 @@ So at home, with 1 kg, any length over about 75 cm falls below 100 Hz, where a p
 
 ## What the first sound tests showed (Dec 19, on the laptop)
 
-A YIN pitch detector, 4096 samples, tried on made-up sounds. The phone test is still to do.
+A YIN pitch detector, 4096 samples, tried on made-up sounds. The phone test is only part done, see the next section.
 
 | Sound | Result, 110 to 600 Hz |
 | --- | --- |
@@ -117,3 +117,17 @@ A YIN pitch detector, 4096 samples, tried on made-up sounds. The phone test is s
 **Plucking near a bridge did not cause an octave jump.** Even at 5% of the length from the bridge, the detector still read 220.0 Hz. What did cause it was the wire touched at its middle: it then moves in two loops and reads 440.0 Hz. So the mistake card and the demo switch say "finger left on the middle", not "plucked near the bridge".
 
 Screens: the "Sonometer screens" canvas, 46 frames, with pictures of every frame in this folder.
+
+## What the phone showed (Dec 19, vivo V29e, Chrome, tones from a laptop)
+
+Partly done. No real wire has been tested yet, so `ready` stays `false`.
+
+| Check | Result | Pass? |
+| --- | --- | --- |
+| 440 Hz tone, 22 dB below full scale | Median 440.03 Hz, within 0.5 Hz for 5.9 s | Yes |
+| 220 Hz tone, only about 4 dB above the room | Median 219.97 Hz, but clear in 24 of 134 blocks and steady for 0.2 s | No, repeat it louder |
+| Time per block | Median 7 ms, a few up to 55 ms (target 25 ms). Longest gap between blocks 0.064 s, so none were missed | Median only |
+| Quiet room | 41 to 44 dB below full scale | Yes, under the loud room limit of 35 dB |
+| Pluck sounds from a speaker, and a real wire | Not done | To do |
+
+Made-up plucks in made-up noise, run through the app's own pluck catcher: all 5 of 5 were read within 0.4 Hz from 19 dB above the room upwards. At 13 dB, 3 of 5 were read, the rest came back unclear. None gave a badly wrong note.
