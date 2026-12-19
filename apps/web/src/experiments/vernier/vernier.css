@@ -1,0 +1,50 @@
+.vernier :is(input, button, select, summary, .v-choice) { min-height: 48px; }
+.vernier button { min-width: 48px; }
+.vernier .round { width: 48px; height: 48px; }
+.vernier .input { min-width: 0; font-size: 17px; padding: 8px; }
+.vernier :is(.field,.scard,.gcard) { min-width: 0; }
+.vernier .obs5 { font-size: 13px; }
+.vernier .obs5 :is(th,td) { padding: 7px 3px; }
+.vernier .scard:has(table) { padding-inline: 12px; }
+.vernier .obs5 input { min-width: 63px; text-align: center; }
+.vernier .obs5 th { vertical-align: bottom; }
+.vernier .scard:has(.obs5), .v-scroll { overflow-x: auto; }
+.vernier .sheet-paper .obs5, .v-scroll .obs5 { min-width: 286px; }
+.vernier .sheet-paper { padding-inline: 14px; }
+.vernier .working .num { line-height: 1.55; }
+.vernier .field-label { font-size: 14px; }
+.vernier .row { flex-wrap: wrap; }
+.vernier .field-error { overflow-wrap: anywhere; }
+.vernier .card-title { overflow-wrap: anywhere; }
+.vernier .big .big-value { font-size: clamp(38px,12vw,56px); }
+.vernier summary { display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.v-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: end; }
+.v-signed { display: flex; gap: 4px; }
+.v-signed button { color: var(--accent-ink); background: var(--accent-tint); border: none; border-radius: 16px; font-weight: 700; }
+.v-choice { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.v-choice input { width: 22px; accent-color: var(--accent-ink); }
+.v-check { line-height: 1.5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; border-top: 1px solid var(--rule); padding-top: 8px; font-size: 14px; }
+.v-check b { color: var(--ok); }
+.v-check.is-off b { color: var(--error); }
+.v-check small { flex-basis: 100%; color: var(--ink-muted); font-size: 14px; }
+@media (max-width: 370px) {
+  .vernier .v-pair { grid-template-columns: 1fr; }
+  .vernier .obs5 { font-size: 12px; }
+  .vernier .dock .btn { padding-inline: 4px; font-size: 14px; }
+}
+@media print {
+  .vernier .sheet-paper section { overflow: visible; }
+}
+
+.vernier .v-tool, .vernier .v-zoom { display: block; width: 100%; border-radius: 14px; }
+.vernier .v-tool { background: var(--paper); }
+.vernier .v-sticky { display: grid; gap: 8px; position: sticky; top: 0; z-index: 2; padding-block: 6px; background: var(--sheet); border-radius: 14px; }
+.vernier .v-sticky .card-head { padding-inline: 8px; }
+.vernier .v-tool[role="slider"] { cursor: grab; touch-action: none; user-select: none; }
+.vernier .v-tool[role="slider"]:active { cursor: grabbing; }
+.vernier .v-tool:focus-visible { outline: 3px solid var(--accent-ink); }
+.vernier .v-zoom { border: 1px solid var(--rule); }
+.vernier :is(.v-tool,.v-zoom) text { text-anchor: middle; fill: currentColor; font-weight: 650; font-size: 12px; }
+.vernier .v-zoom text { font-size: 14px; }
+.vernier .v-zoom g path { stroke-width: 1.5px; }
+.vernier .card-head .num { font-size: 13px; }
