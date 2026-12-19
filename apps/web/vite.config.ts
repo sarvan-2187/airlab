@@ -32,7 +32,8 @@ export default defineConfig({
       },
       workbox: {
         // The app shell is precached so a second visit works in airplane mode.
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],
+        // mjs: the 53 KB loader for the speech runtime, which Chrome imports by URL.
+        globPatterns: ['**/*.{js,mjs,css,html,woff2,png,svg,webmanifest}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         // The 27 MB LLM runtime is not precached: Basic never needs it. It is
@@ -46,7 +47,10 @@ export default defineConfig({
             options: { cacheName: 'airlab-professors', expiration: { maxEntries: 50 } },
           },
           {
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.wasm'),
+            // The speech runtime (ort-wasm, 27 MB) is left out: transformers.js keeps
+            // its own copy for voice questions, so caching it here would store it twice.
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && url.pathname.endsWith('.wasm') && !url.pathname.includes('/ort-wasm'),
             handler: 'CacheFirst',
             options: { cacheName: 'airlab-wasm', expiration: { maxEntries: 4 } },
           },

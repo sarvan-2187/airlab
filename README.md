@@ -161,6 +161,7 @@ A chat button on the Lab home and on each result. The student asks in English, H
 - **The lab rules answer, not a model.** A rule-based router matches the question to one of eight intents, and the answer is built from the run's own numbers and the experiment's facts, next steps, theory cards and apparatus list. It works the same on every phone, offline, with no model loaded.
 - **It answers in the student's language.** A question typed in Hindi, Telugu, Tamil or Kannada also gets the run's main point in that language, and Read aloud speaks it.
 - **It can do things, with Undo.** "Start the demo" or "Open the viva" opens the screen at once, with an Undo bar. It never starts the camera, deletes a run or changes a result.
+- **Ask by voice.** The microphone button records up to 8 s and turns it into text on the phone with Whisper tiny (about 50 MB, downloaded once after the student says yes, then offline). The audio never leaves the phone; the browser's own speech recognition is not used because on Android it sends audio to a server. Best in English and Hindi; Telugu, Tamil and Kannada are weak on a model this small, so typing stays the main way in.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/ask-dark.png">
@@ -215,12 +216,15 @@ flowchart LR
     GPU -- no --> B["Basic<br/>templates + question bank"]
     GPU -- yes --> M{"8 GB and<br/>fast enough?"}
     M -- yes --> FULL["Full<br/>Gemma 4 E2B · 2 GB"]
-    M -- no --> LITE["Lite<br/>Gemma 3 1B · 700 MB"]
+    M -- no --> R{"6 GB or more?"}
+    R -- yes --> LITE["Lite<br/>Gemma 3 1B · 700 MB"]
+    R -- "2 to 5 GB" --> MINI["Lite on Mini<br/>Gemma 3 270M · 280 MB"]
     FULL -. "slow or fails" .-> LITE
+    MINI -. "slow or fails" .-> B
     LITE -. "slow or fails" .-> B
 ```
 
-The app asks before any download. On the OPPO K13 Turbo Pro both models run at about 20 tokens a second ([details](docs/ai-results.md)).
+The app asks before any download. On the OPPO K13 Turbo Pro both models run at about 20 tokens a second ([details](docs/ai-results.md)). Mini is for phones with 2 to 5 GB of RAM; it runs as the Lite tier, passes the same speed test and number check, and is not yet measured on a phone.
 
 ## Does it work?
 
@@ -311,4 +315,4 @@ python iris/check.py && python iris/demo_gif.py     # needs the IRIS clips, see 
 ## Credits
 
 - **IRIS dataset:** Khanbayov, Barhdadi, Serpedin and Kurban, ECCV 2026 ([Hugging Face](https://huggingface.co/datasets/rasulkhanbayov/IRIS), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). The GIF is cropped from `Pendulum/pendulum_45/01.mp4` with AirLab's overlay added; non-commercial use.
-- **Models:** unmodified Google web builds, mirrored at [sarvan-2187/airlab-models](https://huggingface.co/sarvan-2187/airlab-models). Gemma 3 1B under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); Gemma 4 E2B under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The professor art was generated with OpenAI image generation on 19 December 2026 from the prompts in `docs/prompts-professor-assets.md`. Hand tracking uses Google's MediaPipe hand landmark model, loaded from Google's model storage, under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **Models:** unmodified Google web builds, mirrored at [sarvan-2187/airlab-models](https://huggingface.co/sarvan-2187/airlab-models). Gemma 3 1B and Gemma 3 270M under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); Gemma 4 E2B under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The professor art was generated with OpenAI image generation on 19 December 2026 from the prompts in `docs/prompts-professor-assets.md`. Hand tracking uses Google's MediaPipe hand landmark model, loaded from Google's model storage, under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Voice questions use [onnx-community/whisper-tiny](https://huggingface.co/onnx-community/whisper-tiny) (OpenAI Whisper, MIT), loaded from Hugging Face, run with [Transformers.js](https://github.com/huggingface/transformers.js) (Apache 2.0).

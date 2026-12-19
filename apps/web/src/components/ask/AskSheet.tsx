@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { askAirLab, speak } from '@airlab/ai';
 import type { AskAction, AskChip, AskContext, AskReply } from '@airlab/ai';
-import { askT, t } from '@airlab/content';
+import { askT, modelT, t } from '@airlab/content';
 import { Icon } from '../Icon';
+import { useVoice } from './useVoice';
 
 type Message = { id: number; from: 'me'; text: string } | { id: number; from: 'airlab'; reply: AskReply };
 
@@ -24,6 +25,12 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
   const [speaking, setSpeaking] = useState<number | null>(null);
   const titleId = useId();
   const inputId = useId();
+  const voice = useVoice(context.lang, (text) => ask(text));
+
+  function close() {
+    voice.cancel();
+    onClose();
+  }
 
   useEffect(() => {
     const d = ref.current;
@@ -55,7 +62,7 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
   const chips = last?.from === 'airlab' ? last.reply.chips : askAirLab('', context).chips;
 
   return (
-    <dialog ref={ref} className="ask-sheet" aria-labelledby={titleId} onCancel={onClose} onClose={onClose}>
+    <dialog ref={ref} className="ask-sheet" aria-labelledby={titleId} onCancel={close} onClose={close}>
       <header className="ask-head">
         <h2 id={titleId}>{askT('ask.title')}</h2>
         <span className="ask-tier">{askT('ask.source')}</span>
@@ -64,7 +71,7 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
             {askT('ask.clear')}
           </button>
         )}
-        <button type="button" className="round ask-close" onClick={onClose} aria-label={askT('ask.close')}>
+        <button type="button" className="round ask-close" onClick={close} aria-label={askT('ask.close')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true" focusable="false">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -118,6 +125,28 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
         ))}
       </div>
 
+      {voice.state === 'offer' && (
+        <section className="ask-voice" aria-labelledby={`${titleId}-voice`}>
+          <h3 id={`${titleId}-voice`}>{modelT('voice.offerTitle')}</h3>
+          <p>{modelT('voice.offerBody')}</p>
+          <div className="ask-voice-actions">
+            <button type="button" className="btn btn-primary" onClick={() => void voice.accept()}>
+              {modelT('voice.offerYes')}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={voice.decline}>
+              {modelT('voice.offerNo')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {voice.status && (
+        <p className="ask-voice-note" role="status" data-state={voice.state}>
+          {voice.state === 'listening' && <span className="ask-rec" aria-hidden="true" />}
+          {voice.status}
+        </p>
+      )}
+
       <form
         className="ask-form"
         onSubmit={(e) => {
@@ -137,6 +166,27 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
           autoComplete="off"
           enterKeyHint="send"
         />
+        {voice.supported && (
+          <button
+            type="button"
+            className="round ask-mic"
+            onClick={() => void voice.press()}
+            disabled={voice.state === 'loading' || voice.state === 'working'}
+            aria-pressed={voice.state === 'listening'}
+            aria-label={voice.state === 'listening' ? modelT('voice.stop') : modelT('voice.button')}
+          >
+            {voice.state === 'listening' ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+              </svg>
+            )}
+          </button>
+        )}
         <button type="submit" className="btn btn-primary ask-send" disabled={!draft.trim()}>
           {askT('ask.send')}
         </button>
