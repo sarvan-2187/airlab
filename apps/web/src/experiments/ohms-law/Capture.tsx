@@ -47,12 +47,13 @@ export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBa
   const offline = useOffline();
 
   // A half-typed number is not a reading yet, so the row being typed waits.
-  const settled = readingsOf(t.rows.map((r, k) => (k === active ? { v: '', i: '' } : r)), run.unit);
+  const finished = t.rows.map((r, k) => (k === active ? { v: '', i: '' } : r));
+  const settled = readingsOf(finished, run.unit);
   const result = analyseOhms(settled.readings, run.wire, run.lc);
   const n = settled.readings.length;
   const odd = result.rows.flatMap((r, k) => (r.odd ? [settled.from[k]!] : []));
   const typedIn = readingsOf(t.rows, run.unit).readings.length;
-  const asMilli = active === null && !keepA ? looksLikeMilliamps(t.rows, run.unit) : null;
+  const asMilli = keepA ? null : looksLikeMilliamps(finished, run.unit);
 
   // Start typing at once, or go straight to the reading being corrected.
   const open = useRef({ first: t.rows.length === 1, fix });
@@ -80,13 +81,18 @@ export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBa
     void speak(line, lang);
   }, [n, firstOdd, active, lang]);
 
+  // The question took the keyboard away: go on typing where the student was.
+  const answer = (go: () => void) => () => {
+    go();
+    requestAnimationFrame(() => focusCell('v', t.rows.length - 1));
+  };
   if (asMilli !== null) {
     return (
       <Problem
         title={T('mA.title')}
         text={T('mA.text', 'en', { x: asMilli })}
-        main={[T('mA.change'), () => onUnit('mA')]}
-        other={[T('mA.keep'), () => setKeepA(true)]}
+        main={[T('mA.change'), answer(() => onUnit('mA'))]}
+        other={[T('mA.keep'), answer(() => setKeepA(true))]}
         onBack={onBack}
       />
     );

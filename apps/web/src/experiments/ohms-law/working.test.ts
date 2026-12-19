@@ -3,7 +3,7 @@ import { OHMS_LAW_RULES } from '@airlab/content/experiments/ohms-law';
 import type { Lang } from '@airlab/contracts';
 import { analyseOhms } from '@airlab/physics/experiments/ohms-law';
 import type { Material, OhmsMistake, OhmsMistakeId } from '@airlab/physics/experiments/ohms-law';
-import { column, figure, headline, mainPoint, recordResult, reel, sci, size, working } from './working';
+import { cells, column, figure, headline, mainPoint, recordResult, reel, sci, size, wireName, working } from './working';
 
 const I = [0.1, 0.18, 0.26, 0.34, 0.42, 0.5];
 const V = [0.3, 0.55, 0.85, 1.05, 1.3, 1.55];
@@ -25,6 +25,11 @@ describe('numbers', () => {
     expect(column([0.005, 0.01])).toEqual(['0.005', '0.010']);
     expect(column([2, 3])).toEqual(['2.0', '3.0']);
     expect(column([0.1 * 3])).toEqual(['0.3']);
+    // A mA meter is read in whole milliamperes.
+    expect(column([100, 180], 0)).toEqual(['100', '180']);
+    expect(cells(clean, 'mA')[0]![2]).toBe('100');
+    expect(wireName('unknown')).toBe('Wire');
+    expect(wireName('copper')).toBe('Copper');
   });
   it('writes the wire as it was measured', () => {
     expect(size(wire)).toEqual({ l: '80', d: '0.40' });
@@ -34,9 +39,10 @@ describe('numbers', () => {
 
 describe('working', () => {
   it('shows every step of the sum', () => {
-    const w = working(clean, wire, 'en').map((x) => x.line);
+    const w = working(clean, wire, 'en').map((x) => x.line.replace(/\u00a0/g, ' '));
     expect(w).toHaveLength(5);
     expect(w[0]).toContain('3.11 Ω');
+    expect(working(clean, wire, 'en')[3]!.line).toMatch(/0\.2\)\u00a0×\u00a010⁻⁷\u00a0Ω\u00a0m$/);
     expect(w[1]).toBe('A = π d² ÷ 4 = π × (0.40 × 10⁻³)² ÷ 4 = 1.26 × 10⁻⁷ m²');
     expect(w[2]).toBe('ρ = R A ÷ ℓ = 3.11 × 1.26 × 10⁻⁷ ÷ 0.800');
     expect(w[3]).toBe('ρ = (4.9 ± 0.2) × 10⁻⁷ Ω m');

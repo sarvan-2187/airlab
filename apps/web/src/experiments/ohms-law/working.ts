@@ -39,12 +39,15 @@ const short = (x: number) => {
 export const rhoText = (r: OhmsResult) => (r.rho === null ? '–' : `${sci(r.rho, r.rhoErr ?? undefined).value} × ${sci(r.rho, r.rhoErr ?? undefined).power}`);
 
 /** Every number with the same decimals, as many as the finest one needs. */
-export function column(values: number[]): string[] {
-  const digits = Math.max(1, Math.min(4, ...[Math.max(0, ...values.map(decimals))]));
+export function column(values: number[], least = 1): string[] {
+  const digits = Math.max(least, Math.min(4, ...[Math.max(0, ...values.map(decimals))]));
   return values.map((v) => fixed(v, digits));
 }
 /** A current in the unit of the student's ammeter. */
 export const inUnit = (i: number, unit: Unit) => (unit === 'mA' ? i * 1000 : i);
+
+/** "Not sure" answers the question in Setup. Anywhere else it is just a wire. */
+export const wireName = (m: Material) => (m === 'unknown' ? T('wires.wire') : T(`pick.${m}`));
 
 export function size(w: Pick<OhmsWire, 'lengthM' | 'diameterM'>): { l: string; d: string } {
   const mm = w.diameterM * 1000;
@@ -55,7 +58,7 @@ export function size(w: Pick<OhmsWire, 'lengthM' | 'diameterM'>): { l: string; d
 export const head = (unit: Unit) => ['#', 'V (V)', `I (${unit})`, 'V ÷ I (Ω)'];
 export function cells(r: OhmsResult, unit: Unit): string[][] {
   const v = column(r.rows.map((x) => x.v));
-  const i = column(r.rows.map((x) => inUnit(x.i, unit)));
+  const i = column(r.rows.map((x) => inUnit(x.i, unit)), unit === 'mA' ? 0 : 1);
   return r.rows.map((x, k) => [`${k + 1}${x.odd ? '*' : ''}`, v[k]!, i[k]!, x.i === 0 ? '–' : fixed(x.ratio)]);
 }
 
@@ -102,10 +105,13 @@ const area = (r: OhmsResult) => {
   return `${(r.areaM2 / 10 ** p).toFixed(2)} × 10${[...String(p)].map((c) => UP[c]).join('')}`;
 };
 
+/** Keeps a number, its power of ten and its unit on one line. */
+const whole = (s: string) => s.replace(/ (×) (10)| (Ω|m²|m)(?= |$|\.)/g, (x) => x.replace(/ /g, '\u00a0'));
+
 /** The working in the lab manual's order. */
 export function working(r: OhmsResult, wire: OhmsWire, lang: Lang): WorkingLine[] {
   if (r.ohms === null) return [];
-  const line = (key: OhmsLawLocalKey, text: string): WorkingLine => ({ label: T(key, lang), line: text });
+  const line = (key: OhmsLawLocalKey, text: string): WorkingLine => ({ label: T(key, lang), line: whole(text) });
   const out = [
     line('w.slope', T('w.slopeLine', lang, { ohms: fixed(r.ohms) })),
     line('w.area', `A = π d² ÷ 4 = π × (${size(wire).d} × 10⁻³)² ÷ 4 = ${area(r)} m²`),

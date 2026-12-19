@@ -13,7 +13,7 @@ import { Graph } from './Graph';
 import { ReadingsList } from './Readings';
 import { fromInputs, otherWires } from './runs';
 import type { Run } from './wire';
-import { fixed, mainPoint, reel, rhoText, sci, signed, size, working } from './working';
+import { fixed, mainPoint, reel, rhoText, sci, signed, size, wireName, working } from './working';
 
 type Props = {
   id: string;
@@ -106,7 +106,7 @@ function Wires({ id, run, result, demo, onNextWire }: { id: string; run: Run; re
         <tbody>
           <tr>
             <th scope="row">
-              {T(`pick.${run.wire.material}`)}
+              {wireName(run.wire.material)}
               <small>{T('wires.this')}</small>
             </th>
             <td>{result.ohms === null ? '–' : fixed(result.ohms)}</td>
@@ -117,7 +117,7 @@ function Wires({ id, run, result, demo, onNextWire }: { id: string; run: Run; re
             return (
               <tr key={o.id}>
                 <th scope="row">
-                  {T(`pick.${s.material}`)}
+                  {wireName(s.material)}
                   <small>{T('wires.size', 'en', { l: s.lengthCm, d: s.diameterMm })}</small>
                 </th>
                 <td>{fixed(o.result.ohms ?? 0)}</td>
@@ -163,7 +163,7 @@ export function Result({ id, lang, run, result: r, demo, onStep, onBack, onFix, 
     <ExpScreen
       lang="en"
       title={titleOf(r)}
-      topLine={`${T(`pick.${run.wire.material}`)}, ${T('wires.size', 'en', size(run.wire))}`}
+      topLine={`${wireName(run.wire.material)}, ${T('wires.size', 'en', size(run.wire))}`}
       step="result"
       onStep={onStep}
       onBack={onBack}

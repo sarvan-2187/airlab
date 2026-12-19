@@ -157,7 +157,7 @@ export const ui = {
   'demo.ammeter': 'Ammeter',
   'demo.voltmeter': 'Voltmeter',
   'demo.reads': '{name} reads {x} {unit}',
-  'demo.wire': 'Wire: {material}, {l} cm long, {d} mm thick',
+  'demo.wire': 'Typed in: {material}, {l} cm long, {d} mm thick',
   'demo.take': 'Take reading',
   'demo.fill': 'Fill in 6 readings',
   'demo.mistakes': 'Make a mistake on purpose',

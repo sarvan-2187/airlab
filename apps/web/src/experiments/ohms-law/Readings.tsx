@@ -3,7 +3,7 @@ import { ohmsLawT as T } from '@airlab/content/experiments/ohms-law';
 import type { OhmsResult } from '@airlab/physics/experiments/ohms-law';
 import { parseReading } from '../../components/exp/readings';
 import { Icon } from '../../components/Icon';
-import { I_RANGE, V_RANGE } from './table';
+import { I_RANGE, V_RANGE, looksLikeMilliamps } from './table';
 import type { Action, Row, Table, Unit } from './table';
 import { cells, fixed } from './working';
 
@@ -62,6 +62,8 @@ export function Readings({ table: t, unit, onAction, odd, active, onActive }: Pr
     const row = t.rows[at];
     if (!row || !check(row, col).ok) {
       setPassed(cellId(col, at));
+      // Leaving the cell finishes the row, and Capture asks if the meter reads mA.
+      if (row && col === 'i' && looksLikeMilliamps([row], unit) !== null) document.getElementById(cellId(col, at))?.blur();
       return;
     }
     setPassed(null);

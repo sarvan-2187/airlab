@@ -42,11 +42,13 @@ html:has(.ohm-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
 
 .ohm-cells { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .ohm-cells th { padding: 2px 4px 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--live-muted); }
-.ohm-cells td { padding: 3px 4px; font-size: 16px; font-weight: 600; height: 48px; }
+.ohm-cells td { padding: 3px; font-size: 16px; font-weight: 600; height: 48px; }
 .ohm-cells :is(th, td):first-child { width: 22px; }
-.ohm-cells :is(th, td):nth-child(4) { width: 64px; }
+.ohm-cells :is(th, td):nth-child(4) { width: 58px; }
 .ohm-cells :is(th, td):nth-child(5) { width: 44px; padding: 0; }
-.ohm-in { display: block; width: 100%; height: 48px; box-sizing: border-box; padding: 0 10px; border: 2px solid transparent; border-radius: 12px; background: var(--lseg); color: var(--live-ink); font: inherit; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ohm-cells td:first-child { padding-left: 0; }
+.ohm-cells th:is(:nth-child(2), :nth-child(3)) { text-align: center; }
+.ohm-in { display: block; width: 100%; height: 48px; box-sizing: border-box; padding: 0; text-align: center; border: 2px solid transparent; border-radius: 12px; background: var(--lseg); color: var(--live-ink); font: inherit; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ohm-in:focus { outline: none; background: var(--sheet); border-color: var(--accent-ink); }
 .ohm-in[aria-invalid='true'] { border-color: var(--error); }
 .ohm-odd .ohm-in { border-color: var(--warn); }
@@ -91,6 +93,9 @@ html:has(.ohm-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
 .ohm-toggles .btn { min-height: 48px; width: 100%; margin: 0; }
 
 /* Result */
+/* Large text: a figure that no longer fits moves to the next line. */
+.ohm .stats3 { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.ohm .stats3 span { flex: 1 1 auto; min-width: min-content; white-space: nowrap; }
 .ohm-wires { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ohm-wires thead th { padding: 0 4px 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--muted-2); }
 .ohm-wires tbody :is(th, td) { padding: 10px 4px; text-align: left; border-top: 1px solid var(--track); white-space: nowrap; }
