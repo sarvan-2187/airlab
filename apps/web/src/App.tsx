@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { WIDE_RELEASE_DEG, analyseRun, analyseSpring } from '@airlab/physics';
 import type { SpringResult as SpringRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
-import type { RunResult } from '@airlab/contracts';
+import type { ExperimentId, ExpRun, RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
 import { Live } from './screens/Live';
 import { Record } from './screens/Record';
@@ -14,6 +14,9 @@ import { LengthGraph } from './screens/LengthGraph';
 import { Runs } from './screens/Runs';
 import type { SpringRunRow } from './screens/Runs';
 import { Viva } from './screens/Viva';
+import { ExperimentHost } from './experiments/ExperimentHost';
+import { LabHome } from './experiments/LabHome';
+import { DEV, find } from './experiments/registry';
 import { TabBar } from './components/TabBar';
 import type { Tab } from './components/TabBar';
 import type { Step } from './components/StepStrip';
@@ -26,14 +29,16 @@ import type { RecordedRun } from './state/run';
 import { loadSettings, saveSettings } from './state/settings';
 import { countsForSpringGraph, saveSpringRun } from './state/springRuns';
 import { matchBrowserBars } from './state/theme';
-import type { Settings } from './state/settings';
+import type { Experiment, Settings } from './state/settings';
 
 /** The run before this one, when the student pressed Swing again: for the before and after card. */
 type Previous = { run: RecordedRun; result: RunResult };
 type Analysed = { runId: string; run: RecordedRun; result: RunResult; previous?: Previous };
 
 type MainScreen =
-  | { name: 'setup' }
+  | { name: 'home' }
+  | { name: 'setup'; experiment: Experiment }
+  | { name: 'exp'; id: ExperimentId; saved?: ExpRun }
   | { name: 'runs' }
   | { name: 'graph'; which?: 'pendulum' | 'spring' }
   | { name: 'live'; settings: Settings; video?: File }
@@ -51,7 +56,7 @@ function firstScreen(saved: Partial<Settings>): MainScreen {
   if (demo === 'wide' || demo === 'careful') {
     return { name: 'live', settings: { lengthM: DEMO_LENGTH_M, lang: saved.lang ?? 'en', demo } };
   }
-  return { name: 'setup' };
+  return { name: 'home' };
 }
 
 export function App() {
@@ -82,10 +87,23 @@ export function App() {
 
   // Set by Swing again; cleared when the student goes back to Setup.
   const againFrom = useRef<Previous | null>(null);
-  const toSetup = useCallback(() => {
+  const toSetup = useCallback((experiment: Experiment = 'pendulum') => {
     againFrom.current = null;
-    setScreen({ name: 'setup' });
+    setScreen({ name: 'setup', experiment });
   }, []);
+  const toHome = useCallback(() => {
+    againFrom.current = null;
+    setScreen({ name: 'home' });
+  }, []);
+  /** A card on the Lab home: the built-ins open their Setup, the rest their own screens. */
+  const openExperiment = useCallback(
+    (id: ExperimentId) => {
+      const def = find(id);
+      if (def?.builtin) toSetup(def.builtin);
+      else setScreen({ name: 'exp', id });
+    },
+    [toSetup],
+  );
   const swingAgain = useCallback((a: Analysed) => {
     againFrom.current = { run: a.run, result: a.result };
     // In the demo the student "fixes" the release: a wide run is followed by a careful one.
@@ -124,9 +142,10 @@ export function App() {
   const main = screen.name === 'settings' ? screen.from : screen;
   const lang =
     main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
-  const active: Tab = main.name === 'setup' || main.name === 'live' ? 'lab' : main.name === 'graph' ? 'graph' : 'runs';
+  const active: Tab =
+    main.name === 'home' || main.name === 'setup' || main.name === 'live' || main.name === 'exp' ? 'lab' : main.name === 'graph' ? 'graph' : 'runs';
   const pickTab = (tab: Tab) => {
-    if (tab === 'lab') return toSetup();
+    if (tab === 'lab') return toHome();
     setScreen(tab === 'runs' ? { name: 'runs' } : { name: 'graph' });
   };
   /** The step strip inside a pendulum run: Result, Viva, Record. */
@@ -180,15 +199,32 @@ export function App() {
           springRuns={springRuns}
           onOpen={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
           onOpenSpring={(r) => setScreen({ name: 'springResult', run: r.run, spring: r.spring })}
+          onOpenExp={(r) => setScreen({ name: 'exp', id: r.experiment, saved: r })}
+          dev={DEV}
         />
       );
     case 'graph':
       return <LengthGraph lang={saved.lang ?? 'en'} initial={screen.which} />;
+    case 'home':
+      return (
+        <LabHome
+          lang={saved.lang ?? 'en'}
+          dev={DEV}
+          aiPref={aiPref}
+          onOpen={openExperiment}
+          onOpenRun={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
+          onSettings={openSettings}
+        />
+      );
+    case 'exp':
+      return <ExperimentHost id={screen.id} lang={saved.lang ?? 'en'} dev={DEV} saved={screen.saved} onExit={toHome} onSettings={openSettings} />;
     case 'setup':
       return (
         <Setup
+          key={screen.experiment}
+          experiment={screen.experiment}
           initial={saved}
-          aiPref={aiPref}
+          onBack={toHome}
           onSettings={openSettings}
           onOpenRun={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
           onContinue={(settings) => {
@@ -201,7 +237,7 @@ export function App() {
         />
       );
     case 'live':
-      return <Live settings={screen.settings} video={screen.video} onRecorded={onRecorded} onBack={toSetup} />;
+      return <Live settings={screen.settings} video={screen.video} onRecorded={onRecorded} onBack={() => toSetup(screen.settings.experiment)} />;
     case 'result': {
       const { name: _name, ...a } = screen;
       return (
@@ -215,7 +251,7 @@ export function App() {
           onViva={() => setScreen({ name: 'viva', ...a })}
           onRecord={() => setScreen({ name: 'record', ...a })}
           onAgain={() => swingAgain(a)}
-          onSetup={toSetup}
+          onSetup={() => toSetup('pendulum')}
         />
       );
     }
@@ -238,7 +274,7 @@ export function App() {
           result={screen.spring}
           onViva={() => setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })}
           onAgain={() => setScreen({ name: 'live', settings: screen.run.settings })}
-          onSetup={toSetup}
+          onSetup={() => toSetup('spring')}
           onStep={(step) =>
             step === 'viva'
               ? setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })

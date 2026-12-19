@@ -11,8 +11,10 @@ export type SavedRun = {
 };
 
 const DB_NAME = 'airlab';
-const DB_VERSION = 1;
+// Version 2 (Dec 19) adds expRuns for the other experiments; the pendulum's runs store is unchanged.
+const DB_VERSION = 2;
 const STORE = 'runs';
+export const EXP_STORE = 'expRuns';
 
 let opening: Promise<IDBDatabase> | undefined;
 
@@ -22,6 +24,7 @@ function open(): Promise<IDBDatabase> {
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('savedAt', 'savedAt');
+      if (!db.objectStoreNames.contains(EXP_STORE)) db.createObjectStore(EXP_STORE, { keyPath: 'id' }).createIndex('experiment', 'experiment');
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error('IndexedDB open failed'));
@@ -32,11 +35,16 @@ function open(): Promise<IDBDatabase> {
 }
 
 function request<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  return requestIn(STORE, mode, run);
+}
+
+/** One request in one store, resolved when its transaction completes. */
+export function requestIn<T>(store: string, mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return open().then(
     (db) =>
       new Promise<T>((resolve, reject) => {
-        const tx = db.transaction(STORE, mode);
-        const req = run(tx.objectStore(STORE));
+        const tx = db.transaction(store, mode);
+        const req = run(tx.objectStore(store));
         tx.oncomplete = () => resolve(req.result);
         tx.onerror = () => reject(tx.error ?? new Error('IndexedDB write failed'));
         tx.onabort = () => reject(tx.error ?? new Error('IndexedDB write aborted (storage full?)'));

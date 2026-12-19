@@ -1,0 +1,79 @@
+/* The experiment platform: Lab home tiles, the per-experiment Setup header and
+   the shared experiment blocks. Same glass as the rest of the Lab (Gate A, Dec 19). */
+
+:root {
+  --tile-bg: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78));
+  --tile-edge: rgba(255, 255, 255, 0.9);
+  --tile-shadow: inset 0 1px 1px #ffffff, 0 8px 22px rgba(17, 34, 85, 0.14);
+  --tile-soon: rgba(244, 246, 251, 0.96);
+  --soon-ink: #5b6478;
+  --tag-bg: #e8edfb;
+  --tag-ink: #2748a7;
+  --tag-soon-bg: #e4e8f1;
+  --tag-soon-ink: #4f5875;
+  --dev-bg: #ffedd5;
+  --dev-ink: #9a3412;
+  --dev-edge: #c2410c;
+}
+:root[data-theme='dark'] {
+  --tile-bg: linear-gradient(#262626, #161616);
+  --tile-edge: rgba(255, 255, 255, 0.1);
+  --tile-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --tile-soon: #111111;
+  --soon-ink: #9a9a9a;
+  --tag-bg: #2b2b2b;
+  --tag-ink: #ffffff;
+  --tag-soon-bg: #262626;
+  --tag-soon-ink: #bdbdbd;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --tile-bg: linear-gradient(#262626, #161616);
+    --tile-edge: rgba(255, 255, 255, 0.1);
+    --tile-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+    --tile-soon: #111111;
+  --soon-ink: #9a9a9a;
+    --tag-bg: #2b2b2b;
+    --tag-ink: #ffffff;
+    --tag-soon-bg: #262626;
+    --tag-soon-ink: #bdbdbd;
+  }
+}
+
+/* Lab home */
+.lab-intro { padding: 4px 4px 2px; }
+.lab-intro .lab-title { margin: 0; padding: 0; }
+.lab-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
+.lab-group { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.lab-group-title { margin: 0; padding: 0 4px; font-size: 17px; font-weight: 700; color: var(--live-ink); }
+.lab-group:first-of-type .lab-group-title { color: #ffffff; }
+.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lab-tile {
+  position: relative; min-height: 116px; padding: 12px 14px; border-radius: 20px; display: flex; flex-direction: column; gap: 3px;
+  text-align: left; font: inherit; color: var(--live-ink); cursor: pointer;
+  background: var(--tile-bg); border: 2px solid var(--tile-edge); box-shadow: var(--tile-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+}
+.lab-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: auto; }
+.lab-tile svg { width: 32px; height: 32px; flex: none; }
+.lab-tile b { font-size: 15px; line-height: 1.2; }
+.lab-tile small { font-size: 13px; line-height: 1.25; color: var(--live-muted); }
+.lab-tag { font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 999px; white-space: nowrap; background: var(--tag-bg); color: var(--tag-ink); }
+.lab-tile.is-soon { cursor: default; color: var(--soon-ink); background: var(--tile-soon); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lab-tile.is-soon small { color: var(--soon-ink); }
+.lab-tile.is-soon .lab-tag { background: var(--tag-soon-bg); color: var(--tag-soon-ink); }
+.lab-tile.is-dev { border-color: var(--dev-edge); }
+.lab-tile.is-dev .lab-tag { background: var(--dev-bg); color: var(--dev-ink); }
+.lab-tile:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.lab-tile:not(:disabled):active { transform: scale(0.98); }
+.lab-foot { margin: 2px 4px 0; font-size: 13px; line-height: 1.4; color: var(--live-muted); }
+.lab-dev { margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; background: var(--dev-bg); color: var(--dev-ink); border: 1px solid #fdba74; }
+
+/* A built-in's Setup header: Back, then the experiment's icon, name and line */
+.exp-head { display: flex; align-items: center; gap: 14px; padding: 2px 4px 6px; }
+.exp-head-icon { width: 56px; height: 56px; border-radius: 16px; flex: none; display: grid; place-items: center; background: #ffffff; color: #18213d; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+.exp-head-icon svg { width: 36px; height: 36px; }
+.exp-head .lab-title { margin: 0; padding: 0; font-size: 26px; }
+
+/* The experiment host while loading or after a failure */
+.exp-problem { display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; font-size: 17px; }

@@ -1,9 +1,8 @@
 import type { Lang } from './ai';
-import type { MistakeId } from './run';
 
 export type VivaQuestion = {
   id: string;
-  mistake: MistakeId | 'none';
+  mistake: string;          // the experiment's mistake id, or 'none' (widened Dec 19 for the platform)
   lang: Lang;
   question: string;
   options: [string, string, string];
