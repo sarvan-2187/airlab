@@ -5,3 +5,5 @@ export { downloadLite, downloadModel, downloadOffer, liteDownloadOffered } from 
 export { describeDevice, MODEL_SIZE_MB, suggestModel } from './device';
 export type { DeviceInfo, Suggestion } from './device';
 export type { ModelId } from './models';
+export { askAirLab, route } from './agent';
+export type { AskAction, AskChip, AskContext, AskReply, Builtin } from './agent';

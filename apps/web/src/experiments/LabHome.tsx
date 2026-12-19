@@ -10,6 +10,7 @@ import { CHIP, tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import type { SavedRun } from '../state/db';
 import { listFor } from './registry';
+import { AskButton } from '../components/ask/AskButton';
 import type { LabCard } from './types';
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
   onOpen(id: ExperimentId): void;
   onOpenRun(run: SavedRun): void;
   onSettings(): void;
+  onAsk(): void;
 };
 
 /** The tier chip in the corner: what the phone check picked for this setting. */
@@ -54,7 +56,7 @@ function Tile({ card, onOpen }: { card: LabCard; onOpen(id: ExperimentId): void 
 }
 
 /** The Lab home: every experiment from the registry, Class 11 then Class 12 (Gate A, Dec 19). */
-export function LabHome({ lang, dev, aiPref, onOpen, onOpenRun, onSettings }: Props) {
+export function LabHome({ lang, dev, aiPref, onOpen, onOpenRun, onSettings, onAsk }: Props) {
   const tier = useTier(aiPref);
   const last = useLastRun();
   const cards = listFor(dev);
@@ -89,6 +91,7 @@ export function LabHome({ lang, dev, aiPref, onOpen, onOpenRun, onSettings }: Pr
                 {t(CHIP[tier], lang)}
               </button>
             )}
+            <AskButton onAsk={onAsk} />
             <button type="button" className="round" onClick={onSettings} aria-label={t('settings.open', lang)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true" focusable="false">
                 <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />

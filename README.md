@@ -154,6 +154,19 @@ The result shows the whole sum, step by step, with the run's own figures:
 
 **Play the working** turns this into a short reel: the camera's own track of the bob replays, then each step appears with a subtitle while the phone speaks it. The spoken lines are filled from the run's numbers, so nothing can be made up; the last scene is the explanation, reworded by the on-device model when one is loaded. The spring gets the same, ending in k.
 
+### Ask AirLab
+
+A chat button on the Lab home and on each result. The student asks in English, Hindi, Telugu, Tamil or Kannada: "Why is my g low?", "What should I do next?", "Explain the time period", "Start the spring demo", "Open the viva", "मेरा g कम क्यों आया?".
+
+- **The lab rules answer, not a model.** A rule-based router matches the question to one of eight intents, and the answer is built from the run's own numbers and the experiment's facts, next steps, theory cards and apparatus list. It works the same on every phone, offline, with no model loaded.
+- **It answers in the student's language.** A question typed in Hindi, Telugu, Tamil or Kannada also gets the run's main point in that language, and Read aloud speaks it.
+- **It can do things, with Undo.** "Start the demo" or "Open the viva" opens the screen at once, with an Undo bar. It never starts the camera, deletes a run or changes a result.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/ask-dark.png">
+  <img src="docs/media/ask-light.png" width="320" alt="Ask AirLab answering a Hindi question about a low g: the 45° release explanation with the run's numbers, the same point in Hindi, Read aloud and Open the viva">
+</picture>
+
 ## How it works
 
 ```mermaid

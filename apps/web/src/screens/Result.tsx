@@ -22,6 +22,7 @@ import { tierFor } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { buildRunExport, downloadJson, runFileName } from '../state/exportRun';
 import { plusMinus } from '../state/format';
+import { AskButton } from '../components/ask/AskButton';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -36,6 +37,7 @@ type Props = {
   onSetup(): void;
   onGraph(): void;
   aiPref: AiPref;
+  onAsk(): void;
 };
 
 /** Local reference g for Chennai, m/s² (CONTEXT.md section 7). */
@@ -143,7 +145,7 @@ function MistakeBlock({ result, lang, explanation }: { result: RunResult; lang: 
 }
 
 
-export function Result({ runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref }: Props) {
+export function Result({ runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref, onAsk }: Props) {
   const { lang } = run.settings;
   const explanation = useExplanation(result, lang, aiPref);
   const graph = useTodayGraph({ id: runId, run, result });
@@ -191,7 +193,7 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
           <Icon name="back" className="" />
         </button>
         <span className="topbar-title">L = {run.settings.lengthM.toFixed(2)} m</span>
-        <span className="round" style={{ visibility: 'hidden' }} aria-hidden="true" />
+        <AskButton onAsk={onAsk} />
       </header>
       <h1 className="screen-title">{t('result.title', lang)}</h1>
       <StepStrip lang={lang} step="result" onPick={(s) => (s === 'viva' ? onViva() : onRecord())} />

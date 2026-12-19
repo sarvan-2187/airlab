@@ -13,6 +13,7 @@ import { revealFold } from '../components/revealFold';
 import { SpringChart } from '../components/SpringChart';
 import { SpringGraphCard, springGraphFor } from '../components/SpringGraphCard';
 import { isNativeApp } from '../state/platform';
+import { AskButton } from '../components/ask/AskButton';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
   onViva(): void;
   onAgain(): void;
   onSetup(): void;
+  onAsk(): void;
   onStep(step: Step): void;
   /** Opened from the Record tab or after the viva: scroll to the record. */
   toRecord?: boolean;
@@ -39,7 +41,7 @@ function figure(m: SpringMistake): string {
 }
 
 /** The spring run: k, what to fix, the working, the bob chart, and the practical record that prints. */
-export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, toRecord }: Props) {
+export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, toRecord, onAsk }: Props) {
   const recordRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (toRecord) recordRef.current?.scrollIntoView({ block: 'start' });
@@ -87,7 +89,7 @@ export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, to
           <Icon name="back" className="" />
         </button>
         <span className="topbar-title">m = {(result.massKg * 1000).toFixed(0)} g</span>
-        <span className="round" style={{ visibility: 'hidden' }} aria-hidden="true" />
+        <AskButton onAsk={onAsk} />
       </header>
       <h1 className="screen-title no-print">{springT('spring.title')}</h1>
       <StepStrip lang={lang} step={toRecord ? 'record' : 'result'} onPick={onStep} />

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WIDE_RELEASE_DEG, analyseRun, analyseSpring } from '@airlab/physics';
 import type { SpringResult as SpringRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
+import type { AskAction, AskContext } from '@airlab/ai';
 import type { ExperimentId, ExpRun, RunResult } from '@airlab/contracts';
 import { CameraTest } from './screens/CameraTest';
 import { Live } from './screens/Live';
@@ -17,6 +18,8 @@ import { Viva } from './screens/Viva';
 import { ExperimentHost } from './experiments/ExperimentHost';
 import { LabHome } from './experiments/LabHome';
 import { DEV, find } from './experiments/registry';
+import { UndoBar } from './components/ask/UndoBar';
+import { useLastRun } from './components/exp/LastRunCard';
 import { TabBar } from './components/TabBar';
 import type { Tab } from './components/TabBar';
 import type { Step } from './components/StepStrip';
@@ -26,10 +29,13 @@ import { clearDecline } from './state/aiDownload';
 import type { AiPref } from './state/ai';
 import { newRunId, saveRun } from './state/db';
 import type { RecordedRun } from './state/run';
-import { loadSettings, saveSettings } from './state/settings';
+import { DEFAULT_MASS_G, loadSettings, saveSettings } from './state/settings';
 import { countsForSpringGraph, saveSpringRun } from './state/springRuns';
 import { matchBrowserBars } from './state/theme';
 import type { Experiment, Settings } from './state/settings';
+
+// The chat and its phrase lists load on the first tap of Ask, not with the app.
+const AskSheet = lazy(() => import('./components/ask/AskSheet').then((m) => ({ default: m.AskSheet })));
 
 /** The run before this one, when the student pressed Swing again: for the before and after card. */
 type Previous = { run: RecordedRun; result: RunResult };
@@ -65,6 +71,13 @@ export function App() {
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
   /** Spring runs are not stored as full runs, so the Runs list keeps this visit's ones here. */
   const [springRuns, setSpringRuns] = useState<SpringRunRow[]>([]);
+  // Ask AirLab: the sheet, the newest pendulum run this visit, which experiment ran last, and Undo.
+  const [askOpen, setAskOpen] = useState(false);
+  const [askLoaded, setAskLoaded] = useState(false);
+  const [undo, setUndo] = useState<{ text: string; prev: Screen } | null>(null);
+  const storedLast = useLastRun();
+  const [recentPendulum, setRecentPendulum] = useState<Analysed | null>(null);
+  const [latestKind, setLatestKind] = useState<'pendulum' | 'spring' | undefined>(undefined);
 
   // CONTEXT.md section 9: the phone check runs on first launch and is cached.
   // Skipped when the student chose Basic, so no model is downloaded.
@@ -124,15 +137,19 @@ export function App() {
       }
       setScreen({ name: 'springResult', run, spring });
       setSpringRuns((rows) => [{ run, spring, at: new Date() }, ...rows]);
+      setLatestKind('spring');
       return;
     }
     const result = analyseRun(run.samples, run.calibration);
     const runId = newRunId();
     const previous = againFrom.current ?? undefined;
     setScreen({ name: 'result', runId, run, result, previous });
+    setRecentPendulum({ runId, run, result });
+    setLatestKind('pendulum');
     // Saved in the background; if storage is blocked or full the run still shows.
     saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
   }, []);
+  const clearUndo = useCallback(() => setUndo(null), []);
   const vivaDone = useCallback(() => setScreen((s) => (s.name === 'viva' ? { ...s, name: 'record' } : s)), []);
   const openSettings = useCallback(() => setScreen((s) => (s.name === 'settings' ? s : { name: 'settings', from: s })), []);
 
@@ -148,6 +165,51 @@ export function App() {
     if (tab === 'lab') return toHome();
     setScreen(tab === 'runs' ? { name: 'runs' } : { name: 'graph' });
   };
+  // What Ask AirLab knows: the run on screen first, else the newest run of each experiment.
+  const onScreenPendulum: Analysed | null =
+    main.name === 'result' || main.name === 'viva' || main.name === 'record'
+      ? { runId: main.runId, run: main.run, result: main.result, previous: main.previous }
+      : null;
+  const onScreenSpring = main.name === 'springResult' || main.name === 'springViva' ? { run: main.run, spring: main.spring } : null;
+  const pendulumRun: Analysed | null =
+    onScreenPendulum ?? recentPendulum ?? (storedLast ? { runId: storedLast.id, run: storedLast.run, result: storedLast.result } : null);
+  const springRun = onScreenSpring ?? springRuns[0] ?? null;
+  const askContext: AskContext = {
+    lang,
+    focus: onScreenSpring || (main.name === 'setup' && main.experiment === 'spring') ? 'spring' : onScreenPendulum || main.name === 'setup' ? 'pendulum' : undefined,
+    pendulum: pendulumRun ? { result: pendulumRun.result, demo: pendulumRun.run.settings.demo !== undefined } : undefined,
+    spring: springRun ? { result: springRun.spring, demo: springRun.run.settings.demo !== undefined } : undefined,
+    latest: latestKind ?? (pendulumRun ? 'pendulum' : undefined),
+  };
+  /** Ask AirLab opens a screen; the student can undo it from the bar. */
+  const doAsk = (action: AskAction) => {
+    const target = askTarget(action);
+    if (!target) return;
+    setUndo({ text: action.done, prev: screen });
+    setAskOpen(false);
+    setScreen(target);
+  };
+  function askTarget(a: AskAction): MainScreen | null {
+    if (a.kind === 'demo') {
+      againFrom.current = null;
+      return a.experiment === 'spring'
+        ? { name: 'live', settings: { lengthM: 1, lang, experiment: 'spring', massG: DEFAULT_MASS_G, springMassG: 0, demo: 'careful' } }
+        : { name: 'live', settings: { lengthM: DEMO_LENGTH_M, lang, demo: 'wide', demoDeg: DEMO_RELEASE_DEG.wide } };
+    }
+    if (a.experiment === 'pendulum') {
+      if (!pendulumRun) return null;
+      return a.kind === 'viva' ? { name: 'viva', ...pendulumRun } : { name: 'record', ...pendulumRun };
+    }
+    if (!springRun) return null;
+    return a.kind === 'viva'
+      ? { name: 'springViva', run: springRun.run, spring: springRun.spring }
+      : { name: 'springResult', run: springRun.run, spring: springRun.spring, toRecord: true };
+  }
+  const openAsk = () => {
+    setAskLoaded(true);
+    setAskOpen(true);
+  };
+
   /** The step strip inside a pendulum run: Result, Viva, Record. */
   const stepTo = (a: Analysed) => (step: Step) =>
     setScreen(step === 'result' ? { name: 'result', ...a } : step === 'viva' ? { name: 'viva', ...a } : { name: 'record', ...a });
@@ -156,6 +218,21 @@ export function App() {
     <>
       {renderScreen()}
       <TabBar lang={lang} active={active} clear={screen.name === 'live'} onPick={pickTab} />
+      {askLoaded && (
+        <Suspense fallback={null}>
+          <AskSheet open={askOpen} context={askContext} onClose={() => setAskOpen(false)} onAction={doAsk} />
+        </Suspense>
+      )}
+      {undo && (
+        <UndoBar
+          text={undo.text}
+          onUndo={() => {
+            setScreen(undo.prev);
+            setUndo(null);
+          }}
+          onGone={clearUndo}
+        />
+      )}
     </>
   );
 
@@ -212,6 +289,7 @@ export function App() {
           dev={DEV}
           aiPref={aiPref}
           onOpen={openExperiment}
+          onAsk={openAsk}
           onOpenRun={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
           onSettings={openSettings}
         />
@@ -247,6 +325,7 @@ export function App() {
           result={a.result}
           previous={a.previous}
           aiPref={aiPref}
+          onAsk={openAsk}
           onGraph={() => setScreen({ name: 'graph', which: 'pendulum' })}
           onViva={() => setScreen({ name: 'viva', ...a })}
           onRecord={() => setScreen({ name: 'record', ...a })}
@@ -275,6 +354,7 @@ export function App() {
           onViva={() => setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })}
           onAgain={() => setScreen({ name: 'live', settings: screen.run.settings })}
           onSetup={() => toSetup('spring')}
+          onAsk={openAsk}
           onStep={(step) =>
             step === 'viva'
               ? setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })
