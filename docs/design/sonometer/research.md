@@ -120,7 +120,7 @@ Screens: the "Sonometer screens" canvas, 46 frames, with pictures of every frame
 
 ## What the phone showed (Dec 19, vivo V29e, Chrome)
 
-The sounds were made up and played through a speaker. **No real wire has been tested yet, so `ready` stays `false`.**
+The sounds were made up and played through a speaker. **No real wire has been tested yet**, and the README says so. The test page used the app's own microphone, pitch and pluck code, not the full app.
 
 | Check | Result | Pass? |
 | --- | --- | --- |
