@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { experimentTitle, labT, t } from '@airlab/content';
 import { vernierAgent, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
 import type { ExpRun, Lang } from '@airlab/contracts';
-import { analyseVernier } from '@airlab/physics/experiments/vernier';
 import type { Entry, VernierResult } from '@airlab/physics/experiments/vernier';
 import { ExpScreen } from '../../components/exp/ExpScreen';
 import { MistakeCard } from '../../components/exp/MistakeCard';
@@ -15,10 +14,11 @@ import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
 import type { ExperimentAppProps } from '../types';
 import { Observations, Readings } from './Readings';
 import { board, fields, figure, fixed, headline, mm, signed } from './format';
-import { demoReadings } from './demo';
+import { Practice } from './Practice';
+import { Loupe } from './Instrument';
 import './vernier.css';
 
-type Screen = Step | 'setup' | 'manual';
+type Screen = Step | 'setup' | 'manual' | 'practice';
 type Saved = ExpRun<VernierResult>;
 
 function Checks({ result }: { result: VernierResult }) {
@@ -69,21 +69,18 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
     void saveExpRun(entry).catch(() => setStorageError(true));
     open('result');
   }
-  function demo() {
-    const trials = demoReadings(false).map(value => ({ msrMm: Number(value.split('.')[0]), vsc: Number(value.split('.')[1]) }));
-    finish(analyseVernier(trials, 0, 0.1), true);
-  }
   const back = () => open('setup');
+  if (screen === 'practice') return <Practice lang={lang} back={back} finish={r => finish(r, true)} />;
   if (screen === 'manual') return <Readings lang={lang} back={back} finish={finish} />;
   if (screen === 'setup' || !saved) {
     return (
       <ExpScreen lang={lang} title={experimentTitle('vernier')} onBack={onExit}>
         <section className="scard">
           <p className="text">{say('aim', lang)}</p>
-          <button className="btn btn-primary" onClick={() => open('manual')}>{say('manual')}</button>
-          <p className="text-muted">{say('labIntro')}</p>
-          <button className="btn btn-secondary" onClick={demo}>{say('demo')}</button>
+          <button className="btn btn-primary" onClick={() => open('practice')}>{say('practice')}</button>
           <p className="text-muted">{say('practiceIntro')}</p>
+          <button className="btn btn-secondary" onClick={() => open('manual')}>{say('manual')}</button>
+          <p className="text-muted">{say('labIntro')}</p>
         </section>
         <section className="scard">
           <h2 className="card-title">{say('kit')}</h2>
@@ -125,7 +122,7 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
   return (
     <ExpScreen lang={lang} title={t('result.title')} step="result" onStep={open} onBack={back} demoNote={demoNote}
       dock={<>
-        <button className="btn btn-secondary" onClick={back}>{labT('lab.again')}</button>
+        <button className="btn btn-secondary" onClick={() => open(saved.demo ? 'practice' : 'manual')}>{saved.demo ? say('next') : labT('lab.again')}</button>
         <button className="btn btn-primary" onClick={() => open('viva')}>{t('result.toViva')}</button>
       </>}>
       <ResultHero label={say('resultLabel', lang)} value={fixed(result.meanMm, result.digits)}
@@ -140,8 +137,14 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
         mistake={main ? { title: say(`${main.id}.title`), figure: figure(main), severity: main.severity, advice: say(`${main.id}.advice`) }
           : result.hasMismatch ? { title: say('checkAgain'), severity: 'warn', advice: say('recheck') } : null}
         adviceLocal={main ? say(`${main.id}.advice`, lang) : result.hasMismatch ? clean : undefined} />
-      <Observations result={result} lang={lang} />
+      {saved.demo && (
+        <section className="scard">
+          <h2 className="card-title">{say('match')} · {result.rows[0]!.vsc}</h2>
+          <Loupe gapMm={result.meanMm} zeroErrorMm={result.zeroErrorMm} reveal />
+        </section>
+      )}
       <Checks result={result} />
+      <Observations result={result} lang={lang} />
       <WorkingSteps steps={working} />
     </ExpScreen>
   );

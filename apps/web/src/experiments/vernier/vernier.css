@@ -35,3 +35,16 @@
 @media print {
   .vernier .sheet-paper section { overflow: visible; }
 }
+
+.vernier .v-tool, .vernier .v-zoom { display: block; width: 100%; border-radius: 14px; }
+.vernier .v-tool { background: var(--paper); }
+.vernier .v-sticky { display: grid; gap: 8px; position: sticky; top: 0; z-index: 2; padding-block: 6px; background: var(--sheet); border-radius: 14px; }
+.vernier .v-sticky .card-head { padding-inline: 8px; }
+.vernier .v-tool[role="slider"] { cursor: grab; touch-action: none; user-select: none; }
+.vernier .v-tool[role="slider"]:active { cursor: grabbing; }
+.vernier .v-tool:focus-visible { outline: 3px solid var(--accent-ink); }
+.vernier .v-zoom { border: 1px solid var(--rule); }
+.vernier :is(.v-tool,.v-zoom) text { text-anchor: middle; fill: currentColor; font-weight: 650; font-size: 12px; }
+.vernier .v-zoom text { font-size: 14px; }
+.vernier .v-zoom g path { stroke-width: 1.5px; }
+.vernier .card-head .num { font-size: 13px; }

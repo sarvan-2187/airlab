@@ -101,3 +101,40 @@ export function validMarks(msrMm: number, vsc: number, divisions: number, zeroEr
   const { correctedMm } = reading(msrMm, vsc, leastCountMm(1, divisions), zeroErrorMm);
   return correctedMm > EPSILON_MM && correctedMm <= maxDiameterMm + EPSILON_MM;
 }
+
+// Direct vernier with ten divisions. Integer tenths preserve the coinciding mark
+// even when adding a negative zero error crosses a whole millimetre.
+export const practiceDivisions = 10;
+export const practiceLcMm = leastCountMm(1, practiceDivisions);
+export const maxGapMm = 20;
+export type Round = { diameterMm: number; zeroErrorMm: number };
+export type PracticeSlip = Exclude<VernierMistakeId, 'too_few_trials'>;
+
+export function makeRound(sizeSample: number, errorSample: number): Round {
+  return { diameterMm: (70 + Math.floor(sizeSample * 91)) / 10, zeroErrorMm: (Math.floor(errorSample * 11) - 5) / 10 };
+}
+export function moveJawMm(targetMm: number, diameterMm: number) {
+  return Math.min(maxGapMm, Math.max(diameterMm, Math.round(targetMm * practiceDivisions) / practiceDivisions));
+}
+export function drawScale(gapMm: number, zeroErrorMm: number) {
+  const ticks = Math.round((gapMm + zeroErrorMm) * practiceDivisions);
+  const msrMm = Math.floor(ticks / practiceDivisions);
+  const vsc = ticks - msrMm * practiceDivisions;
+  const linesMm = Array.from({ length: practiceDivisions + 1 }, (_, i) =>
+    (ticks + i * (practiceDivisions - 1)) / practiceDivisions);
+  return { zeroMm: ticks / practiceDivisions, msrMm, vsc, matchMm: msrMm + vsc, lcMm: practiceLcMm, linesMm };
+}
+
+export function practiceAttempt(round: Round, attempt?: Partial<Entry> | PracticeSlip) {
+  const { diameterMm, zeroErrorMm } = round;
+  const { msrMm, vsc, lcMm } = drawScale(diameterMm, zeroErrorMm);
+  const student = typeof attempt === 'object' ? attempt : reading(msrMm, vsc, lcMm, zeroErrorMm);
+  switch (attempt) {
+    case 'zero_error_sign': student.zeroErrorMm = -zeroErrorMm; break;
+    case 'lc_wrong': student.lcMm = 0.01; break;
+    case 'msr_misread': student.msrMm = msrMm + 1; break;
+    case 'vsc_misread': student.vsc = (vsc + 1) % practiceDivisions; break;
+    case 'no_zero_correction': student.correctedMm = student.observedMm; break;
+  }
+  return analyseVernier([{ msrMm, vsc, student }], zeroErrorMm, lcMm, 'practice');
+}
