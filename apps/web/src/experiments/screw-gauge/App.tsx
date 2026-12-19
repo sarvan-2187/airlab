@@ -25,7 +25,7 @@ import { demoReadings } from './demo';
 type Screen = 'setup' | 'result' | 'viva' | 'record';
 type Saved = { id: string; result: ScrewGaugeResult; demo: boolean; interpretation: string };
 
-const COLUMNS: ReadingColumn[] = [{ key: 'x', label: screwGaugeT('inputLabel'), unit: screwGaugeT('inputUnit'), min: 0, max: 1000 }];
+const COLUMNS: ReadingColumn[] = [{ key: 'x', label: screwGaugeT('readingLabel'), unit: screwGaugeT('unit'), min: 0, max: 1000 }];
 
 export function App({ lang, run, onExit }: ExperimentAppProps) {
   const say = (key: ScrewGaugeKey) => screwGaugeT(key, lang);
@@ -88,7 +88,7 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
           </>
         }
       >
-        <ReadingsTable columns={COLUMNS} rows={rows} onChange={setRows} hint={() => say('inputHint')} addLabel={say('addRow')} />
+        <ReadingsTable columns={COLUMNS} rows={rows} onChange={setRows} hint={() => say('optional')} addLabel={say('addRow')} />
       </ExpScreen>
     );
   }
@@ -114,9 +114,9 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
             aim: say('aim'),
             apparatus: say('apparatus').split(','),
             formula: say('formula'),
-            table: { head: ['#', `${say('inputLabel')} (${say('inputUnit')})`], rows: rows.map((r, i) => [String(i + 1), r.x ?? '']) },
+            table: { head: ['#', `${say('readingLabel')} (${say('unit')})`], rows: rows.map((r, i) => [String(i + 1), r.x ?? '']) },
             working,
-            result: say('result'),
+            result: say('resultWire'),
             precautions: [say('precaution1')],
             errors: [say('error1')],
           }}
