@@ -1,6 +1,6 @@
 # Viscosity (E11) spec
 
-Status: draft, Dec 19. Screens approved at Gate A. **Plan not yet approved (Gate B open). Spike not run.**
+Gate B approved by Sarvan on 19 December 2026. The OPPO spike is pending. All `// tune` thresholds are untuned and unchanged.
 Sources: `research.md` (figures, table values), the screens canvas https://claude.ai/artifact/W87qcbTLqYF1WqaFkuVupz (Rohith's account; ask him for the share link), `docs/prompts/rohith-prompt.md` R-1.
 
 ## Aim

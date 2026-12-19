@@ -27,3 +27,4 @@ export function analyseViscosity(readings: number[]): ViscosityResult {
 }
 
 export * from './drops';
+export * from './table';

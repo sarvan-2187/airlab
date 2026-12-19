@@ -1,10 +1,12 @@
 # Viscosity (E11) plan
 
-Spec: `docs/design/viscosity/spec.md`. Branch `exp/viscosity`, `ready: false`. **Gate B not passed: whoever picks this up, get the plan approved first.**
+Spec: `docs/design/viscosity/spec.md`. Branch `exp/viscosity`, `ready: false`.
+
+Gate B: approved by Sarvan, 19 December 2026
 Each task: write the test, see it fail, make it pass, run `npm run typecheck`, `npm test`, `npm run lint`.
 
 - [x] 1. Physics: Stokes η, Re, wall factor, steady stretch, six rules, demo `simulateDrop`. `packages/physics/src/experiments/viscosity/drops.ts`, 13 tests in `packages/physics/test/experiments/viscosity/viscosity.test.ts`. The old `analyseViscosity` stub stays until the App moves over.
-- [ ] 2. Table values: `tableEta(liquid, purityPct, tempC)` in physics, ln-η interpolation of research.md Table V (glycerine 95 to 100%, 10 to 40 °C). Test: 100% at 30 °C gives 0.612; 98% at 20 °C gives 0.939.
+- [x] 2. Table values: `tableEta(liquid, purityPct, tempC)` in physics, ln-η interpolation of research.md Table V (glycerine 95 to 100%, 10 to 40 °C). Test: 100% at 30 °C gives 0.612; 98% at 20 °C gives 0.939.
 - [ ] 3. Pixels to metres: `toDropSamples(points, marks, distanceM)` (y along the line between the two tapped marks). Test with two marks 300 px apart for 0.15 m.
 - [ ] 4. Content `packages/content/src/experiments/viscosity/`: aim, apparatus with home swaps, precautions, errors, result line, rule texts, agent hooks (`facts`, `nextSteps`, `theory`, `apparatus`), viva: 2 or more per rule plus the brief's topics, en/hi/te/ta/kn. Copy is drafted on the canvas screens.
 - [ ] 5. Spike page (throwaway): camera + tracker + `analyseDrops` on 3 real drops on the OPPO. Record the numbers in spec.md and retune `RULES`.
