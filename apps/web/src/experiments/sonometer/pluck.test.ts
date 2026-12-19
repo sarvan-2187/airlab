@@ -62,6 +62,21 @@ describe('createPluckCatcher', () => {
     expect(kinds(listen(tape(2.5, 0.001, [[0.8, knock]]), -60))).toEqual(['start', 'unclear']);
   });
 
+  it('does not count a voice, whose note wanders', () => {
+    let phase = 0;
+    const vowel = Float32Array.from({ length: 0.8 * SR }, (_, i) => {
+      phase += (2 * Math.PI * (140 + 25 * Math.sin((2 * Math.PI * 3 * i) / SR))) / SR;
+      return 0.3 * (Math.sin(phase) + 0.5 * Math.sin(2 * phase) + 0.3 * Math.sin(3 * phase));
+    });
+    expect(kinds(listen(tape(2.5, 0.001, [[0.8, vowel]]), -60))).not.toContain('clear');
+  });
+
+  it('reads a short, tight wire above 1300 Hz', () => {
+    const wire = Float32Array.from({ length: 1.5 * SR }, (_, i) => 0.4 * Math.exp((-2 * i) / SR) * (Math.sin((2 * Math.PI * 1500 * i) / SR) + 0.3 * Math.sin((2 * Math.PI * 4500 * i) / SR)));
+    const e = listen(tape(3, 0.001, [[0.8, wire]]), -60);
+    expect(Math.abs((e[1] as { hz: number }).hz / 1500 - 1)).toBeLessThan(0.005);
+  });
+
   it('hears nothing in an ordinary room', () => {
     expect(listen(tape(3, 0.003, []), levelDb(Float32Array.from({ length: 4096 }, () => 0.003 * gauss())))).toEqual([]);
   });

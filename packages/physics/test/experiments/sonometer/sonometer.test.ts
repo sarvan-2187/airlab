@@ -64,13 +64,27 @@ describe('analyseSonometer', () => {
     expect(r.mistakes).toEqual([{ id: 'too_few_lengths', severity: 'strong', value: 4 }]);
   });
 
-  it.each([2, 3, 0.5])('marks a reading %s times the rest as octave_jump, and never changes it', (times) => {
+  it.each([2, 3])('marks a reading %s times the rest as octave_jump, and never changes it', (times) => {
     const r = analyseSonometer(swap(1, at(30, K * times)));
     expect(r.mistakes.map((m) => m.id)).toEqual(['octave_jump']);
     expect(r.mistakes[0]!.value).toBeCloseTo(times, 6);
     expect(r.rows[1]!.nHz).toBeCloseTo((K * times) / 0.3, 6);
     expect(r.nl).toBeCloseTo(K, 6);
     expect(r.used).toBe(5);
+  });
+
+  it('does not call half the frequency an overtone, which is never below the main note', () => {
+    expect(ids(swap(1, at(30, K / 2)))).toEqual(['outlier_length']);
+  });
+
+  it.each([
+    ['3 of 6', [1, 2, 1, 2, 1, 2], [1, 3, 5]],
+    ['2 of 4', [2, 1, 1, 2], [0, 3]],
+    ['4 of 6', [2, 2, 1, 2, 2, 1], [0, 1, 3, 4]],
+  ])('names the overtones when %s readings are an octave high', (_, times, high) => {
+    const r = analyseSonometer(times.map((x, i) => at(MIX[i]!, x * K)));
+    expect(r.mistakes.filter((m) => m.id !== 'too_few_lengths').map((m) => [m.id, m.reading])).toEqual(high.map((i) => ['octave_jump', i]));
+    expect(r.nl).toBeCloseTo(K, 6);
   });
 
   it('marks both when two of six are an octave high', () => {

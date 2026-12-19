@@ -23,6 +23,8 @@ export type Action =
   | { type: 'length'; cm: string }
   /** hz: null for a pluck with no clear note. cm: the length written down, when it is not the one on screen (the demo's misread length). */
   | { type: 'pluck'; hz: number | null; cm?: number }
+  /** Listening starts or stops: an unfinished reading is dropped, and so is the line about the last one. */
+  | { type: 'listen' }
   | { type: 'stop' }
   | { type: 'redo'; index: number }
   | { type: 'remove'; index: number }
@@ -55,6 +57,7 @@ export function session(s: Session, a: Action): Session {
   switch (a.type) {
     case 'length':
       return { ...s, lengthCm: a.cm, plucks: [], tries: 0, last: { kind: 'none' } };
+    case 'listen':
     case 'stop':
       return { ...s, plucks: [], tries: 0, last: { kind: 'none' } };
     case 'load':

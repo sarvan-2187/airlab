@@ -18,16 +18,17 @@ import { fromInputs, toInputs } from './runs';
 import { session, startSession } from './session';
 import { Setup } from './Setup';
 import './sonometer.css';
-import { headline, mistakeTitle } from './working';
+import { sameWire, wireTextOf } from './wire';
+import { headline, mainPoint } from './working';
 import type { Wire } from './working';
 
 type Screen = 'setup' | 'capture' | 'result' | 'viva' | 'record';
-type Saved = { id: string; readings: SonometerReading[]; result: SonometerResult; note: string };
+type Saved = { id: string; readings: SonometerReading[]; wire: Wire | undefined; result: SonometerResult; note: string };
 
-function reopen(run: ExpRun | undefined): { saved: Saved; wire: Wire | undefined } | null {
+function reopen(run: ExpRun | undefined): Saved | null {
   if (!run) return null;
   const { readings, wire } = fromInputs(run.inputs);
-  return { wire, saved: { id: run.id, readings, result: run.result as SonometerResult, note: run.interpretation } };
+  return { id: run.id, readings, wire, result: run.result as SonometerResult, note: run.interpretation };
 }
 
 export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
@@ -35,10 +36,10 @@ export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
   const [screen, setScreen] = useState<Screen>(old ? 'result' : 'setup');
   const [lang, setLang] = useState<Lang>(run?.lang ?? appLang);
   const [demo, setDemo] = useState(run?.demo ?? false);
-  const [wireText, setWireText] = useState({ massKg: '', gPerM: '' });
+  const [wireText, setWireText] = useState(() => wireTextOf(old?.wire));
   const [wire, setWire] = useState<Wire | undefined>(old?.wire);
-  const [taken, setTaken] = useState(() => startSession(old?.saved.readings));
-  const [saved, setSaved] = useState<Saved | null>(old?.saved ?? null);
+  const [taken, setTaken] = useState(() => startSession(old?.readings));
+  const [saved, setSaved] = useState<Saved | null>(old);
 
   // Each screen opens at its top.
   useLayoutEffect(() => {
@@ -60,8 +61,7 @@ export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
 
   function see() {
     // Nothing changed since the last result: show it again, do not save it twice.
-    const same = saved && saved.readings === taken.readings && saved.result.tensionN === analyseSonometer(taken.readings, wire).tensionN;
-    if (same) {
+    if (saved && saved.readings === taken.readings && sameWire(saved.wire, wire)) {
       setScreen('result');
       return;
     }
@@ -80,7 +80,7 @@ export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
     };
     // Private mode or full storage: the student still sees the result.
     saveExpRun(entry).catch(() => undefined);
-    setSaved({ id: entry.id, readings: taken.readings, result, note: '' });
+    setSaved({ id: entry.id, readings: taken.readings, wire, result, note: '' });
     setScreen('result');
   }
 
@@ -104,21 +104,21 @@ export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
       );
     }
     if (screen === 'setup' || !saved) {
-      return <Setup lang={lang} onLang={pickLang} wire={wireText} onWire={setWireText} onStart={(w) => begin(false, w)} onDemo={() => begin(true, DEMO_WIRE)} onBack={onExit} />;
+      return <Setup lang={lang} onLang={pickLang} wire={wireText} onWire={setWireText} kept={demo ? 0 : taken.readings.length} onClear={() => setTaken(startSession())} onStart={(w) => begin(false, w)} onDemo={() => begin(true, DEMO_WIRE)} onBack={onExit} />;
     }
     if (screen === 'viva') {
       return (
         <VivaRunner
           lang={lang}
           questionsFor={questionsFor}
-          subtitle={main && mistakeTitle(main, lang)}
+          subtitle={saved && mainPoint(saved.result, lang)?.title}
           onDone={() => setScreen('record')}
           onBack={() => setScreen('result')}
           onStep={setScreen}
         />
       );
     }
-    const common = { lang, result: saved.result, wire, demo, onStep: setScreen };
+    const common = { lang, result: saved.result, wire: saved.wire, demo, onStep: setScreen };
     if (screen === 'record') {
       return (
         <Record

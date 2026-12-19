@@ -5,19 +5,21 @@ import type { Live } from './listen';
 import { openSource } from './source';
 import type { Source } from './source';
 
-/** loud, denied and missing are the problem screens; timeout is a line on the capture screen. */
-export type Phase = 'idle' | 'opening' | 'room' | 'listening' | 'hearing' | 'timeout' | 'loud' | 'denied' | 'missing';
+/** loud, silent, denied and missing are the problem screens; timeout is a line on the capture screen. */
+export type Phase = 'idle' | 'opening' | 'room' | 'listening' | 'hearing' | 'timeout' | 'loud' | 'silent' | 'denied' | 'missing';
 
 const DEMO_ROOM_DB = -65;
 
 /** Opens the microphone (or the demo's wire), and closes it on stop, when the page is hidden, and when the screen goes away. */
-export function useListen(demo: boolean, onPluck: (hz: number | null) => void) {
+export function useListen(demo: boolean, onPluck: (hz: number | null) => void, onHidden: () => void) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [live, setLive] = useState<Live | null>(null);
   const [roomDb, setRoomDb] = useState<number | null>(null);
   const handler = useRef(onPluck);
+  const hiddenHandler = useRef(onHidden);
   useEffect(() => {
     handler.current = onPluck;
+    hiddenHandler.current = onHidden;
   });
   const shut = useRef<(() => void) | null>(null);
   const source = useRef<Source | null>(null);
@@ -52,6 +54,13 @@ export function useListen(demo: boolean, onPluck: (hz: number | null) => void) {
           release();
           return null;
         }
+        if (document.hidden) {
+          // Locked while it was opening. Checked only now, since the permission box can hide the page too.
+          opened.close();
+          release();
+          stop();
+          return null;
+        }
         source.current = opened;
         const room = demo ? DEMO_ROOM_DB : quietEnough;
         const end = (next: Phase) => {
@@ -74,6 +83,7 @@ export function useListen(demo: boolean, onPluck: (hz: number | null) => void) {
             },
             onLive: setLive,
             onTimeout: () => end('timeout'),
+            onSilent: () => end('silent'),
           },
           room,
         );
@@ -88,16 +98,21 @@ export function useListen(demo: boolean, onPluck: (hz: number | null) => void) {
       } catch (e) {
         if (mine === turn.current) {
           const name = e instanceof DOMException ? e.name : '';
-          setPhase(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'missing');
+          // Busy: another app holds the microphone.
+          setPhase(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : name === 'NotReadableError' ? 'silent' : 'missing');
         }
         return null;
       }
     },
-    [demo, close],
+    [demo, close, stop],
   );
 
   useEffect(() => {
-    const hidden = () => document.hidden && shut.current && stop();
+    const hidden = () => {
+      if (!document.hidden || !shut.current) return;
+      stop();
+      hiddenHandler.current();
+    };
     document.addEventListener('visibilitychange', hidden);
     return () => {
       document.removeEventListener('visibilitychange', hidden);

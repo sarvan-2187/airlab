@@ -15,7 +15,8 @@ const FINGER_S = 0.12;
 export async function openSource(demo: boolean): Promise<Source> {
   if (!demo) {
     const mic = await openMic(FFT);
-    await mic.context.resume();
+    // Not awaited: if it never starts, listen() says so, and the microphone can still be closed.
+    mic.context.resume().catch(() => undefined);
     return mic;
   }
   const context = new AudioContext();

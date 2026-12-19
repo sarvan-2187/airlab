@@ -16,6 +16,7 @@ const QUIET_FLOOR_DB = -65; // a silent room would make any rustle look like a p
 const BLOCK_GAP_S = 1 / 31;
 const SHOW_GAP_S = 1 / 12;
 const TIMEOUT_S = 20;
+const SILENT_MS = 5000; // a muted microphone gives zeros, never a room
 
 export type Live = { db: number; hz: number | null; spectrum: number[] };
 
@@ -24,6 +25,8 @@ type Handlers = {
   onPluck(e: PluckEvent): void;
   onLive(l: Live): void;
   onTimeout(): void;
+  /** Nothing but silence: the microphone is switched off, or the phone never started it. */
+  onSilent(): void;
 };
 
 /** Starts listening; returns stop(). Give roomDb to skip measuring the room. */
@@ -38,6 +41,7 @@ export function listen(source: Source, h: Handlers, roomDb?: number): () => void
   let lastShown = 0;
   let frame = 0;
   let stopped = false;
+  let opened: number | null = null;
 
   const spectrum = () => {
     analyser.getFloatFrequencyData(bins);
@@ -51,9 +55,15 @@ export function listen(source: Source, h: Handlers, roomDb?: number): () => void
     });
   };
 
-  const tick = () => {
+  const tick = (now: number) => {
     if (stopped) return;
     frame = requestAnimationFrame(tick);
+    // By the screen's clock: the sound clock may be the thing that is stuck.
+    opened ??= now;
+    if (!catcher && room.length === 0 && now - opened > SILENT_MS) {
+      h.onSilent();
+      return stop();
+    }
     const t = context.currentTime;
     if (t - lastBlock < BLOCK_GAP_S) return;
     lastBlock = t;

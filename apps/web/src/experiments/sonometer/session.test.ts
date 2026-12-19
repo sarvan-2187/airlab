@@ -30,6 +30,13 @@ describe('session', () => {
     expect(run(at('50', 221), clear(370), { type: 'stop' })).toMatchObject({ plucks: [], tries: 0 });
   });
 
+  it('starts afresh when listening starts, so the line says to pluck, and keeps a redo', () => {
+    const s = run(at('50', 221), { type: 'listen' });
+    expect(s).toMatchObject({ plucks: [], tries: 0, last: { kind: 'none' }, lengthCm: '30' });
+    expect(s.readings).toHaveLength(1);
+    expect(run(at('50', 221), { type: 'redo', index: 0 }, { type: 'listen' }).redo).toBe(0);
+  });
+
   it('puts a redone reading back in its own row', () => {
     let s = at('60', 184, at('30', 737, at('50', 221)));
     s = session(s, { type: 'redo', index: 1 });

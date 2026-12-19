@@ -6,6 +6,7 @@ import type { SonometerLocalKey } from '@airlab/content/experiments/sonometer';
 import { LOCAL_G } from '@airlab/physics';
 import type { SonometerMistake, SonometerResult } from '@airlab/physics/experiments/sonometer';
 import type { WorkingLine } from '../../components/exp/WorkingSteps';
+import { typed } from './wire';
 
 export type Wire = { massKg: number; massPerM: number };
 
@@ -46,6 +47,13 @@ export function figure(m: SonometerMistake): string {
   }
 }
 
+/** What to look at first: the main mistake, or a line that misses zero, or nothing after a clean run. */
+export function mainPoint(r: SonometerResult, lang: Lang): { title: string; advice: string; severity: 'warn' | 'strong'; figure?: string } | null {
+  const main = r.mistakes[0];
+  if (main) return { title: mistakeTitle(main, lang), advice: mistakeAdvice(main, lang), severity: main.severity, figure: figure(main) };
+  return r.missesOrigin ? { title: T('origin.title', lang), advice: T('origin.advice', lang), severity: 'warn' } : null;
+}
+
 export const headline = (r: SonometerResult) => (r.nl === null ? T('res.none') : `n × ℓ = ${fixed(r.nl)} Hz m`);
 
 /** The working in the lab manual's order. */
@@ -53,11 +61,11 @@ export function working(r: SonometerResult, wire: Wire | undefined, lang: Lang):
   const line = (key: SonometerLocalKey, text: string): WorkingLine => ({ label: T(key, lang), line: text });
   const out = [line('w.formula', T('w.formulaLine', lang))];
   const theory = wire && r.tensionN !== null && r.theoryNl !== null;
-  if (theory) out.push(line('w.tension', `T = M g = ${fixed(wire.massKg)} × ${LOCAL_G} = ${fixed(r.tensionN!)} N`));
+  if (theory) out.push(line('w.tension', `T = M g = ${typed(wire.massKg)} × ${LOCAL_G} = ${typed(r.tensionN!)} N`));
   const used = r.rows.filter((x) => !x.mark);
   if (used.length) out.push(line('w.each', `${used.map((x) => fixed(x.nl)).join(', ')} Hz\u00a0m`));
   if (r.nl !== null && r.nlSd !== null) out.push(line('w.mean', `n × ℓ = ${fixed(r.nl)} ± ${fixed(r.nlSd)} Hz m`));
-  if (theory) out.push(line('w.theory', `½ √(${fixed(r.tensionN!)} ÷ ${wire.massPerM.toFixed(5)}) = ${fixed(r.theoryNl!)} Hz m`));
+  if (theory) out.push(line('w.theory', `½ √(${typed(r.tensionN!)} ÷ ${typed(wire.massPerM)}) = ${fixed(r.theoryNl!)} Hz m`));
   if (r.diffPercent !== null) out.push(line('w.diff', `${signed(r.diffPercent, 1)}%`));
   return out;
 }
@@ -65,9 +73,9 @@ export function working(r: SonometerResult, wire: Wire | undefined, lang: Lang):
 export function recordResult(r: SonometerResult, lang: Lang): string {
   if (r.nl === null || r.nlSd === null) return T('resultNone', lang);
   const nums = { nl: fixed(r.nl), sd: fixed(r.nlSd) };
-  const main = r.mistakes[0];
+  const main = mainPoint(r, lang);
   if (!main) return T('resultGood', lang, nums);
-  return T('resultMean', lang, { ...nums, used: r.used, count: r.rows.length, mistake: mistakeTitle(main, lang) });
+  return T('resultMean', lang, { ...nums, used: r.used, count: r.rows.length, mistake: main.title });
 }
 
 /** The professor's five scenes and the seated last one. Only for a run with a mean. */

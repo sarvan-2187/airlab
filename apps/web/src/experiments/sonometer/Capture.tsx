@@ -60,7 +60,13 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
   const fillTurn = useRef(0);
   const offline = useOffline();
 
-  const ear = useListen(demo, (hz) => heard(hz));
+  const ear = useListen(
+    demo,
+    (hz) => heard(hz),
+    () => onSession(session(s, { type: 'stop' })),
+  );
+  // The student chose to go on in this loud room, so do not stop them again at every length.
+  const loudRoom = useRef<number | undefined>(undefined);
   const { start: startEar, stop: stopEar, play } = ear;
 
   function heard(hz: number | null) {
@@ -102,7 +108,9 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
   const busy = demo ? filling || plucking !== null : listening;
 
   function start(room?: number) {
+    loudRoom.current = room;
     stopSpeaking();
+    send({ type: 'listen' });
     void startEar(room);
   }
   function stop() {
@@ -135,7 +143,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
     setFilling(false);
   }
 
-  if (!demo && (ear.phase === 'denied' || ear.phase === 'missing' || ear.phase === 'loud')) {
+  if (!demo && (ear.phase === 'denied' || ear.phase === 'missing' || ear.phase === 'loud' || ear.phase === 'silent')) {
     return <Problem kind={ear.phase} roomDb={ear.roomDb} onBack={stopEar} onRetry={() => start()} onDemo={onDemo} onGoOn={() => start(ear.roomDb ?? undefined)} />;
   }
 
@@ -283,7 +291,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
             {T('stop')}
           </button>
         ) : (
-          <button type="button" className={`btn ${enough ? 'btn-secondary' : 'btn-primary'}`} disabled={cm === null} onClick={() => start()}>
+          <button type="button" className={`btn ${enough ? 'btn-secondary' : 'btn-primary'}`} disabled={cm === null} onClick={() => start(loudRoom.current)}>
             {T('listen')}
           </button>
         )}

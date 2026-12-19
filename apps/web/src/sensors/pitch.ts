@@ -8,7 +8,7 @@ export type Pitch = { hz: number; clarity: number };
 const REPEATS = 0.15; // YIN's usual threshold for "this repeats"
 
 /** Needs at least 2 * sampleRate / minHz samples; 4096 covers 70 Hz at phone rates. */
-export function pitch(x: Float32Array, sampleRate: number, { minHz = 70, maxHz = 1300 }: { minHz?: number; maxHz?: number } = {}): Pitch {
+export function pitch(x: Float32Array, sampleRate: number, { minHz = 70, maxHz = 2200 }: { minHz?: number; maxHz?: number } = {}): Pitch {
   const window = x.length >> 1;
   const minLag = Math.max(2, Math.floor(sampleRate / maxHz));
   const maxLag = Math.min(window - 2, Math.ceil(sampleRate / minHz));

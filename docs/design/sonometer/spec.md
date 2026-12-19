@@ -31,10 +31,10 @@ A Class 11 student sets a wire length, plucks, and the phone measures the note. 
 ## Measuring one note
 
 - Block: the newest 4096 samples. Time: `AudioContext.currentTime`.
-- `pitch()`: YIN with parabolic interpolation, 70 to 1300 Hz, clarity 0 to 1. A block counts when clarity is 0.85 or more.
+- `pitch()`: YIN with parabolic interpolation, 70 to 2200 Hz, clarity 0 to 1. A block counts when clarity is 0.85 or more.
 - **Pluck starts** when the level is 12 dB above the room and 6 dB above the level 0.1 s earlier.
 - **Analysed:** blocks that lie wholly between 0.1 s and 1.0 s after the start. The note is their median.
-- **A clear pluck** has at least 5 clear blocks, and they are at least half of all blocks.
+- **A clear pluck** has at least 5 clear blocks, they are at least half of all blocks, and 80% of them agree within 2% (a voice slides about, a wire does not).
 - **A reading** closes after 3 clear plucks, or after 5 tries. Its n is the median of the clear plucks. Its spread is (highest − lowest) / median. With no clear pluck nothing is saved and the student is asked to try again.
 - The microphone stops when the reading closes, after 20 s without a pluck, when the page is hidden, or when the student leaves.
 - The room is measured for 1 s first. Above −35 dB full scale the "room is too loud" screen shows, with "Continue anyway".
@@ -56,7 +56,7 @@ All limits here are starting values, marked `// tune`, until the phone test.
 | --- | --- | --- | --- |
 | `pitch_unclear` | a reading has fewer than 2 clear plucks, or its spread is over 2% | spread % or clear plucks | strong |
 | `too_few_lengths` | fewer than 5 different lengths | number of lengths | strong |
-| `octave_jump` | n × l is within 5% of 2, 3 or ½ times the median | the ratio | strong |
+| `octave_jump` | n × l is within 5% of 2 or 3 times the main group (an overtone is never lower, so ½ goes to `outlier_length`) | the ratio | strong |
 | `outlier_length` | n × l differs from the median by more than 5%, and rule 3 did not mark it | difference % | warn |
 | `narrow_range` | longest length measured is less than 1.6 times the shortest | the ratio | warn |
 | `tension_drift` | n × l changes by more than 3% from first to last reading, steadily (correlation 0.8 or more), and more closely with order than with length | change % | warn |

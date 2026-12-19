@@ -12,7 +12,7 @@ import { PlayWorking } from '../../components/PlayWorking';
 import type { Step } from '../../components/StepStrip';
 import { Graph } from './Graph';
 import { Readings } from './Readings';
-import { figure, fixed, mistakeAdvice, mistakeTitle, readingNo, reel, signed, working } from './working';
+import { fixed, mainPoint, readingNo, reel, signed, working } from './working';
 import type { Wire } from './working';
 
 type Props = {
@@ -38,6 +38,9 @@ export function Result({ lang, result: r, wire, demo, onStep, onBack, onRedo, on
   const [playing, setPlaying] = useState(false);
   const main = r.mistakes[0];
   const redo = main?.reading;
+  const point = mainPoint(r, 'en');
+  // More readings cannot mend these: the old ones were taken at another tension, or measured the same wrong way.
+  const restart = main ? main.id === 'tension_drift' : true;
   const film = useMemo(() => (r.nl === null ? null : reel(r, lang)), [r, lang]);
   const marked = r.rows.some((x) => x.mark);
 
@@ -57,8 +60,8 @@ export function Result({ lang, result: r, wire, demo, onStep, onBack, onRedo, on
       demoNote={demo ? labT('lab.demo') : undefined}
       dock={
         <>
-          <button type="button" className="btn btn-secondary" onClick={redo !== undefined ? () => onRedo(redo) : main ? onMore : onNew}>
-            {main && redo !== undefined ? T('res.redo', 'en', readingNo(main)) : T(main ? 'res.add' : 'res.new')}
+          <button type="button" className="btn btn-secondary" onClick={redo !== undefined ? () => onRedo(redo) : restart ? onNew : onMore}>
+            {main && redo !== undefined ? T('res.redo', 'en', readingNo(main)) : T(restart ? 'res.new' : 'res.add')}
           </button>
           <button type="button" className="btn btn-primary" onClick={() => onStep('viva')}>
             {T('res.viva')}
@@ -71,15 +74,15 @@ export function Result({ lang, result: r, wire, demo, onStep, onBack, onRedo, on
       <MistakeCard
         lang={lang}
         cleanText={T('clean')}
-        mistake={main ? { title: mistakeTitle(main, 'en'), figure: figure(main), severity: main.severity, advice: mistakeAdvice(main, 'en') } : null}
-        adviceLocal={main ? (lang === 'en' ? undefined : mistakeAdvice(main, lang)) : T('cleanWhy', lang)}
+        mistake={point}
+        adviceLocal={point ? (lang === 'en' ? undefined : mainPoint(r, lang)?.advice) : T('cleanWhy', lang)}
       />
 
       {r.rows.length > 1 && (
         <section className="scard">
           <h2 className="card-title">{T('graph')}</h2>
           <Graph result={r} />
-          {r.missesOrigin && <Notice kind="warn">{T('res.origin')}</Notice>}
+          {r.missesOrigin && main && <Notice kind="warn">{T('origin.advice')}</Notice>}
         </section>
       )}
       {r.rows.length > 0 && (

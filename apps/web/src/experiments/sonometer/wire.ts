@@ -11,6 +11,14 @@ export function parseWire(text: string): number | null {
   return v >= 0.1 && v <= 10 ? v : null;
 }
 
+export const sameWire = (a: Wire | undefined, b: Wire | undefined) => a?.massKg === b?.massKg && a?.massPerM === b?.massPerM;
+
+/** A number as a student would type it, without the crumbs of binary arithmetic. */
+export const typed = (x: number) => String(Number(x.toPrecision(6)));
+
+/** A saved wire, back as typed. */
+export const wireTextOf = (w: Wire | undefined): WireText => (w ? { massKg: typed(w.massKg), gPerM: typed(w.massPerM * 1000) } : { massKg: '', gPerM: '' });
+
 /** Undefined when both are empty, 'bad' when only one is given or one does not read. */
 export function wireFrom(w: WireText): Wire | undefined | 'bad' {
   if (w.massKg.trim() === '' && w.gPerM.trim() === '') return undefined;

@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon';
 import { Level } from './Level';
 
 type Props = {
-  kind: 'denied' | 'missing' | 'loud';
+  kind: 'denied' | 'missing' | 'loud' | 'silent';
   roomDb: number | null;
   onBack(): void;
   onRetry(): void;

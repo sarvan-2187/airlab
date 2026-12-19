@@ -18,6 +18,9 @@ type Props = {
   onLang(lang: Lang): void;
   wire: WireText;
   onWire(w: WireText): void;
+  /** Readings already taken, which Start goes on with. */
+  kept: number;
+  onClear(): void;
   onStart(wire: Wire | undefined): void;
   onDemo(): void;
   onBack(): void;
@@ -25,7 +28,7 @@ type Props = {
 
 const NEEDS = [1, 2, 3, 4, 5] as const;
 
-export function Setup({ lang, onLang, wire, onWire, onStart, onDemo, onBack }: Props) {
+export function Setup({ lang, onLang, wire, onWire, kept, onClear, onStart, onDemo, onBack }: Props) {
   // Errors wait until the student tries to start, then follow the typing.
   const [tried, setTried] = useState(false);
   const check = wireFrom(wire);
@@ -135,6 +138,14 @@ export function Setup({ lang, onLang, wire, onWire, onStart, onDemo, onBack }: P
           <p id="sono-wire-error" className="sono-error" role="alert">
             {T(range ? 'wire.range' : 'wire.both')}
           </p>
+        )}
+        {kept > 0 && (
+          <>
+            <Notice kind="info">{T('kept', 'en', { n: kept })}</Notice>
+            <button type="button" className="btn btn-quiet" onClick={onClear}>
+              {T('kept.clear')}
+            </button>
+          </>
         )}
       </section>
 

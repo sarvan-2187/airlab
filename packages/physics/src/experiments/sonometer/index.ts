@@ -44,8 +44,8 @@ export type SonometerResult = {
 export const SONOMETER_MIN_LENGTHS = 5;
 const MIN_CLEAR_PLUCKS = 2;
 const MAX_SPREAD = 0.02; // tune: plucks of one wire agree far better than this
-const HARMONICS = [2, 3, 0.5];
-const HARMONIC_TOLERANCE = 0.05; // tune: 5% of the multiple
+const OVERTONES = [2, 3]; // an overtone is never below the main note
+const OVERTONE_TOLERANCE = 0.05; // tune: 5% of the multiple
 const OUTLIER = 0.05; // tune: 5% is 2.5 cm on a 50 cm wire
 const MIN_RANGE = 1.6; // tune: closer lengths cannot show a straight line
 const DRIFT = 0.03; // tune
@@ -75,6 +75,20 @@ function line(x: number[], y: number[]): { slope: number; intercept: number; r: 
   return { slope, intercept: my - slope * mx, r: xx > 0 && yy > 0 ? xy / Math.sqrt(xx * yy) : 0 };
 }
 
+const isOvertone = (times: number) => OVERTONES.some((h) => Math.abs(times / h - 1) <= OVERTONE_TOLERANCE);
+
+/**
+ * The n l most readings agree on. A middle value taken over everything would
+ * fall between the two groups when half the readings are overtones, so find the
+ * group first. Two readings that agree on a lower note beat it: a wire can
+ * sound too high an overtone, never a note below its own.
+ */
+function middleNl(nl: number[]): number {
+  const middle = [...nl].sort((p, q) => p - q)[(nl.length - 1) >> 1]!;
+  const lower = nl.filter((x) => isOvertone(middle / x));
+  return median(lower.length >= 2 ? lower : nl.filter((x) => !isOvertone(x / middle)));
+}
+
 /** Works out n l for every reading, its mean, the graph's line and the mistakes. Nothing is ever corrected; wrong readings are marked and left out of the mean. */
 export function analyseSonometer(readings: SonometerReading[], wire?: { massKg: number; massPerM: number }): SonometerResult {
   const heard = readings.filter((r) => r.plucksHz.length > 0 && r.lengthM > 0);
@@ -97,13 +111,13 @@ export function analyseSonometer(readings: SonometerReading[], wire?: { massKg: 
 
   // With two readings there is no telling which one is wrong.
   const clearNl = rows.filter((r) => !r.mark).map((r) => r.nl);
-  const mid = clearNl.length >= 3 ? median(clearNl) : null;
+  const mid = clearNl.length >= 3 ? middleNl(clearNl) : null;
   if (mid !== null) {
     const outliers: SonometerMistake[] = [];
     rows.forEach((row, reading) => {
       if (row.mark) return;
       const times = row.nl / mid;
-      if (HARMONICS.some((h) => Math.abs(times / h - 1) <= HARMONIC_TOLERANCE)) {
+      if (isOvertone(times)) {
         row.mark = 'octave_jump';
         mistakes.push({ id: 'octave_jump', severity: 'strong', value: times, reading });
       } else if (Math.abs(times - 1) > OUTLIER) {

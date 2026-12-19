@@ -17,6 +17,9 @@ const FROM_S = 0.2;
 const TO_S = 1.0;
 export const CLARITY = 0.85; // tune
 const MIN_CLEAR = 5; // tune: clear blocks needed for one pluck
+// A wire holds its note; a voice slides about.
+const SAME_NOTE = 0.02; // tune
+const AGREE = 0.8; // tune: share of the blocks that must give the same note
 
 export function createPluckCatcher(roomDb: number) {
   let levels: Array<{ t: number; db: number }> = [];
@@ -26,9 +29,11 @@ export function createPluckCatcher(roomDb: number) {
   let owedStart = false;
 
   const verdict = (): PluckEvent => {
-    const clear = notes.length >= MIN_CLEAR && notes.length * 2 >= blocks;
     notes.sort((a, b) => a - b);
-    return clear ? { kind: 'clear', hz: notes[notes.length >> 1]! } : { kind: 'unclear' };
+    const hz = notes[notes.length >> 1] ?? 0;
+    const agree = notes.filter((x) => Math.abs(x / hz - 1) <= SAME_NOTE).length;
+    const clear = agree >= MIN_CLEAR && agree >= notes.length * AGREE && notes.length * 2 >= blocks;
+    return clear ? { kind: 'clear', hz } : { kind: 'unclear' };
   };
 
   return {
