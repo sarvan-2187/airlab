@@ -38,8 +38,10 @@ describe('Lab home sections', () => {
     }
   });
 
-  it('ends Class 12 with the experiments the manual does not have', () => {
-    const c12 = labSections(false)[2]?.tiles ?? [];
-    expect(c12.slice(-2).map(keyOf)).toEqual(['tangent-galvanometer', 'emi']);
+  it('puts the experiments the manual does not have in their own section, last', () => {
+    const sections = labSections(false);
+    expect(sections.map((s) => s.key)).toEqual(['ready', 'c11', 'c12', 'extra']);
+    expect(sections[3]?.tiles.map(keyOf)).toEqual(['tangent-galvanometer', 'emi']);
+    expect(sections[2]?.tiles.map(keyOf)).not.toContain('emi');
   });
 });
