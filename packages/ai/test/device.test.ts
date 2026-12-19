@@ -19,9 +19,15 @@ describe('suggestModel', () => {
     expect(suggestModel({ ...flagship, maxBufferBytes: 256 * 1024 ** 2 }).model).toBe('lite');
   });
 
-  it('suggests no model without WebGPU or under 4 GB', () => {
+  it('suggests Mini (270M) on phones that report 2 to 5 GB', () => {
+    expect(suggestModel({ ...flagship, ramGb: 4 }).model).toBe('mini');
+    expect(suggestModel({ ...flagship, ramGb: 2 }).model).toBe('mini');
+    expect(suggestModel({ ...flagship, ramGb: 4 }).reason).toContain('4 GB');
+  });
+
+  it('suggests no model without WebGPU or under 2 GB', () => {
     expect(suggestModel({ ...flagship, webgpu: false }).model).toBe('none');
-    expect(suggestModel({ ...flagship, ramGb: 2 }).model).toBe('none');
+    expect(suggestModel({ ...flagship, ramGb: 1 }).model).toBe('none');
   });
 
   it('gives a reason with the figures', () => {

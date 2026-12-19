@@ -22,3 +22,5 @@ Order if shortlisted: pushed release, spring oscillation, period against release
 - Not planned: reading a real vernier or screw gauge through the camera. The 0.1 mm and 0.01 mm marks need close focus and steady light that a propped phone does not have
 - Move the pendulum and spring fully onto the experiment platform (their own folders, `ExpScreen` and the shared blocks, no `builtin` path): Dec 19 kept them on their existing screens so nothing that works could break before the freeze. Needs the parity screenshots again
 - Motion service (accelerometer and gyroscope readings at a steady rate, with timestamps) for friction on a tilted board or free fall: no experiment in the Dec 19 plan needs it before the finale
+- Ask AirLab with the on-device model (Prompt 1 in full): a JSON planner for questions the rules cannot place, retrieval over theory and viva reasons, a number check on every model answer, and chat history in IndexedDB. Dec 19 shipped the rules-only chat, which answers the same on every phone; the model adds wording, not facts
+- Lab agent (Prompt 2): practical planner, run coach card, adaptive viva tutor, record helper. Builds on Ask AirLab's tools

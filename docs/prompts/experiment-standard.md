@@ -36,7 +36,7 @@ Before each phase: `git checkout main && git pull`. Work on branch `exp/<id>`.
 
 ### Phase 1. Research the board version (30 to 45 min, no code)
 
-1. Find the experiment in the NCERT *Laboratory Manual: Physics* (Class XI or XII), the current CBSE practical syllabus, and at least one state board manual (AP or Telangana Intermediate, Tamil Nadu HSC, or Karnataka PUC). Use web search.
+1. Start with `docs/research/ncert-kit-manual.md` (Dec 19): the NCERT kit manual is now the reference AirLab follows, with its page numbers. Then find the experiment in the NCERT *Laboratory Manual: Physics* (Class XI or XII), the current CBSE practical syllabus, and at least one state board manual (AP or Telangana Intermediate, Tamil Nadu HSC, or Karnataka PUC). Use web search.
 2. Write down, with sources:
    - the aim exactly as the manual words it;
    - apparatus;

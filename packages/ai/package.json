@@ -14,7 +14,9 @@
   "dependencies": {
     "@airlab/content": "*",
     "@airlab/contracts": "*",
-    "@mediapipe/tasks-genai": "^0.10.30"
+    "@huggingface/transformers": "4.3.2",
+    "@mediapipe/tasks-genai": "^0.10.30",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"
   },
   "devDependencies": {
     "@vitejs/plugin-basic-ssl": "^2.3.0",

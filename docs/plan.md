@@ -33,7 +33,8 @@ Checked against `main` at `3640f21`: typecheck, lint, 717 tests and the build pa
 ### Dec 19 afternoon: ten experiments (mentor direction)
 
 - [x] **P-0 Experiment platform** (Sarvan, Prompt 0). Registry and Lab home, generic route and run store, shared blocks and sensors, agent hooks for pendulum and spring, `npm run new-experiment <id>`, `docs/experiment-platform.md`. Pendulum and spring screens unchanged (before and after screenshots, light and dark); main chunk +2.7 KB gzipped.
-- [ ] **P-1 Ask AirLab** chat and lab agent (Sarvan, Prompt 1)
+- [x] **P-1a Ask AirLab, rules only** (Sarvan, Dec 19): router in five languages, answers from the agent hooks, demo, viva and record actions with Undo. Basic tier, no model.
+- [ ] **P-1b Ask AirLab with the model** (planner, retrieval, number check, history) and **P-2 lab agent**: finale, see `docs/FINALE.md`
 
 Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id>`, and shows as Coming soon until its ship gate passes.
 
