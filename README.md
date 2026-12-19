@@ -134,7 +134,7 @@ Built and merged, hidden on the Lab home until each passes its ship gate:
 - **Vernier calipers** (Class 11 · E1): practise on a drawn calliper or a 3D one you can turn, with a sphere and a cylinder. Drag the jaw, feel the scale ticks, read the zero error, then check your own readings: corrected readings, mean, viva and practical record.
 - **Screw gauge** (Class 11 · E2): the same two modes, with a 3D gauge for a wire and a sheet, spindle ticks and a buzz from the ratchet.
 
-Still to come, built the same way: resonance tube, viscosity, tangent galvanometer and induction.
+Still to come, built the same way: viscosity, tangent galvanometer and induction.
 
 ### Setting up
 
