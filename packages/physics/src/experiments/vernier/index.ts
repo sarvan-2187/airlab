@@ -1,0 +1,90 @@
+import type { ExpMistake } from '@airlab/contracts';
+
+export const RULE_ORDER = [
+  'zero_error_sign', 'lc_wrong', 'msr_misread', 'vsc_misread', 'no_zero_correction', 'too_few_trials',
+] as const;
+export type VernierMistakeId = (typeof RULE_ORDER)[number];
+export type VernierMistake = ExpMistake<VernierMistakeId>;
+export const VERNIER_MIN_READINGS = 3; // tune: a single outlier can dominate a pair
+const MM_PER_M = 1000;
+const EPSILON_MM = 1e-8; // tune: ignore decimal round-off only, far below a scale division
+const equal = (aMm: number, bMm: number) => Math.abs(aMm - bMm) < EPSILON_MM;
+
+export type Scale = { msrMm: number; vsc: number };
+export type Reference = Scale & { zeroErrorMm: number; lcMm: number };
+export type Entry = Reference & { vernierMm: number; observedMm: number; correctedMm: number };
+/** The real instrument supplies the scale marks. Only a simulation knows them independently. */
+export type Trial = Scale & { student?: Partial<Entry> };
+export type CheckedTrial = Entry & {
+  student: Partial<Entry>;
+  checks: Partial<Record<keyof Entry, boolean>>;
+  mistakes: VernierMistake[];
+};
+
+export function leastCountMm(mainDivisionMm: number, vernierDivisions: number) {
+  if (!Number.isFinite(mainDivisionMm) || mainDivisionMm <= 0 || !Number.isInteger(vernierDivisions) || vernierDivisions < 2) {
+    throw new RangeError('Invalid vernier scale');
+  }
+  return mainDivisionMm / vernierDivisions;
+}
+
+/** NCERT Fig. E 1.2. Left of zero, count back from the end of the vernier. */
+export function zeroFromClosedMm(side: 'left' | 'aligned' | 'right', vsc: number, divisions: number) {
+  const lcMm = leastCountMm(1, divisions);
+  if (side === 'aligned') return 0;
+  return (side === 'left' ? vsc - divisions : vsc) * lcMm;
+}
+
+export function reading(msrMm: number, vsc: number, lcMm: number, zeroErrorMm: number): Entry {
+  if (![msrMm, vsc, lcMm, zeroErrorMm].every(Number.isFinite) || lcMm <= 0) throw new RangeError('Invalid reading');
+  const vernierM = vsc * lcMm / MM_PER_M;
+  const observedM = msrMm / MM_PER_M + vernierM;
+  const correctedM = observedM - zeroErrorMm / MM_PER_M;
+  return { msrMm, vsc, lcMm, zeroErrorMm, vernierMm: vernierM * MM_PER_M,
+    observedMm: observedM * MM_PER_M, correctedMm: correctedM * MM_PER_M };
+}
+
+/** A wrong answer always gets a cross. Assign a cause only when the numbers support it. */
+export function checkTrial(student: Partial<Entry>, truth: Reference): CheckedTrial {
+  const { msrMm, vsc, lcMm, zeroErrorMm } = truth;
+  const expected = reading(msrMm, vsc, lcMm, zeroErrorMm);
+  const checks: CheckedTrial['checks'] = {};
+  for (const key of Object.keys(expected) as (keyof Entry)[]) {
+    const entered = student[key];
+    if (entered !== undefined) checks[key] = equal(entered, expected[key]);
+  }
+  const mistakes: VernierMistake[] = [];
+  const wrongSign = student.zeroErrorMm !== undefined && student.zeroErrorMm * zeroErrorMm < 0;
+  const reversed = zeroErrorMm !== 0 && student.correctedMm !== undefined &&
+    equal(student.correctedMm, expected.observedMm + zeroErrorMm);
+  if (wrongSign || reversed) mistakes.push({ id: 'zero_error_sign', severity: 'strong', value: wrongSign ? student.zeroErrorMm! : zeroErrorMm });
+  if (checks.lcMm === false) mistakes.push({ id: 'lc_wrong', severity: 'strong', value: student.lcMm! });
+  if (checks.msrMm === false) mistakes.push({ id: 'msr_misread', severity: 'warn', value: student.msrMm! });
+  if (checks.vsc === false) mistakes.push({ id: 'vsc_misread', severity: 'warn', value: student.vsc! });
+  if (zeroErrorMm !== 0 && student.correctedMm !== undefined && equal(student.correctedMm, expected.observedMm)) {
+    mistakes.push({ id: 'no_zero_correction', severity: 'strong', value: zeroErrorMm });
+  }
+  return { ...expected, student, checks, mistakes };
+}
+
+export function analyseVernier(trials: readonly Trial[], zeroErrorMm: number, lcMm: number, mode: 'lab' | 'practice' = 'lab') {
+  if (!Number.isFinite(lcMm) || lcMm <= 0 || !Number.isFinite(zeroErrorMm)) throw new RangeError('Invalid calibration');
+  const rows = trials.map(({ msrMm, vsc, student }) => checkTrial(student ?? {}, { msrMm, vsc, zeroErrorMm, lcMm }));
+  const readings = rows.length;
+  const sumM = rows.reduce((sum, r) => sum + r.correctedMm / MM_PER_M, 0);
+  const value = readings ? sumM / readings : 0;
+  const squares = rows.reduce((sum, r) => sum + (r.correctedMm / MM_PER_M - value) ** 2, 0);
+  const standardErrorM = readings > 1 ? Math.sqrt(squares / (readings * (readings - 1))) : 0;
+  const error = Math.max(lcMm / MM_PER_M, standardErrorM);
+  const issues = rows.flatMap(r => r.mistakes);
+  if (mode === 'lab' && readings < VERNIER_MIN_READINGS) {
+    issues.push({ id: 'too_few_trials', severity: 'warn', value: readings });
+  }
+  const mistakes = RULE_ORDER.flatMap(id => issues.find(m => m.id === id) ?? []);
+  const digits = lcMm.toString().split('.')[1]?.length ?? 0;
+  return { value, error, readings, rows, zeroErrorMm, lcMm, digits, mistakes,
+    meanMm: value * MM_PER_M, errorMm: error * MM_PER_M, sumMm: sumM * MM_PER_M,
+    divisions: Math.round(1 / lcMm), hasMismatch: rows.some(r => Object.values(r.checks).includes(false)) };
+}
+
+export type VernierResult = ReturnType<typeof analyseVernier>;
