@@ -43,13 +43,20 @@ Lab → track the swing → corrected g with the main mistake → Play the worki
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/media/app-tour.gif" width="270" alt="A demo run from start to finish: pick the demo on the Lab screen, the simulated pendulum swings in 3D, the result shows corrected g 9.77 and a wide-release mistake, the step-by-step working scrolls past, a viva question is answered, then the practical record"></td>
-    <td align="center" width="50%"><img src="docs/media/play-working.gif" width="270" alt="Play the working as a 9:16 reel: the student's own swing replays, then each step of the sum appears with a subtitle, from the period to corrected g and the gap from 9.78 m/s²"></td>
+    <td align="center" width="50%"><img src="docs/media/play-working.gif" width="270" alt="Play the working as a 9:16 reel presented by Prof. Ira: she waves beside the student's own swing replay, then takes a new pose for each step of the sum, from the period to corrected g and the gap from 9.78 m/s², with a subtitle under each"></td>
   </tr>
   <tr>
     <td align="center"><sub>A demo run, from the Lab to the practical record.</sub></td>
-    <td align="center"><sub><b>Play the working</b>: a 9:16 reel of the student's own run. The phone reads each step aloud in English, Hindi, Telugu, Tamil or Kannada.</sub></td>
+    <td align="center"><sub><b>Play the working</b>: a 9:16 reel of the student's own run, presented by a professor who reads each step aloud.</sub></td>
   </tr>
 </table>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/professors-dark.png">
+  <img src="docs/media/professors-light.png" alt="The same step of Play the working, Measured g, in five languages, each with its own professor: Prof. Ira in English, Prof. Arjun in Hindi, Prof. Lasya in Telugu, Prof. Kathir in Tamil and Prof. Nila in Kannada, with the subtitle in that language">
+</picture>
+
+<p align="center"><sub>One professor per language: Ira (English), Arjun (Hindi), Lasya (Telugu), Kathir (Tamil) and Nila (Kannada). The numbers come from the run; the art never holds a figure.</sub></p>
 
 ## Features
 
