@@ -95,7 +95,7 @@ Everything below is built and runs on the phone with no server. Items marked *(n
 - **The main mistake** with its own figure, for example "Wide release · 45°", and what to do next time.
 - **Explanation** filled from the run's numbers, reworded by the on-device model when one is loaded.
 - **Step-by-step working**: every step of the sum with the run's own figures (below).
-- **Play the working**: a 9:16 reel that replays the student's swing and reads each step aloud in their language.
+- **Play the working**: a 9:16 reel that replays the student's swing and reads each step aloud in their language, presented by a professor for that language: Prof. Ira (English), Prof. Arjun (Hindi), Prof. Lasya (Telugu), Prof. Kathir (Tamil) and Prof. Nila (Kannada). Each step has its own pose; the numbers and lines come from the run, never from the art. About 450 KB a language, cached the first time it plays.
 - **You and the ideal pendulum** *(not yet tried on a phone)*: the real curve against an ideal pendulum of the same length, first two swings and last two, with how far behind the real bob ended up.
   - **Replay**: the real bob and the ideal one on one pivot, 4× or 1×, with a time slider and the gap as it grows.
   - **What if I let go lower?**: pick any angle from 2° to 60° and see the period, the g the simple formula would give, and the error curve.
@@ -291,4 +291,4 @@ python iris/check.py && python iris/demo_gif.py     # needs the IRIS clips, see 
 ## Credits
 
 - **IRIS dataset:** Khanbayov, Barhdadi, Serpedin and Kurban, ECCV 2026 ([Hugging Face](https://huggingface.co/datasets/rasulkhanbayov/IRIS), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). The GIF is cropped from `Pendulum/pendulum_45/01.mp4` with AirLab's overlay added; non-commercial use.
-- **Models:** unmodified Google web builds, mirrored at [sarvan-2187/airlab-models](https://huggingface.co/sarvan-2187/airlab-models). Gemma 3 1B under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); Gemma 4 E2B under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Hand tracking uses Google's MediaPipe hand landmark model, loaded from Google's model storage, under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **Models:** unmodified Google web builds, mirrored at [sarvan-2187/airlab-models](https://huggingface.co/sarvan-2187/airlab-models). Gemma 3 1B under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); Gemma 4 E2B under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The professor art was generated with OpenAI image generation on 19 December 2026 from the prompts in `docs/prompts-professor-assets.md`. Hand tracking uses Google's MediaPipe hand landmark model, loaded from Google's model storage, under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).

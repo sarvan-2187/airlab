@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { narrationIntro, t } from '@airlab/content';
+import { narrationIntro, professorName, t } from '@airlab/content';
 import { speak, stopSpeaking } from '@airlab/ai';
 import type { Lang, Sample } from '@airlab/contracts';
 import { Icon } from './Icon';
@@ -24,6 +24,15 @@ const REPLAY_S = 6;
 
 type Scene = { kind: 'swing' } | { kind: 'step'; i: number } | { kind: 'meaning' };
 
+/**
+ * The language's professor presents each scene: a wave for the swing, one pose per step
+ * of the sum, seated for what it means. Poses 2 to 7 follow the steps in order; a seventh
+ * step (the gap from 9.78) points again rather than repeat the pose before it.
+ */
+const STEP_POSES = [2, 3, 4, 5, 6, 7, 3];
+const poseFor = (s: Scene) => (s.kind === 'swing' ? 1 : s.kind === 'meaning' ? 8 : (STEP_POSES[s.i] ?? 7));
+const artBase = (lang: Lang) => `${import.meta.env.BASE_URL}professors/${lang}/`;
+
 /** A rough length for a spoken line, only for the story bar's fill. */
 const estimateMs = (text: string) => 1500 + text.length * 70;
 
@@ -42,10 +51,18 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
   const [paused, setPaused] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [talking, setTalking] = useState(false);
+  // The art is cached on first play; offline before that, the reel shows without it.
+  const [art, setArt] = useState(true);
   const closeRef = useRef<HTMLButtonElement>(null);
   const last = scenes.length - 1;
   const scene = scenes[at]!;
   const said = scene.kind === 'swing' ? narrationIntro(lang) : scene.kind === 'step' ? (narration[scene.i] ?? steps[scene.i]!.line) : meaning!;
+
+  // Load every pose up front, so a scene never waits for its picture.
+  useEffect(() => {
+    for (let i = 1; i <= 8; i++) new Image().src = `${artBase(lang)}pose-${i}.webp`;
+  }, [lang]);
 
   // Focus the reel, close on Escape, keep the page behind it still.
   useEffect(() => {
@@ -68,7 +85,9 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
     const minMs = scene.kind === 'swing' ? REPLAY_S * 1000 : 0;
     const started = performance.now();
     (async () => {
+      setTalking(true);
       const spoke = await speak(said, lang);
+      setTalking(false);
       if (!alive) return;
       if (!spoke) setNoVoice(true);
       // No voice: give the student time to read the subtitle.
@@ -81,6 +100,7 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
     })();
     return () => {
       alive = false;
+      setTalking(false);
       stopSpeaking();
     };
   }, [at, paused, ended, scene, said, lang, last]);
@@ -99,7 +119,8 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
 
   return (
     <div className="reel-backdrop" role="dialog" aria-modal="true" aria-labelledby="reel-title">
-      <div className={`reel${paused ? ' is-paused' : ''}`}>
+      <div className={`reel${paused ? ' is-paused' : ''}${art ? ' has-prof' : ''}`}>
+        {art && <img className="reel-prof-bg" src={`${artBase(lang)}bg.webp`} alt="" aria-hidden="true" onError={() => setArt(false)} />}
         <div className="reel-bars" aria-hidden="true">
           {scenes.map((_, i) => (
             <span key={i} className={i < at || (ended && i === at) ? 'is-done' : ''}>
@@ -142,6 +163,19 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
               <p className="reel-meaning" lang={lang}>
                 {meaning}
               </p>
+            </div>
+          )}
+
+          {art && (
+            <div className="reel-prof-slot" aria-hidden="true">
+              <span className="reel-prof-name">{professorName(lang)}</span>
+              <img
+                key={poseFor(scene)}
+                className={`reel-prof${scene.kind === 'meaning' ? ' is-seated' : ''}${talking && !paused ? ' is-talking' : ''}`}
+                src={`${artBase(lang)}pose-${poseFor(scene)}.webp`}
+                alt=""
+                onError={() => setArt(false)}
+              />
             </div>
           )}
 

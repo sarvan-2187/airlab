@@ -40,6 +40,12 @@ export default defineConfig({
         // the model loader itself (packages/ai), never by this worker.
         runtimeCaching: [
           {
+            // Professor art for the reel: about 450 KB a language, kept once the student plays it.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/professors/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'airlab-professors', expiration: { maxEntries: 50 } },
+          },
+          {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.wasm'),
             handler: 'CacheFirst',
             options: { cacheName: 'airlab-wasm', expiration: { maxEntries: 4 } },
