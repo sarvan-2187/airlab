@@ -79,3 +79,8 @@ html:has(.sono-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); 
 
 .sono .sheet-paper ol:not(.working) { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
 @media (prefers-reduced-motion: no-preference) { .sono-track span { transition: width 80ms linear; } }
+@media print {
+  .sono .sheet-paper h2 { break-after: avoid; }
+  .sono .sheet-paper li { break-inside: avoid; }
+  .sono-graph svg { max-width: 120mm; }
+}

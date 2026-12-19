@@ -71,6 +71,24 @@ Everything below is built and runs on the phone with no server. Items marked *(n
 | Mistakes it names | Bob lost, too few swings, out of plane, wide release, length suspect | Bob lost, too few cycles, too fast, swinging sideways |
 | Graph | L–T²: g from the slope, the second's pendulum length, a check on the typed lengths | T²–m: k from the slope |
 
+### Sonometer
+
+*Demo tested; not yet tried with real apparatus. It shows as Coming soon until it has been.*
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/sonometer-dark.png">
+    <img src="docs/media/sonometer-light.png" width="800" alt="Sonometer screens: setup, a pluck being heard, a result with one overtone left out, and the graph of 1/ℓ against n">
+  </picture>
+</p>
+
+- **The phone listens instead of a tuning fork.** Pluck the wire at 5 or 6 lengths. The app finds each note from the microphone and checks that n × ℓ stays constant.
+- **Works at home** with a steel guitar string, two pencils, a box and a full water bottle.
+- **Mistakes it names:** pitch unclear, too few lengths, overtone, length misread, lengths too close together, tension changing. A wrong reading stays in the table, marked red, and is left out of the mean.
+- **Compare with theory:** give the hung mass and the wire's mass per metre, and it works out ½√(T/m).
+- **The sound stays on the phone.** It is measured in memory and never saved or sent.
+- **Demo:** drag the bridge, pluck, and cause four mistakes on purpose. The made-up sound goes through the same note finder as the microphone.
+
 ### Setting up
 
 - **Pick the experiment** on the Lab screen and set the length (or mass) with − and +.
