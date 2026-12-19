@@ -32,3 +32,5 @@ export { experimentLine, experimentTitle, labT, recordHeading } from './lab';
 export type { LabKey, RecordHeading } from './lab';
 export { ASK_ORDER, ASK_PHRASES, EXPERIMENT_ALIASES, askT } from './ask';
 export type { AskIntent, AskKey } from './ask';
+export { modelT } from './models';
+export type { ModelKey } from './models';

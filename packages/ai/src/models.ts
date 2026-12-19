@@ -3,11 +3,13 @@ import type { LlmInference } from '@mediapipe/tasks-genai';
 import wasmLoaderPath from '@mediapipe/tasks-genai/genai_wasm_internal.js?url';
 import wasmBinaryPath from '@mediapipe/tasks-genai/genai_wasm_internal.wasm?url';
 
-export type ModelId = 'lite' | 'full';
+/** full: Gemma 4 E2B; lite: Gemma 3 1B; mini: Gemma 3 270M, for phones with 2 to 5 GB RAM. Mini runs as the Lite tier. */
+export type ModelId = 'mini' | 'lite' | 'full';
 
 // Unmodified litert-community web builds, re-hosted with their licences in the
 // team's public repo. The playground can override these per phone.
 export const MODEL_URLS: Record<ModelId, string> = {
+  mini: 'https://huggingface.co/sarvan-2187/airlab-models/resolve/main/gemma3-270m-it-q8-web.task',
   lite: 'https://huggingface.co/sarvan-2187/airlab-models/resolve/main/gemma3-1b-it-int4-web.task',
   full: 'https://huggingface.co/sarvan-2187/airlab-models/resolve/main/gemma-4-E2B-it-web.task',
 };

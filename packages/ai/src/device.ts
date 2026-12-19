@@ -23,14 +23,17 @@ export type Suggestion = {
   reason: string;
 };
 
-export const MODEL_SIZE_MB: Record<ModelId, number> = { lite: 700, full: 2000 };
+export const MODEL_SIZE_MB: Record<ModelId, number> = { mini: 280, lite: 700, full: 2000 };
 
 // Thresholds. Full needs a phone that reports the most memory a browser shows
 // and a flagship-class CPU; Lite needs a mid-range phone.
 const FULL_MIN_RAM_GB = 8;
 const FULL_MIN_CORES = 8;
 const FULL_MIN_BUFFER_BYTES = 1024 ** 3; // 1 GB: Gemma 4 E2B's largest tensors need big buffers
-const LITE_MIN_RAM_GB = 4;
+/** Under this the 1B model crowds the phone's memory; Mini (270M) is offered instead. */
+const LITE_MIN_RAM_GB = 6;
+/** Under this no model is offered at all. */
+const MINI_MIN_RAM_GB = 2;
 
 type GpuAdapter = {
   info?: { vendor?: string; architecture?: string };
@@ -54,8 +57,11 @@ export async function describeDevice(): Promise<DeviceInfo> {
 /** The model to offer on this phone. Pure, so it is easy to test and to reason about. */
 export function suggestModel(d: DeviceInfo): Suggestion {
   if (!d.webgpu) return { model: 'none', reason: 'no WebGPU, so no on-phone model can run' };
+  if (d.ramGb !== null && d.ramGb < MINI_MIN_RAM_GB) {
+    return { model: 'none', reason: `${d.ramGb} GB RAM is under ${MINI_MIN_RAM_GB} GB` };
+  }
   if (d.ramGb !== null && d.ramGb < LITE_MIN_RAM_GB) {
-    return { model: 'none', reason: `${d.ramGb} GB RAM is under ${LITE_MIN_RAM_GB} GB` };
+    return { model: 'mini', reason: `${d.ramGb} GB RAM: the smallest model fits best` };
   }
   const bigRam = d.ramGb !== null && d.ramGb >= FULL_MIN_RAM_GB;
   const bigCpu = d.cores !== null && d.cores >= FULL_MIN_CORES;

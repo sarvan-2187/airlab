@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { t } from '@airlab/content';
+import { modelT, t } from '@airlab/content';
 import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
 import type { DeviceInfo } from '@airlab/ai';
 import type { Lang, StringKey, TierReport } from '@airlab/contracts';
@@ -92,7 +92,7 @@ function YourPhone({ lang }: { lang: Lang }) {
           </tr>
           <tr>
             <th scope="row">{t('device.suggested', lang)}</th>
-            <td>{t(MODEL_LABEL[suggestion.model], lang)}</td>
+            <td>{suggestion.model === 'mini' ? modelT('mini.label') : t(MODEL_LABEL[suggestion.model], lang)}</td>
           </tr>
         </tbody>
       </table>

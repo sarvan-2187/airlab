@@ -84,6 +84,12 @@ describe('createExplainer', () => {
     expect((await createExplainer('lite', async () => null)).tier).toBe('basic');
   });
 
+  it('Lite uses Mini (270M) when only Mini is on the phone, still as the Lite tier', async () => {
+    const ready = vi.fn(async (id: string) => (id === 'mini' ? reply('x') : null));
+    expect((await createExplainer('lite', ready)).tier).toBe('lite');
+    expect(ready.mock.calls.map((c) => c[0])).toEqual(['lite', 'mini']);
+  });
+
   it('Full drops to Lite, then Basic', async () => {
     expect((await createExplainer('full', async (id) => (id === 'lite' ? reply('x') : null))).tier).toBe('lite');
     expect((await createExplainer('full', async () => null)).tier).toBe('basic');

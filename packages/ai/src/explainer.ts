@@ -129,10 +129,10 @@ export function resetExplainers(): void {
  * which one the student actually gets.
  */
 export async function createExplainer(tier: AiTier, ready = generatorIfReady): Promise<Explainer> {
-  const order: ModelId[] = tier === 'full' ? ['full', 'lite'] : tier === 'lite' ? ['lite'] : [];
+  const order: ModelId[] = tier === 'full' ? ['full', 'lite', 'mini'] : tier === 'lite' ? ['lite', 'mini'] : [];
   for (const id of order) {
     const generate = await ready(id);
-    if (generate) return modelExplainer(id, generate);
+    if (generate) return modelExplainer(id === 'full' ? 'full' : 'lite', generate);
   }
   return basicExplainer;
 }

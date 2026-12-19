@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t } from '@airlab/content';
+import { modelT, t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
 import { checkOffer, decline, downloadState, onDownloadState, startDownload } from '../state/aiDownload';
 import { Notice } from './Notice';
@@ -31,13 +31,17 @@ export function AiDownload({ lang, enabled }: { lang: Lang; enabled: boolean }) 
           <p>
             {s.kind === 'failed'
               ? t('ai.download.failed', lang)
-              : t(s.model === 'full' ? 'ai.download.bodyFull' : 'ai.download.body', lang)}
+              : s.model === 'mini'
+                ? modelT('mini.body')
+                : t(s.model === 'full' ? 'ai.download.bodyFull' : 'ai.download.body', lang)}
           </p>
           <div className="actions-row">
             <button type="button" className="btn btn-primary" onClick={() => startDownload(s.model)}>
               {s.kind === 'failed'
                 ? t('common.retry', lang)
-                : t(s.model === 'full' ? 'ai.download.yesFull' : 'ai.download.yes', lang)}
+                : s.model === 'mini'
+                  ? modelT('mini.yes')
+                  : t(s.model === 'full' ? 'ai.download.yesFull' : 'ai.download.yes', lang)}
             </button>
             <button type="button" className="btn btn-secondary" onClick={decline}>
               {t('ai.download.no', lang)}

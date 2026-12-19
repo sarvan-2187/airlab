@@ -1,5 +1,6 @@
 import type { TierReport } from '@airlab/contracts';
 import { isCached, loadLlm, measureSpeed, modelUrl } from './models';
+import type { ModelId } from './models';
 
 // navigator.gpu and navigator.deviceMemory are not in TypeScript's DOM lib yet.
 type GpuNavigator = Navigator & {
@@ -50,8 +51,8 @@ async function probe(): Promise<TierReport> {
   // No download here: a model is fetched only after the student's yes
   // (CONTEXT.md section 9). Full is used only if it is on the phone and passes
   // the same speed test (plan.md B3.3); otherwise Lite, if it is there.
-  const [full, lite] = await Promise.all([cached('full'), cached('lite')]);
-  if (!full && !lite) return { tier: 'basic', reason: NO_MODEL_DOWNLOADED };
+  const [full, lite, mini] = await Promise.all([cached('full'), cached('lite'), cached('mini')]);
+  if (!full && !lite && !mini) return { tier: 'basic', reason: NO_MODEL_DOWNLOADED };
   const memory = nav.deviceMemory ? `${nav.deviceMemory} GB` : 'memory unknown';
   let fullReason = '';
   if (full) {
@@ -59,14 +60,22 @@ async function probe(): Promise<TierReport> {
     if (report.tier === 'full') return report;
     fullReason = `Full: ${report.reason}; `;
   }
-  if (!lite) return { tier: 'basic', reason: `${fullReason}Lite not downloaded` };
-  const report = await speedTest('lite', memory);
-  return { ...report, reason: fullReason + report.reason };
+  let liteReason = '';
+  if (lite) {
+    const report = await speedTest('lite', memory);
+    if (report.tier === 'lite') return { ...report, reason: fullReason + report.reason };
+    liteReason = `Lite: ${report.reason}; `;
+  }
+  // Mini is the smallest model; it counts as the Lite tier (the tiers are in packages/contracts).
+  if (!mini) return { tier: 'basic', reason: `${fullReason}${liteReason}${lite ? 'Mini' : 'Lite'} not downloaded` };
+  const report = await speedTest('mini', memory);
+  return { ...report, reason: `${fullReason}${liteReason}Mini: ${report.reason}` };
 }
 
 /** Loads one model and times about 30 tokens. Its tier if fast enough, else Basic. */
-async function speedTest(id: 'lite' | 'full', memory: string): Promise<TierReport> {
-  const name = id === 'full' ? 'Full' : 'Lite';
+async function speedTest(id: ModelId, memory: string): Promise<TierReport> {
+  const name = id === 'full' ? 'Full' : id === 'lite' ? 'Lite' : 'Mini';
+  const tier = id === 'full' ? 'full' : 'lite';
   let llm;
   try {
     llm = await loadLlm(modelUrl(id));
@@ -77,7 +86,7 @@ async function speedTest(id: 'lite' | 'full', memory: string): Promise<TierRepor
     const { tokensPerSec } = await measureSpeed(llm, SPEED_PROMPT);
     const rounded = Math.round(tokensPerSec * 10) / 10;
     return tokensPerSec >= MIN_TOKENS_PER_SEC
-      ? { tier: id, reason: `speed test ${rounded} tok/s, ${memory}`, tokensPerSec: rounded }
+      ? { tier, reason: `speed test ${rounded} tok/s, ${memory}`, tokensPerSec: rounded }
       : { tier: 'basic', reason: `speed test ${rounded} tok/s, below ${MIN_TOKENS_PER_SEC}`, tokensPerSec: rounded };
   } catch (e) {
     return { tier: 'basic', reason: `speed test failed: ${(e as Error).message}` };
@@ -86,7 +95,7 @@ async function speedTest(id: 'lite' | 'full', memory: string): Promise<TierRepor
   }
 }
 
-async function cached(id: 'lite' | 'full'): Promise<boolean> {
+async function cached(id: ModelId): Promise<boolean> {
   try {
     return await isCached(modelUrl(id));
   } catch {

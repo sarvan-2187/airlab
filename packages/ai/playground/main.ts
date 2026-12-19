@@ -8,7 +8,7 @@ import { listVoices, pickVoice, VOICE_LANG } from '../src/speech';
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const out = $<HTMLPreElement>('#out');
 const status = $<HTMLParagraphElement>('#status');
-const NAMES: Record<ModelId, string> = { lite: 'Gemma 3 1B', full: 'Gemma 4 E2B' };
+const NAMES: Record<ModelId, string> = { mini: 'Gemma 3 270M', lite: 'Gemma 3 1B', full: 'Gemma 4 E2B' };
 const LANG_NAMES: Record<Lang, string> = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada' };
 // Dev test lines only, not app copy (that lives in packages/content).
 const SAY: Record<Lang, string> = {
@@ -61,7 +61,7 @@ $('#tier-clear').addEventListener('click', () => {
   log('Saved tier forgotten.');
 });
 
-for (const id of ['lite', 'full'] as const) {
+for (const id of ['mini', 'lite', 'full'] as const) {
   const input = $<HTMLInputElement>(`#url-${id}`);
   input.value = modelUrl(id);
   input.addEventListener('change', () => setModelUrl(id, input.value.trim()));
