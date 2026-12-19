@@ -6,6 +6,7 @@ import type { GaugeSample, SpindlePosition } from '@airlab/physics/experiments/s
 import { ExpScreen } from '../../components/exp/ExpScreen';
 import { initialView, onThimble, panel, turn } from './gaugeView';
 import type { Point, View } from './gaugeView';
+import { useGaugeFeedback } from './haptics';
 import { renderGauge } from './renderGauge';
 import './gauge3d.css';
 
@@ -52,7 +53,13 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
   const [view, setView] = useState(initialView);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<Gesture | null>(null);
-  const step = (steps: number) => setPosition(screwPosition(s.sample, steps));
+  const feedback = useGaugeFeedback();
+  function step(steps: number) {
+    const next = screwPosition(s.sample, steps);
+    if (next.steps === s.steps) return;
+    feedback.motion?.(s.steps, next.steps, s.minDiv, s.maxDiv, s.divisions);
+    setPosition(next);
+  }
   const select = (sample: GaugeSample) => setPosition(screwPosition(sample, 0));
   const label = !s.contact ? 'modelGap' : s.sample === 'wire' ? 'objectWire' : s.sample === 'sheet' ? 'objectSheet' : 'modelZeroed';
   const reading = mm(s.gapMm, s.digits);
@@ -77,7 +84,7 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
         dock={<button className="btn btn-primary" onClick={() => step(s.contact ? s.maxDiv : s.minDiv)}>
           {t(s.contact ? 'modelOpen' : 'modelClose')}
         </button>}>
-        <section className="scard">
+        <section className="scard" data-contact={s.contact}>
           <div className="seg" role="group" aria-label={t('objectLabel')}>
             {(['empty','wire','sheet'] as const).map(sample => (
               <button key={sample} aria-pressed={s.sample === sample} onClick={() => select(sample)}>{t(samples[sample])}</button>
@@ -129,6 +136,7 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
             <p className="text-muted">{t('modelEquation')}</p>
             <strong className="num">{mm(s.psrMm,1)} + {s.csrDiv} × {mm(s.lcMm,s.digits)} = {reading}</strong>
           </div>
+          {feedback.control}
         </section>
       </ExpScreen>
     </div>

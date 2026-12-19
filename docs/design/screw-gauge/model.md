@@ -11,6 +11,12 @@ The model is on `exp/screw-gauge-3d`, based on the screw gauge work through `c95
 
 The canvas projects the frame, anvil, spindle, sleeve, thimble and ratchet on the device. The rotating scale, its close-up and the calculation use the same physics position. The view is bounded so the scale stays in sight. The instrument is enlarged for the phone. The model uses fixed samples and does not save a run. The existing practice mode handles random wires, signed errors and marked answers.
 
+## Instrument feedback
+
+The 3D thimble and drawn practice gauge request light ticks as the spindle moves. Complete turns and full opening get a stronger pulse. Contact gives two short ratchet taps. Rapid dragging is rate limited. The ratchet stops buzzing when held against the sample. Turning the view is silent.
+
+The [Vibration switch](haptics.png) is available when the browser offers vibration. It shares an on-device preference with the calipers, initially following the swing vibration setting and starting off for reduced motion. The contact indicator works without the motor. With haptics, 891 tests pass. Four new tests cover the feedback timing and pulse choices. The browser test checks the requested patterns and mute across views. Verify strength and Android app support on a real device.
+
 ## Integration checks
 
 - The model has its own component and CSS. The entry button opens it without clearing a half-filled table. No new dependencies or external assets.

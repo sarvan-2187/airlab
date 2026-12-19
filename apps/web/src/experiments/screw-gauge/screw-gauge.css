@@ -17,3 +17,4 @@
 .sg-marks li { display: flex; justify-content: space-between; gap: 12px; }
 .sg-ok { color: var(--accent-ink); font-weight: 600; }
 .sg-bad { color: var(--ink); font-weight: 600; text-decoration: underline wavy; }
+.sg-hint[data-contact="true"] { color: var(--ok); }

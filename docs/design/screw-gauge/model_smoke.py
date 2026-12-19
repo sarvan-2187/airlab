@@ -50,19 +50,27 @@ def inspect(page, theme):
     assert result.inner_text() == '0.82 mm'
     page.get_by_label('Reset view', exact=True).click()
     assert canvas.evaluate(pixels) == before
+    assert page.evaluate('window.pulses') == []
     drag(page, canvas, .70, .25, 0, -90)
     assert float(canvas.get_attribute('aria-valuenow')) > 100
     canvas.press('Home')
     canvas.press('ArrowDown')
     assert result.inner_text() == '0.82 mm'
+    assert page.evaluate('window.pulses.at(-1)') == [14, 36, 22]
+    page.wait_for_timeout(160)
     canvas.press('ArrowUp')
+    assert page.evaluate('window.pulses.at(-1)') == 8
     assert result.inner_text() == '0.83 mm'
     page.get_by_text('Use the ratchet', exact=True).click()
     assert result.inner_text() == '0.82 mm'
+    assert page.evaluate('window.pulses.at(-1)') == [14, 36, 22]
     page.get_by_text('Sheet', exact=True).click()
     assert result.inner_text() == '0.28 mm'
     if '--screenshots' in sys.argv and theme == 'dark':
         page.screenshot(path=Path(__file__).with_name('sheet-dark.png'))
+    switch = page.get_by_role('switch', name='Vibration')
+    switch.uncheck()
+    page.evaluate('window.pulses = []')
     page.get_by_text('Open the screw', exact=True).click()
     assert result.inner_text() == '2.50 mm'
     page.get_by_text('Use the ratchet', exact=True).click()
@@ -74,9 +82,14 @@ def inspect(page, theme):
     page.locator('.topbar button').click()
     assert pitch.input_value() == '0.5'
     page.get_by_text('Practise on a drawn screw gauge', exact=True).click()
+    assert not switch.is_checked()
+    assert page.evaluate('window.pulses') == []
+    switch.check()
+    assert page.evaluate('window.pulses') == [12]
     drawing = page.locator('.sg-figure svg[role=slider]')
     for _ in range(3):
         drawing.press('PageDown')
+    assert page.evaluate('window.pulses.at(-1)') == [14, 36, 22]
     gap = int(drawing.get_attribute('aria-valuenow'))
     # Infer the zero offset from the closed sleeve and the distance between
     # two consecutive whole-millimetre marks, independent of the app's state.
@@ -87,7 +100,7 @@ def inspect(page, theme):
     zero = round(100 * (x - x0) / (x1 - x0))
     psr, csr = divmod(gap + zero, 50)
     for i, value in enumerate([zero/100, psr/2, csr, gap/100]):
-        page.locator('input').nth(i).fill(str(value))
+        page.locator('.obs5 input').nth(i).fill(str(value))
     page.get_by_text('Check my answer', exact=True).click()
     assert page.locator('.sg-ok').count() == 4
     page.get_by_text('Check my readings', exact=True).first.click()
@@ -115,6 +128,12 @@ if __name__ == '__main__':
             page = browser.new_page(ignore_https_errors=True, color_scheme=theme,
                                     viewport={'width': 320 if '--offline' in sys.argv else 390, 'height': 930})
             page.set_default_timeout(5000)
+            # Capture vibration requests, independent of the test computer's hardware.
+            page.add_init_script("""window.pulses = [];
+                Object.defineProperty(navigator, 'vibrate', {value: pattern => {
+                    window.pulses.push(pattern);
+                    return true;
+                }});""")
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)

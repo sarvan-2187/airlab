@@ -21,3 +21,9 @@
   .sg-preview .scard { padding-inline: 10px; }
   .sg-preview .seg button { font-size: 13px; }
 }
+
+.sg-preview [data-contact="true"] .sg-result strong { color: var(--ok); }
+.sg-preview [data-contact="true"] .sg-scale { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-preview .sg-scale { transition: border-color .14s, box-shadow .14s; }
+}

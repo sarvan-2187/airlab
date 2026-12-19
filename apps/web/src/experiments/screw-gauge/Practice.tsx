@@ -13,6 +13,7 @@ import type { TrialCheck } from '@airlab/physics/experiments/screw-gauge';
 import { ReadingsTable } from '../../components/exp/ReadingsTable';
 import { parseReading } from '../../components/exp/readings';
 import type { ReadingColumn } from '../../components/exp/readings';
+import { useGaugeFeedback } from './haptics';
 import './screw-gauge.css';
 
 export const PITCH_MM = 0.5;
@@ -124,7 +125,13 @@ export function Practice({ lang, onMistake }: { lang: Lang; onMistake?(id: strin
   const [check, setCheck] = useState<TrialCheck | null>(null);
   const drag = useRef<{ x: number; start: number } | null>(null);
 
-  const turn = (to: number) => setOpenDiv(Math.max(round.wireDiv, Math.min(MAX_OPEN_DIV, Math.round(to))));
+  const feedback = useGaugeFeedback();
+  const contact = openDiv === round.wireDiv;
+  function turn(to: number) {
+    const next = Math.max(round.wireDiv, Math.min(MAX_OPEN_DIV, Math.round(to)));
+    feedback.motion?.(openDiv, next, round.wireDiv, MAX_OPEN_DIV, DIVISIONS);
+    setOpenDiv(next);
+  }
   const shown = shownReading(openDiv, round.zeroDiv);
   const closed = shownReading(0, round.zeroDiv);
   const edge = X0 + shown.shownDiv * LC_MM * PX_PER_MM;
@@ -196,21 +203,24 @@ export function Practice({ lang, onMistake }: { lang: Lang; onMistake?(id: strin
       </section>
       <section className="scard">
         <h2 className="card-title">{say('practiseTitle')}</h2>
-        <p className="text-muted">{say('practiseHint')}</p>
+        <p className="text-muted sg-hint" aria-live="polite" data-contact={contact}>
+          {say(contact ? 'wireContact' : 'practiseHint')}
+        </p>
         <figure className="sg-figure">
           <GaugeSvg shownDiv={shown.shownDiv} openDiv={openDiv} wireDiv={round.wireDiv} viewBox="10 50 340 140" label={say('practiseTitle')} interactive={interactive} />
         </figure>
         <div className="sg-turns">
-          <button type="button" className="btn btn-secondary" aria-label={say('turnLeft')} onClick={() => turn(openDiv - 1)}>
+          <button type="button" className="btn btn-secondary" aria-label={say('turnRight')} onClick={() => turn(openDiv - 1)}>
             −
           </button>
-          <button type="button" className="btn btn-secondary" aria-label={say('turnRight')} onClick={() => turn(openDiv + 1)}>
+          <button type="button" className="btn btn-secondary" aria-label={say('turnLeft')} onClick={() => turn(openDiv + 1)}>
             +
           </button>
         </div>
         <figure className="sg-figure">
           <GaugeSvg shownDiv={shown.shownDiv} openDiv={openDiv} wireDiv={round.wireDiv} viewBox={`${edge - 40} ${REF_Y - 40} 100 80`} label={say('magnifier')} />
         </figure>
+        {feedback.control}
       </section>
       <section className="scard">
         <ReadingsTable
