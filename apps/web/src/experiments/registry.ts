@@ -9,6 +9,11 @@ const found = import.meta.glob<{ def: ExperimentDef }>('./*/def.ts', { eager: tr
 const DEFS = new Map<ExperimentId, ExperimentDef>();
 for (const mod of Object.values(found)) DEFS.set(mod.def.id, mod.def);
 
+/** Every registered experiment, in no set order. */
+export function allDefs(): ExperimentDef[] {
+  return [...DEFS.values()];
+}
+
 export function find(id: ExperimentId): ExperimentDef | undefined {
   return DEFS.get(id);
 }

@@ -8,9 +8,11 @@ type Step = { label: string; line: string };
 
 type Props = {
   lang: Lang;
-  /** The run's own frames and pivot: the first scene replays them. */
-  samples: Sample[];
-  pivot: { x: number; y: number };
+  /** The run's own frames and pivot: the first scene replays them. Without them (mic or typed experiments) the reel opens on the first step. */
+  samples?: Sample[];
+  pivot?: { x: number; y: number };
+  /** One professor pose (1 to 8) per step; default: the pendulum's order. */
+  poses?: number[];
   steps: Step[];
   /** What the phone says for each step, in the student's language, same order as steps. */
   narration: string[];
@@ -30,7 +32,7 @@ type Scene = { kind: 'swing' } | { kind: 'step'; i: number } | { kind: 'meaning'
  * step (the gap from 9.78) points again rather than repeat the pose before it.
  */
 const STEP_POSES = [2, 3, 4, 5, 6, 7, 3];
-const poseFor = (s: Scene) => (s.kind === 'swing' ? 1 : s.kind === 'meaning' ? 8 : (STEP_POSES[s.i] ?? 7));
+const poseFor = (s: Scene, poses?: number[]) => (s.kind === 'swing' ? 1 : s.kind === 'meaning' ? 8 : (poses?.[s.i] ?? STEP_POSES[s.i] ?? 7));
 const artBase = (lang: Lang) => `${import.meta.env.BASE_URL}professors/${lang}/`;
 
 /** A rough length for a spoken line, only for the story bar's fill. */
@@ -42,10 +44,12 @@ const estimateMs = (text: string) => 1500 + text.length * 70;
  * language, with the line as a subtitle. Tap the left or right of the frame
  * to go back or on, the middle to pause. Every number comes from the run.
  */
-export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, onClose }: Props) {
+export function PlayWorking({ lang, samples, pivot, poses, steps, narration, meaning, onClose }: Props) {
+  const replay = samples && pivot ? { samples, pivot } : null;
+  const hasReplay = replay !== null;
   const scenes = useMemo<Scene[]>(
-    () => [{ kind: 'swing' }, ...steps.map((_, i) => ({ kind: 'step' as const, i })), ...(meaning ? [{ kind: 'meaning' as const }] : [])],
-    [steps, meaning],
+    () => [...(hasReplay ? [{ kind: 'swing' as const }] : []), ...steps.map((_, i) => ({ kind: 'step' as const, i })), ...(meaning ? [{ kind: 'meaning' as const }] : [])],
+    [steps, meaning, hasReplay],
   );
   const [at, setAt] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -145,7 +149,7 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
           {scene.kind === 'swing' && (
             <div className="reel-scene">
               <p className="reel-kicker">{t('play.swing')}</p>
-              <Replay samples={samples} pivot={pivot} paused={paused} />
+              {replay && <Replay samples={replay.samples} pivot={replay.pivot} paused={paused} />}
             </div>
           )}
           {scene.kind === 'step' && (
@@ -170,9 +174,9 @@ export function PlayWorking({ lang, samples, pivot, steps, narration, meaning, o
             <div className="reel-prof-slot" aria-hidden="true">
               <span className="reel-prof-name">{professorName(lang)}</span>
               <img
-                key={poseFor(scene)}
+                key={poseFor(scene, poses)}
                 className={`reel-prof${scene.kind === 'meaning' ? ' is-seated' : ''}${talking && !paused ? ' is-talking' : ''}`}
-                src={`${artBase(lang)}pose-${poseFor(scene)}.webp`}
+                src={`${artBase(lang)}pose-${poseFor(scene, poses)}.webp`}
                 alt=""
                 onError={() => setArt(false)}
               />

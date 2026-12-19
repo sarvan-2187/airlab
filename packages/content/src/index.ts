@@ -28,5 +28,5 @@ export { spokenFeedback } from './feedback';
 export { coachLine } from './coach';
 export { springExplanation, springRecordT, springT, springVivaFor } from './spring';
 export type { SpringFigures, SpringKey, SpringVivaKey } from './spring';
-export { experimentLine, experimentTitle, labT } from './lab';
-export type { LabKey } from './lab';
+export { experimentLine, experimentTitle, labT, recordHeading } from './lab';
+export type { LabKey, RecordHeading } from './lab';

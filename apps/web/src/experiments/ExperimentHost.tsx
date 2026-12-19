@@ -1,22 +1,16 @@
-import { Component, Suspense, lazy } from 'react';
+import { Component, Suspense, createElement, lazy } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { labT } from '@airlab/content';
 import type { ExperimentId, ExpRun, Lang } from '@airlab/contracts';
-import { find } from './registry';
+import { allDefs } from './registry';
 import type { ExperimentAppProps } from './types';
 
-// One lazy component per experiment, made once, so React keeps its state between renders.
-const cache = new Map<ExperimentId, ComponentType<ExperimentAppProps>>();
-function lazyApp(id: ExperimentId): ComponentType<ExperimentAppProps> | null {
-  const def = find(id);
-  if (!def?.load) return null;
-  let app = cache.get(id);
-  if (!app) {
-    const load = def.load;
-    app = lazy(() => load().then((m) => ({ default: m.App })));
-    cache.set(id, app);
-  }
-  return app;
+// One lazy component per experiment, made once at start (nothing loads until
+// it renders), so React keeps its state between renders.
+const APPS = new Map<ExperimentId, ComponentType<ExperimentAppProps>>();
+for (const def of allDefs()) {
+  const load = def.load;
+  if (load) APPS.set(def.id, lazy(() => load().then((m) => ({ default: m.App }))));
 }
 
 function Problem({ text, onExit }: { text: string; onExit(): void }) {
@@ -44,13 +38,18 @@ type Props = { id: ExperimentId; lang: Lang; dev: boolean; saved?: ExpRun; onExi
 
 /** Opens a registered experiment's own screens, loaded in its own chunk. */
 export function ExperimentHost({ id, lang, dev, saved, onExit, onSettings }: Props) {
-  const App = lazyApp(id);
-  if (!App) return <Problem text={labT('lab.loadError')} onExit={onExit} />;
+  if (!APPS.has(id)) return <Problem text={labT('lab.loadError')} onExit={onExit} />;
   return (
     <Guard onExit={onExit}>
       <Suspense fallback={<main className="lab exp-problem" aria-busy="true"><p>{labT('lab.loading')}</p></main>}>
-        <App lang={lang} dev={dev} run={saved} onExit={onExit} onSettings={onSettings} />
+        <ExperimentApp id={id} lang={lang} dev={dev} run={saved} onExit={onExit} onSettings={onSettings} />
       </Suspense>
     </Guard>
   );
+}
+
+function ExperimentApp({ id, ...props }: ExperimentAppProps & { id: ExperimentId }) {
+  // createElement, not JSX: the component comes from the start-up map, not from this render.
+  const app = APPS.get(id);
+  return app ? createElement(app, props) : null;
 }

@@ -55,3 +55,18 @@ export function experimentTitle(id: ExperimentId): string {
 export function experimentLine(id: ExperimentId): string {
   return EN[`exp.${id}.line`];
 }
+
+// Record headings the pendulum's record does not have. The record follows the
+// student's language. NEEDS NATIVE REVIEW (hi, te, ta, kn drafted Dec 19).
+const RECORD_HEADINGS = {
+  formula: { en: 'Formula', hi: 'सूत्र', te: 'సూత్రం', ta: 'சூத்திரம்', kn: 'ಸೂತ್ರ' },
+  working: { en: 'Working', hi: 'गणना', te: 'గణన', ta: 'கணக்கீடு', kn: 'ಲೆಕ್ಕಾಚಾರ' },
+  precautions: { en: 'Precautions', hi: 'सावधानियाँ', te: 'జాగ్రత్తలు', ta: 'முன்னெச்சரிக்கைகள்', kn: 'ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು' },
+  errors: { en: 'Sources of error', hi: 'त्रुटि के स्रोत', te: 'దోష కారణాలు', ta: 'பிழையின் காரணங்கள்', kn: 'ದೋಷದ ಮೂಲಗಳು' },
+} as const satisfies Record<string, Record<Lang, string>>;
+
+export type RecordHeading = keyof typeof RECORD_HEADINGS;
+
+export function recordHeading(key: RecordHeading, lang: Lang): string {
+  return RECORD_HEADINGS[key][lang];
+}
