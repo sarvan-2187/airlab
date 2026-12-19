@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { springT, t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
-import { DEFAULT_YAW_DEG, MAX_YAW_DEG, SCENE_DARK, SCENE_LIGHT, SPRING_REST_M, drawScene } from '../camera/demo3d';
+import { DEFAULT_YAW_DEG, MAX_YAW_DEG, SCENE_DARK, SCENE_LIGHT, SPRING_REST_M, bobAt, drawScene, massAt } from '../camera/demo3d';
+import type { Vec3 } from '../camera/demo3d';
+
+/** How long the light trail behind the bob lasts. */
+const TRAIL_S = 0.6;
 import { DEMO_SPRING_REST_PX, demoSpringOffsetPx } from '../camera/demoSpring';
 import { demoTheta } from '../camera/demoPendulum';
 
@@ -20,6 +24,7 @@ export function Demo3D({ lang, spring = false }: { lang: Lang; spring?: boolean 
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     let raf = 0;
+    const trail: { p: Vec3; t: number }[] = [];
     const dark = window.matchMedia('(prefers-color-scheme: dark)');
     const frame = () => {
       const theme = document.documentElement.dataset.theme;
@@ -33,7 +38,11 @@ export function Demo3D({ lang, spring = false }: { lang: Lang; spring?: boolean 
       }
       // The flat demo's pixels to metres: its rest stretch is SPRING_REST_M in the room.
       const offsetM = spring ? ((demoSpringOffsetPx() ?? 0) * SPRING_REST_M) / DEMO_SPRING_REST_PX : undefined;
-      drawScene(ctx, w, h, yaw.current, demoTheta() ?? 0, 0.36, pal, offsetM);
+      const theta = demoTheta() ?? 0;
+      const now = performance.now() / 1000;
+      trail.push({ p: offsetM === undefined ? bobAt(theta) : massAt(offsetM), t: now });
+      while (trail.length > 0 && now - trail[0]!.t > TRAIL_S) trail.shift();
+      drawScene(ctx, w, h, yaw.current, theta, 0.36, pal, offsetM, trail.map((q) => q.p));
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

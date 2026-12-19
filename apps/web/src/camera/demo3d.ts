@@ -95,6 +95,36 @@ export const SCENE_LIGHT: ScenePalette = {
   shadow: 0.35,
 };
 
+/**
+ * A glowing streak behind the bob, oldest point first: faint and thin at the tail,
+ * bright at the bob. Points are in the room, so the streak turns with the view.
+ */
+function lightTrail(ctx: CanvasRenderingContext2D, cam: Camera, trail: Vec3[], pal: ScenePalette): void {
+  const pts = trail.map((p) => project(cam, p));
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  if (pal === SCENE_DARK) ctx.globalCompositeOperation = 'lighter';
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    if (!a || !b) continue;
+    const k = i / (pts.length - 1);
+    const w = BOB_RADIUS_M * b.scale * (0.25 + 0.9 * k);
+    // A wide soft pass for the glow, then a thin bright core.
+    ctx.strokeStyle = `rgba(255, 122, 26, ${(0.18 * k).toFixed(3)})`;
+    ctx.lineWidth = w * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255, 196, 140, ${(0.75 * k).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1, w * 0.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** The bar the string hangs from: its underside, front and ends, whichever face the camera. */
 function bar(ctx: CanvasRenderingContext2D, cam: Camera, pal: ScenePalette): void {
   const [under, top, front, end] = pal.bar;
@@ -185,7 +215,7 @@ function coil(ctx: CanvasRenderingContext2D, cam: Camera, mass: Vec3, pal: Scene
  * on screen, so it sits in the clear space between the panels. With
  * `springOffsetM` it draws the demo spring stretched that far below rest instead.
  */
-export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, heightPx: number, yawDeg: number, theta: number, centreYFrac = 0.5, pal: ScenePalette = SCENE_DARK, springOffsetM?: number): void {
+export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, heightPx: number, yawDeg: number, theta: number, centreYFrac = 0.5, pal: ScenePalette = SCENE_DARK, springOffsetM?: number, trail: Vec3[] = []): void {
   const spring = springOffsetM !== undefined;
   const cam = makeCamera(yawDeg, widthPx, heightPx, centreYFrac);
   ctx.fillStyle = pal.room;
@@ -233,6 +263,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, widthPx: number, height
   ctx.beginPath();
   ctx.arc(pp.x, pp.y, Math.max(2.5, pp.scale * 0.008), 0, Math.PI * 2);
   ctx.fill();
+
+  lightTrail(ctx, cam, trail, pal);
 
   // A lit sphere: light from the upper left, a bright spot and a dark rim.
   const r = BOB_RADIUS_M * pb.scale;
