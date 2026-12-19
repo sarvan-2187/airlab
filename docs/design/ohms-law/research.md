@@ -71,7 +71,7 @@ Constantan and manganin are too close to tell apart from ρ. The result must nev
 | Diameter typed 0.5 mm for 0.4 mm | ρ 56% too high | The 25% limit catches it |
 | Diameter 0.01 mm out | ρ 5% out | Say that d matters most |
 
-**The heating rule** as written (upper half R more than 5% above the lower half) would mostly blame heat for reading errors. Suggested: fire only when the rise is larger than the meters could cause. Its message says "R rises with current", and gives heating as the likely cause only for copper or an unknown wire.
+**The heating rule** as written (upper half R more than 5% above the lower half) would mostly blame heat for reading errors. `spec.md` has the limits we settled on after 3000 made-up runs each: the least counts are part of every limit, and a bending line is told apart from a shifted one.
 
 ## Ten common viva questions
 
@@ -98,4 +98,4 @@ Constantan and manganin are too close to tell apart from ρ. The result must nev
 
 ## The readings table
 
-Sarvan's `components/exp/ReadingsTable.tsx` is already on `main`, with units, ranges and an add button. S-2 should use it, not build another. It has no "Next" key between cells, no removal of a chosen row and no undo. Those would be changes to a shared block, so ask Sarvan first.
+Sarvan's `components/exp/ReadingsTable.tsx` has units, ranges and an add button, but no "Next" key between cells, no removal of a chosen row and no undo. Those would be changes to a shared block, so S-2 builds its own table on the same `parseReading` and `completeRows`.
