@@ -65,6 +65,43 @@ describe("Ohm's law words", () => {
     expect(ohmsLawAgent.apparatus('en').some((a) => a.home)).toBe(false); // needs real meters
   });
 
+  describe.each([
+    ['hi', /[\u0900-\u097F]/],
+    ['te', /[\u0C00-\u0C7F]/],
+    ['ta', /[\u0B80-\u0BFF]/],
+    ['kn', /[\u0C80-\u0CFF]/],
+  ] as const)('in %s', (lang, script) => {
+    const others = [/[\u0900-\u0963\u0966-\u097F]/, /[\u0C00-\u0C7F]/, /[\u0B80-\u0BFF]/, /[\u0C80-\u0CFF]/].filter((r) => r.source !== script.source && !(lang === 'hi' && r.source.includes('0900')));
+    const digits = (s: string) => (s.replace(/\{\w+\}/g, '').match(/\d+/g) ?? []).sort();
+
+    it('has every line, in its own script, with the same gaps and numbers', () => {
+      for (const key of OHMS_LAW_LOCAL_KEYS) {
+        const en = ohmsLawT(key, 'en');
+        const text = ohmsLawT(key, lang);
+        clean(text);
+        if (key !== 'w.bookLine') expect(text, key).toMatch(script);
+        others.forEach((o) => expect(text, key).not.toMatch(o));
+        expect(slots(text), key).toEqual(slots(en));
+        expect(digits(text), key).toEqual(digits(en));
+      }
+      // The record splits this on the comma: one item each.
+      expect(ohmsLawT('apparatus', lang).split(', ')).toHaveLength(9);
+    });
+
+    it('has all 15 viva questions with the same right answers and numbers', () => {
+      for (const key of ['none', ...OHMS_LAW_RULES]) {
+        const en = ohmsLawVivaFor(key, 'en');
+        ohmsLawVivaFor(key, lang).forEach((q, i) => {
+          expect(q.correct).toBe(en[i]!.correct);
+          expect(new Set(q.options).size).toBe(3);
+          [q.question, q.reason, ...q.options].forEach(clean);
+          [q.question, q.reason, ...q.options].forEach((s) => expect(s).toMatch(script));
+          expect(digits(q.question + q.reason)).toEqual(digits(en[i]!.question + en[i]!.reason));
+        });
+      }
+    });
+  });
+
   it('gives every line the gaps it needs', () => {
     expect(slots(ohmsLawT('resultGood'))).toEqual(['err', 'perM', 'pow', 'rho']);
   });
