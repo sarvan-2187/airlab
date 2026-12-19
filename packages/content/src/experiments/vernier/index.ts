@@ -15,16 +15,16 @@ const ui = {
   kit: 'What you need', home: 'At home', setup: 'Before you measure',
   intro: 'Close the jaws first and check the zeros. Hold the object gently. Turn it between readings.',
   guide: 'MSR is the last whole millimetre at or before vernier zero. VSC is the number of the matching line.',
-  divisions: 'Vernier divisions', scale: 'One main division is 1 mm.',
-  zeroLabel: 'Signed zero error (mm)', lcLabel: 'Least count (mm)', sign: 'Change sign',
+  divisions: 'Vernier divisions', scale: 'One main division is 1 mm. Choose the number of vernier divisions.',
+  zeroLabel: 'Zero error (± mm)', lcLabel: 'Least count (mm)', sign: 'Change sign', signSymbol: '±', calibration: 'Check the scale', raw: 'Your readings', full: 'All lengths are in mm.', compareLC: 'Check LC against the number of divisions.',
   zeroHint: 'Right of the main zero is positive. Left is negative. Use 0 mm if the zeros match.',
   lcHint: 'Enter a least count above 0 mm and up to 1 mm.',
   invalidZero: 'Use a multiple of the scale’s least count between −1 mm and +1 mm.',
   rangeMsr: 'Use whole mm from 0 to 150.', rangeVsc: 'Use a whole line number from 0 to {max}.',
   badRow: 'Finish each started row. Check whole marks and a positive diameter up to 150 mm.',
-  countHint: 'Take at least 3 readings. For a full record, measure along 6 directions.',
-  compare: 'Check my sums too', compareHint: 'Enter your corrected diameter for each row.',
-  calculated: 'Calculated readings', fromScale: 'Scale marks are yours. Only your sums can be checked here.',
+  countHint: 'Take at least 3 readings. For the full record, take 6 readings in different directions.',
+  compare: 'Check my sums too', compareHint: 'Enter VSC × LC, the observed reading and the corrected diameter. Scroll across to see all columns.',
+  calculated: 'Calculated readings', fromScale: 'Check the scale marks on your calipers. AirLab checked the arithmetic.',
   checking: 'Your steps', right: 'Correct', wrong: 'Check', expected: 'Expected', entered: 'Your answer',
   savedError: 'Storage is full or unavailable. Keep this result open to copy it.',
   checkAgain: 'Check the marked step', retry: 'Try again', next: 'New object', close: 'Close jaws',
@@ -39,9 +39,9 @@ const ui = {
   'zero_error_sign.title': 'Sign of the zero error', 'lc_wrong.title': 'Least count',
   'msr_misread.title': 'Main scale mark', 'vsc_misread.title': 'Matching line',
   'no_zero_correction.title': 'Missing zero correction', 'too_few_trials.title': 'Too few readings',
-  'working.mean': 'Mean diameter', 'working.error': 'Uncertainty', 'working.lc': 'Least count',
-  'working.zero': 'Zero error', 'working.msr': 'Main scale', 'working.vsc': 'Vernier scale',
-  'working.correction': 'Zero correction', 'working.result': 'Mean diameter',
+
+
+
 };
 
 const local = {

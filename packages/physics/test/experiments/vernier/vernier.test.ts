@@ -70,3 +70,23 @@ describe('direct vernier', () => {
     expect(r.mistakes[0]).toEqual({ id: 'zero_error_sign', severity: 'strong', value: -0.2 });
   });
 });
+
+describe('manual entry', () => {
+  it('checks calibration and complete scale divisions before accepting a row', async () => {
+    const { validZero, validMarks } = await import('../../../src/experiments/vernier');
+    expect(validZero(-0.3, 0.1)).toBe(true);
+    expect(validZero(0.23, 0.1)).toBe(false);
+    expect(validMarks(8, 9, 10, 0)).toBe(true);
+    expect(validMarks(8, 10, 10, 0)).toBe(false);
+    expect(validMarks(8, 2.5, 10, 0)).toBe(false);
+    expect(validMarks(8.3, 2, 10, 0)).toBe(false);
+    expect(validMarks(0, 1, 10, 0.2)).toBe(false);
+    expect(validMarks(150, 1, 10, 0)).toBe(false);
+  });
+  it('checks optional sums separately from the real scale marks', () => {
+    const r = analyseVernier([row({ vernierMm: 0.4, observedMm: 13.4, correctedMm: 13.2 }), ...three], 0.2, 0.1);
+    expect(r.rows[0]?.checks).toEqual({ vernierMm: true, observedMm: false, correctedMm: false });
+    expect(r.hasMismatch).toBe(true);
+    expect(r.mistakes).toEqual([]);
+  });
+});

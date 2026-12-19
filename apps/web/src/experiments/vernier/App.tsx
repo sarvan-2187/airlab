@@ -1,18 +1,11 @@
-// vernier: Setup → Capture → Result → Viva → Record, built from the shared
-// blocks. The capture here is a readings table; a camera or microphone
-// experiment swaps it for src/sensors (cameraFrames, audioInput, tapPoints).
 import { useCallback, useState } from 'react';
 import { experimentTitle, labT, t } from '@airlab/content';
-import { vernierT, vernierVivaFor } from '@airlab/content/experiments/vernier';
-import type { VernierKey } from '@airlab/content/experiments/vernier';
-import type { ExpRun } from '@airlab/contracts';
+import { vernierAgent, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
+import type { ExpRun, Lang } from '@airlab/contracts';
 import { analyseVernier } from '@airlab/physics/experiments/vernier';
-import type { VernierResult } from '@airlab/physics/experiments/vernier';
+import type { Entry, VernierResult } from '@airlab/physics/experiments/vernier';
 import { ExpScreen } from '../../components/exp/ExpScreen';
 import { MistakeCard } from '../../components/exp/MistakeCard';
-import { ReadingsTable } from '../../components/exp/ReadingsTable';
-import { completeRows } from '../../components/exp/readings';
-import type { ReadingColumn } from '../../components/exp/readings';
 import { RecordPage } from '../../components/exp/RecordPage';
 import { ResultHero } from '../../components/exp/ResultHero';
 import { VivaRunner } from '../../components/exp/VivaRunner';
@@ -20,135 +13,135 @@ import { WorkingSteps } from '../../components/exp/WorkingSteps';
 import type { Step } from '../../components/StepStrip';
 import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
 import type { ExperimentAppProps } from '../types';
+import { Observations, Readings } from './Readings';
+import { board, fields, figure, fixed, headline, mm, signed } from './format';
 import { demoReadings } from './demo';
+import './vernier.css';
 
-type Screen = 'setup' | 'result' | 'viva' | 'record';
-type Saved = { id: string; result: VernierResult; demo: boolean; interpretation: string };
+type Screen = Step | 'setup' | 'manual';
+type Saved = ExpRun<VernierResult>;
 
-const COLUMNS: ReadingColumn[] = [{ key: 'x', label: vernierT('inputLabel'), unit: vernierT('inputUnit'), min: 0, max: 1000 }];
-
-export function App({ lang, run, onExit }: ExperimentAppProps) {
-  const say = (key: VernierKey) => vernierT(key, lang);
-  const [screen, setScreen] = useState<Screen>(run ? 'result' : 'setup');
-  const [rows, setRows] = useState<Record<string, string>[]>([{}, {}, {}]);
-  const [saved, setSaved] = useState<Saved | null>(
-    run ? { id: run.id, result: run.result as VernierResult, demo: run.demo, interpretation: run.interpretation } : null,
+function Checks({ result }: { result: VernierResult }) {
+  return (
+    <section className="scard">
+      <h2 className="card-title">{say('checking')}</h2>
+      {result.rows.map((row, i) => (Object.keys(fields) as (keyof Entry)[]).map(key => {
+        const ok = row.checks[key];
+        if (ok === undefined || (key === 'lcMm' && i > 0)) return null;
+        const unit = key === 'vsc' ? '' : say('unit');
+        const digits = key === 'vsc' || key === 'msrMm' ? 0 : result.digits;
+        return (
+          <div key={key} className={ok ? 'v-check' : 'v-check is-off'}>
+            <span>{key !== 'lcMm' && `${i + 1}. `}{say(fields[key])}</span>
+            <b>{say(ok ? 'right' : 'wrong')} · {row.student[key]} {unit}</b>
+            {!ok && <small>{say('expected')} {fixed(row[key], digits)} {unit}</small>}
+          </div>
+        );
+      }))}
+    </section>
   );
+}
 
-  async function analyse(demo: boolean, input = rows) {
-    const values = completeRows(COLUMNS, input).map((r) => r.x ?? 0);
-    const result = analyseVernier(values.map(msrMm => ({ msrMm, vsc: 0 })), 0, 0.1);
-    const entry: ExpRun<VernierResult> = {
-      id: crypto.randomUUID(),
-      experiment: 'vernier',
-      savedAt: new Date().toISOString(),
-      demo,
-      lang,
-      headline: `${result.meanMm.toFixed(2)} ${say('unit')}`,
-      mainMistake: result.mistakes[0]?.id,
-      inputs: { readings: values.join(' ') },
-      result,
-      interpretation: '',
+export function App(props: ExperimentAppProps) {
+  return <div className="vernier"><Experiment {...props} /></div>;
+}
+
+function Experiment({ lang, run, onExit }: ExperimentAppProps) {
+  const prior = run as Saved | undefined;
+  const [saved, setSaved] = useState(prior?.result.rows?.length ? prior : undefined);
+  const [screen, setScreen] = useState<Screen>(saved ? 'result' : 'setup');
+  const [storageError, setStorageError] = useState(false);
+  const main = saved?.result.mistakes[0];
+  const questionsFor = useCallback((language: Lang) => vernierVivaFor(main?.id ?? 'none', language), [main?.id]);
+  function open(next: Screen) {
+    setScreen(next);
+    window.scrollTo(0, 0);
+  }
+  function finish(result: VernierResult, demo = false) {
+    const entry: Saved = {
+      id: crypto.randomUUID(), experiment: 'vernier', savedAt: new Date().toISOString(),
+      demo, lang, headline: headline(result), mainMistake: result.mistakes[0]?.id,
+      inputs: { zeroErrorMm: result.zeroErrorMm, lcMm: result.lcMm, readings: JSON.stringify(result.rows.map(r => [r.msrMm, r.vsc])) },
+      result, interpretation: '',
     };
-    await saveExpRun(entry);
-    setSaved({ id: entry.id, result, demo, interpretation: '' });
-    setScreen('result');
+    setSaved(entry);
+    setStorageError(false);
+    void saveExpRun(entry).catch(() => setStorageError(true));
+    open('result');
   }
-
   function demo() {
-    const values = demoReadings(false).map((x) => ({ x }));
-    setRows(values);
-    void analyse(true, values);
+    const trials = demoReadings(false).map(value => ({ msrMm: Number(value.split('.')[0]), vsc: Number(value.split('.')[1]) }));
+    finish(analyseVernier(trials, 0, 0.1), true);
   }
-
-  const onStep = (s: Step) => setScreen(s);
-  const questionsFor = useCallback((l: typeof lang) => vernierVivaFor(saved?.result.mistakes[0]?.id ?? 'none', l), [saved]);
-  const working = saved
-    ? [
-        { label: say('working.mean'), line: `${saved.result.meanMm.toFixed(3)} ${say('unit')}` },
-        { label: say('working.error'), line: `± ${saved.result.errorMm.toFixed(3)} ${say('unit')}` },
-      ]
-    : [];
-
+  const back = () => open('setup');
+  if (screen === 'manual') return <Readings lang={lang} back={back} finish={finish} />;
   if (screen === 'setup' || !saved) {
     return (
-      <ExpScreen
-        lang={lang}
-        title={experimentTitle('vernier')}
-        onBack={onExit}
-        dock={
-          <>
-            <button type="button" className="btn btn-secondary" onClick={demo}>
-              {say('demo')}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => void analyse(false)}>
-              {say('analyse')}
-            </button>
-          </>
-        }
-      >
-        <ReadingsTable columns={COLUMNS} rows={rows} onChange={setRows} hint={() => say('inputHint')} addLabel={say('addRow')} />
+      <ExpScreen lang={lang} title={experimentTitle('vernier')} onBack={onExit}>
+        <section className="scard">
+          <p className="text">{say('aim', lang)}</p>
+          <button className="btn btn-primary" onClick={() => open('manual')}>{say('manual')}</button>
+          <p className="text-muted">{say('labIntro')}</p>
+          <button className="btn btn-secondary" onClick={demo}>{say('demo')}</button>
+          <p className="text-muted">{say('practiceIntro')}</p>
+        </section>
+        <section className="scard">
+          <h2 className="card-title">{say('kit')}</h2>
+          {vernierAgent.apparatus(lang).map(item => <div key={item.name}><strong>{item.name}</strong><p className="text-muted">{item.home}</p></div>)}
+        </section>
+        <section className="scard">
+          <h2 className="card-title">{say('setup')}</h2>
+          <p className="text">{say('intro')}</p>
+          <p className="text-muted">{say('phone')}</p>
+        </section>
       </ExpScreen>
     );
   }
 
   const { result } = saved;
-  const main = result.mistakes[0];
+  const { working, table, result: sentence } = board(result, lang);
   const demoNote = saved.demo ? labT('lab.demo') : undefined;
-
-  if (screen === 'viva') {
-    return <VivaRunner lang={lang} questionsFor={questionsFor} onDone={() => setScreen('record')} onBack={() => setScreen('result')} onStep={onStep} />;
-  }
-
-  if (screen === 'record') {
-    return (
-      <ExpScreen lang={lang} title={t('record.title')} step="record" onStep={onStep} onBack={() => setScreen('result')} demoNote={demoNote}>
-        <RecordPage
-          key={saved.id}
-          lang={lang}
-          note={saved.interpretation}
-          onNote={(text) => void saveExpInterpretation(saved.id, text)}
-          hint={say('interpretationHint')}
-          content={{
-            aim: say('aim'),
-            apparatus: say('apparatus').split(','),
-            formula: say('formula'),
-            table: { head: ['#', `${say('inputLabel')} (${say('inputUnit')})`], rows: rows.map((r, i) => [String(i + 1), r.x ?? '']) },
-            working,
-            result: say('result'),
-            precautions: [say('precaution1')],
-            errors: [say('error1')],
-          }}
-        />
-      </ExpScreen>
-    );
-  }
-
+  const warning = storageError && <p role="alert" className="field-error">{say('savedError')}</p>;
+  if (screen === 'viva') return (
+    <VivaRunner lang={lang} questionsFor={questionsFor} subtitle={main && say(`${main.id}.title`)}
+      onDone={() => open('record')} onBack={() => open('result')} onStep={open} />
+  );
+  if (screen === 'record') return (
+    <ExpScreen lang={lang} title={t('record.title')} step="record" onStep={open} onBack={() => open('result')} demoNote={demoNote}>
+      {warning}
+      <RecordPage key={saved.id} lang={lang} note={saved.interpretation} hint={say('interpretationHint', lang)}
+        onNote={text => {
+          setSaved({ ...saved, interpretation: text });
+          void saveExpInterpretation(saved.id, text).catch(() => setStorageError(true));
+        }}
+        content={{
+          aim: say('aim', lang), apparatus: vernierAgent.apparatus(lang).map(item => item.name),
+          formula: `${say('principle', lang)} ${say('formula')}`, table, working, result: sentence,
+          precautions: [say('precaution1', lang), say('precaution2', lang)], errors: [say('error1', lang)],
+        }} />
+    </ExpScreen>
+  );
+  const clean = say(result.hasMismatch ? 'recheck' : 'clean', lang);
   return (
-    <ExpScreen
-      lang={lang}
-      title={t('result.title')}
-      step="result"
-      onStep={onStep}
-      onBack={() => setScreen('setup')}
-      demoNote={demoNote}
-      dock={
-        <>
-          <button type="button" className="btn btn-secondary" onClick={() => setScreen('setup')}>
-            {labT('lab.again')}
-          </button>
-          <button type="button" className="btn btn-primary" onClick={() => setScreen('viva')}>
-            {t('result.toViva')}
-          </button>
-        </>
-      }
-    >
-      <ResultHero label={say('resultLabel')} value={result.readings ? result.meanMm.toFixed(2) : '–'} error={`± ${result.errorMm.toFixed(2)}`} unit={say('unit')} />
-      <MistakeCard
-        lang={lang}
-        cleanText={say('clean')}
-        mistake={main ? { title: say(`${main.id}.title` as VernierKey), severity: main.severity, advice: say(`${main.id}.advice` as VernierKey) } : null}
-      />
+    <ExpScreen lang={lang} title={t('result.title')} step="result" onStep={open} onBack={back} demoNote={demoNote}
+      dock={<>
+        <button className="btn btn-secondary" onClick={back}>{labT('lab.again')}</button>
+        <button className="btn btn-primary" onClick={() => open('viva')}>{t('result.toViva')}</button>
+      </>}>
+      <ResultHero label={say('resultLabel', lang)} value={fixed(result.meanMm, result.digits)}
+        error={`± ${fixed(result.errorMm, result.digits)}`} unit={say('unit')}
+        stats={[[say('count'), String(result.readings)], [say('lc'), mm(result.lcMm, result.digits)],
+          [say('zero'), signed(result.zeroErrorMm, result.digits)]]} />
+      {warning}
+      <section className="scard"><p className="text">{sentence}</p>
+        {!saved.demo && <p className="text-muted">{say('fromScale')}</p>}
+      </section>
+      <MistakeCard lang={lang} cleanText={clean}
+        mistake={main ? { title: say(`${main.id}.title`), figure: figure(main), severity: main.severity, advice: say(`${main.id}.advice`) }
+          : result.hasMismatch ? { title: say('checkAgain'), severity: 'warn', advice: say('recheck') } : null}
+        adviceLocal={main ? say(`${main.id}.advice`, lang) : result.hasMismatch ? clean : undefined} />
+      <Observations result={result} lang={lang} />
+      <Checks result={result} />
       <WorkingSteps steps={working} />
     </ExpScreen>
   );

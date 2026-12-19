@@ -88,3 +88,16 @@ export function analyseVernier(trials: readonly Trial[], zeroErrorMm: number, lc
 }
 
 export type VernierResult = ReturnType<typeof analyseVernier>;
+
+// tune: common school calipers have a 150 mm range. A larger offset needs inspection.
+export const maxDiameterMm = 150;
+export const maxZeroMm = 1;
+export function validZero(zeroErrorMm: number, lcMm: number) {
+  return Math.abs(zeroErrorMm) <= maxZeroMm && equal(zeroErrorMm, Math.round(zeroErrorMm / lcMm) * lcMm);
+}
+
+export function validMarks(msrMm: number, vsc: number, divisions: number, zeroErrorMm: number) {
+  if (!Number.isInteger(msrMm) || msrMm < 0 || !Number.isInteger(vsc) || vsc < 0 || vsc >= divisions) return false;
+  const { correctedMm } = reading(msrMm, vsc, leastCountMm(1, divisions), zeroErrorMm);
+  return correctedMm > EPSILON_MM && correctedMm <= maxDiameterMm + EPSILON_MM;
+}
