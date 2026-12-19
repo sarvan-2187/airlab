@@ -18,32 +18,59 @@ const ZERO = 'rgba(128, 128, 128, 0.45)';
 export function paintCurve(canvas: HTMLCanvasElement | null, pts: CurveSample[], box: Omit<CurveBox, 'w' | 'h'>) {
   const g = canvas?.getContext('2d');
   if (!canvas || !g) return;
-  g.clearRect(0, 0, CURVE_W, CURVE_H);
-  const { segments, y, zeroY } = curveLayout(pts, { ...box, w: CURVE_W, h: CURVE_H });
+  // Draw at the size it shows on screen, so lines and labels stay sharp and unstretched.
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.round((canvas.clientWidth || CURVE_W / 2) * dpr);
+  const h = Math.round((canvas.clientHeight || CURVE_H / 2) * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  g.clearRect(0, 0, w, h);
+  const { segments, y, zeroY } = curveLayout(pts, { ...box, w, h, edge: 4 * dpr });
   if (!segments.length) return;
   if (!box.spring) {
-    // The ±10° band where a release gives a true g, with its limits named at the side.
+    // The ±10° band where a release gives a true g, its limits named inside it on the left.
     const top = y(WIDE_RELEASE_DEG);
     const bottom = y(-WIDE_RELEASE_DEG);
     g.fillStyle = BAND;
-    g.fillRect(0, top, CURVE_W, bottom - top);
-    g.fillStyle = getComputedStyle(canvas).color;
-    g.font = '600 24px system-ui, sans-serif';
+    g.fillRect(0, top, w, bottom - top);
+    const ink = getComputedStyle(canvas).color;
+    const fontPx = Math.round(10 * dpr);
+    g.font = `600 ${fontPx}px system-ui, sans-serif`;
     g.textAlign = 'left';
-    g.textBaseline = 'bottom';
-    g.fillText(`+${WIDE_RELEASE_DEG}°`, 8, top - 2);
-    g.textBaseline = 'top';
-    g.fillText(`−${WIDE_RELEASE_DEG}°`, 8, bottom + 2);
+    if (bottom - top >= fontPx * 2.8) {
+      g.fillStyle = ink;
+      g.textBaseline = 'top';
+      g.fillText(`+${WIDE_RELEASE_DEG}°`, 6 * dpr, top + 2 * dpr);
+      g.textBaseline = 'bottom';
+      g.fillText(`−${WIDE_RELEASE_DEG}°`, 6 * dpr, bottom - 2 * dpr);
+    } else {
+      // A wide swing squeezes the band: one label on a small pill, centred on it.
+      const text = `±${WIDE_RELEASE_DEG}°`;
+      const padX = 5 * dpr;
+      const pillW = g.measureText(text).width + padX * 2;
+      const pillH = fontPx + 6 * dpr;
+      const cy = (top + bottom) / 2;
+      g.fillStyle = getComputedStyle(canvas).backgroundColor;
+      g.beginPath();
+      g.roundRect(4 * dpr, cy - pillH / 2, pillW, pillH, pillH / 2);
+      g.fill();
+      g.fillStyle = ink;
+      g.textBaseline = 'middle';
+      g.fillText(text, 4 * dpr + padX, cy + dpr * 0.5);
+    }
   }
   g.strokeStyle = ZERO;
-  g.lineWidth = 1;
+  g.lineWidth = dpr;
   g.beginPath();
   g.moveTo(0, zeroY);
-  g.lineTo(CURVE_W, zeroY);
+  g.lineTo(w, zeroY);
   g.stroke();
   g.strokeStyle = LINE;
-  g.lineWidth = 3;
+  g.lineWidth = 2 * dpr;
   g.lineJoin = 'round';
+  g.lineCap = 'round';
   g.beginPath();
   for (const seg of segments) {
     g.moveTo(seg[0]!.x, seg[0]!.y);

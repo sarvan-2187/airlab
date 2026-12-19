@@ -2,7 +2,7 @@
 // without a DOM; AngleCurve paints what this returns.
 
 export type CurveSample = { t: number; v: number }; // v: degrees, or the spring's stretch in px; NaN where the bob was lost
-export type CurveBox = { w: number; h: number; windowS: number; spring: boolean };
+export type CurveBox = { w: number; h: number; windowS: number; spring: boolean; edge?: number };
 export type Point = { x: number; y: number };
 
 /** Gap kept above the largest swing, in canvas px. */
@@ -17,7 +17,7 @@ export function curveLayout(pts: CurveSample[], box: CurveBox) {
   const span = Math.max(box.spring ? MIN_SPAN_SPRING_PX : MIN_SPAN_DEG, ...real.map((p) => Math.abs(p.v - mid)));
   const tEnd = pts.length ? pts[pts.length - 1]!.t : 0;
   const x = (t: number) => box.w - ((tEnd - t) / box.windowS) * box.w;
-  const y = (v: number) => box.h / 2 - ((v - mid) / span) * (box.h / 2 - EDGE);
+  const y = (v: number) => box.h / 2 - ((v - mid) / span) * (box.h / 2 - (box.edge ?? EDGE));
 
   const segments: Point[][] = [];
   if (real.length >= 2) {

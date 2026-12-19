@@ -27,4 +27,4 @@
 .live-curve canvas { color: var(--live-muted); }
 /* No visible caption (it hid the newest point), so the camera picture keeps its size at Start. */
 .live .live-curve { display: block; }
-.live .live-curve canvas { height: 44px; }
+.live .live-curve canvas { height: 56px; }
