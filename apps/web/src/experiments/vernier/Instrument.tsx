@@ -1,3 +1,4 @@
+import type { Shape } from './camera';
 import { useId, useRef } from 'react';
 import { vernierT as t } from '@airlab/content/experiments/vernier';
 import { drawScale, maxGapMm, moveJawMm, practiceLcMm } from '@airlab/physics/experiments/vernier';
@@ -30,9 +31,9 @@ export function Loupe({ gapMm, zeroErrorMm, reveal = false }: { gapMm: number; z
   );
 }
 
-type Props = { round: Round; gapMm: number; closed: boolean; move(valueMm: number): void };
+type Props = { round: Round; gapMm: number; closed: boolean; shape: Shape; move?(valueMm: number): void };
 
-export function Instrument({ round, gapMm, closed, move }: Props) {
+export function Instrument({ round, gapMm, closed, shape, move }: Props) {
   const id = useId();
   const drag = useRef<{ x: number; startMm: number; pointer: number } | null>(null);
   const { diameterMm, zeroErrorMm } = round;
@@ -40,14 +41,15 @@ export function Instrument({ round, gapMm, closed, move }: Props) {
   const jawX = scaleX(shownGapMm);
   const radius = diameterMm * 5;
   const scale = drawScale(shownGapMm, zeroErrorMm);
-  const slide = (valueMm: number) => move(moveJawMm(valueMm, diameterMm));
+  const locked = closed || !move;
+  const slide = (valueMm: number) => move?.(moveJawMm(valueMm, diameterMm));
   return (
-    <svg className="v-tool" viewBox={closed ? '0 0 336 139' : '0 0 336 234'} role={closed ? 'img' : 'slider'}
-      aria-label={t(closed ? 'closed' : 'grip')} tabIndex={closed ? -1 : 0}
-      aria-valuemin={closed ? undefined : diameterMm} aria-valuemax={closed ? undefined : maxGapMm}
-      aria-valuenow={closed ? undefined : gapMm}
+    <svg className="v-tool" viewBox={closed ? '0 0 336 139' : '0 0 336 234'} role={locked ? 'img' : 'slider'}
+      aria-label={t(closed ? 'closed' : locked ? shape : 'grip')} tabIndex={locked ? -1 : 0}
+      aria-valuemin={locked ? undefined : diameterMm} aria-valuemax={locked ? undefined : maxGapMm}
+      aria-valuenow={locked ? undefined : gapMm}
       onKeyDown={event => {
-        if (closed) return;
+        if (locked) return;
         const key = event.key;
         if (key === 'Home') slide(diameterMm);
         else if (key === 'End') slide(maxGapMm);
@@ -57,7 +59,7 @@ export function Instrument({ round, gapMm, closed, move }: Props) {
         event.preventDefault();
       }}
       onPointerDown={event => {
-        if (closed || !event.isPrimary || event.button !== 0) return;
+        if (locked || !event.isPrimary || event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { x: event.clientX, startMm: gapMm, pointer: event.pointerId };
       }}
@@ -97,7 +99,9 @@ export function Instrument({ round, gapMm, closed, move }: Props) {
           {i % 5 === 0 && <text y="64">{i}</text>}
         </g>
       ))}
-      {!closed && <circle cx={22 + radius} cy="151" r={radius} fill={`url(#${id}ball)`} />}
+      {!closed && <circle cx={22 + radius} cy="151" r={radius} fill={shape === 'sphere' ? `url(#${id}ball)` : '#eda341'} />}
+      {!closed && shape === 'cylinder' && [0.6, 0.88, 0.97].map(f =>
+        <circle key={f} cx={22 + radius} cy="151" r={radius * f} fill="none" stroke="#9c5617" strokeWidth=".8" />)}
     </svg>
   );
 }

@@ -44,8 +44,21 @@ def practice(page, theme):
     zero = round(main + match / 10, 1)
     page.locator('#v-zero').fill(str(zero))
     page.locator('.dock button').click()
-    jaw = page.locator('svg[role=slider]')
+    jaw = page.locator('canvas[role=slider]')
+    pixels = 'el => el.toDataURL()'
+    start_view = jaw.evaluate(pixels)
+    jaw.press('Shift+ArrowRight')
+    assert jaw.evaluate(pixels) != start_view
+    page.get_by_label('Reset view').click()
+    assert jaw.evaluate(pixels) == start_view
+    page.get_by_text('Cylinder', exact=True).click()
+    assert jaw.evaluate(pixels) != start_view
+    if theme == 'light':
+        page.get_by_text('Sphere', exact=True).click()
+    assert jaw.get_attribute('aria-valuenow') == '20'
+    assert page.evaluate('window.pulses') == []
     jaw.press('ArrowLeft')
+    assert page.evaluate('window.pulses') == [8]
     assert jaw.get_attribute('aria-valuenow') == '19.9'
     jaw.press('ArrowRight')
     assert jaw.get_attribute('aria-valuenow') == '20'
@@ -55,7 +68,25 @@ def practice(page, theme):
     page.mouse.down()
     page.mouse.move(box['x'] + 2, y, steps=12)
     page.mouse.up()
-    page.get_by_text('The jaws touch the sphere. Read the scale.').wait_for()
+    page.get_by_text('Jaws in contact.', exact=False).wait_for(timeout=3000)
+    assert page.evaluate('window.pulses.filter(x => x === 28).length') == 1
+    stopped = jaw.get_attribute('aria-valuenow')
+    page.get_by_text('2D', exact=True).click()
+    drawing = page.locator('svg[role=slider]')
+    assert drawing.get_attribute('aria-valuenow') == stopped
+    page.wait_for_timeout(160)
+    drawing.press('End')
+    assert drawing.get_attribute('aria-valuenow') == '20'
+    box = drawing.bounding_box()
+    y = box['y'] + box['height'] * .5
+    page.mouse.move(box['x'] + box['width'] * .68, y)
+    page.mouse.down()
+    page.mouse.move(box['x'] + 2, y, steps=12)
+    page.mouse.up()
+    assert drawing.get_attribute('aria-valuenow') == stopped
+    assert page.evaluate('window.pulses.filter(x => x === 28).length') == 2
+    page.get_by_text('3D', exact=True).click()
+    assert jaw.get_attribute('aria-valuenow') == stopped
     main, match = scale(page)
     assert match >= 0
     answer = round(main + match / 10 - zero, 1)
@@ -64,10 +95,19 @@ def practice(page, theme):
     if '--screenshots' in sys.argv:
         jaw.evaluate('el => el.blur()')
         page.screenshot(path=Path(__file__).with_name(f'practice-{theme}.png'))
+    switch = page.get_by_role('switch', name='Vibration')
+    switch.uncheck()
+    page.evaluate('window.pulses = []')
+    jaw.press('End')
+    page.get_by_text('Close jaws', exact=True).click()
+    assert page.evaluate('window.pulses') == []
+    switch.check()
+    assert page.evaluate('window.pulses') == [12]
     for label, value in [('MSR (mm)', main), ('VSC', match), ('Corrected diameter (mm)', answer)]:
         page.get_by_label(label, exact=True).fill(str(value))
     page.locator('.dock button').click()
     assert float(page.locator('.big-value').inner_text()) == answer
+    assert page.locator('canvas.v-model').count() == 1
     assert page.locator('.v-check').count() == 4
     assert page.locator('.v-check.is-off').count() == 0
     page.locator('.play-btn').click()
@@ -121,7 +161,13 @@ if __name__ == '__main__':
                                              args=['--disable-gpu', '--disable-dev-shm-usage'])
         for theme in ['light', 'dark']:
             page = browser.new_page(ignore_https_errors=True, color_scheme=theme,
-                                    viewport={'width': 390, 'height': 884})
+                                    viewport={'width': 390, 'height': 930})
+            # Capture vibration requests, independent of the test computer's hardware.
+            page.add_init_script("""window.pulses = [];
+                Object.defineProperty(navigator, 'vibrate', {value: pattern => {
+                    window.pulses.push(pattern);
+                    return true;
+                }});""")
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)

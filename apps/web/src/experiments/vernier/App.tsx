@@ -16,6 +16,8 @@ import type { ExperimentAppProps } from '../types';
 import { Observations, Readings } from './Readings';
 import { board, fields, figure, fixed, headline, mm, signed } from './format';
 import { Practice } from './Practice';
+import { Viewer } from './Viewer';
+import type { Shape } from './camera';
 import { Loupe } from './Instrument';
 import './vernier.css';
 
@@ -59,11 +61,11 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
     setScreen(next);
     window.scrollTo(0, 0);
   }
-  function finish(result: VernierResult, demo = false) {
+  function finish(result: VernierResult, shape?: Shape) {
     const entry: Saved = {
       id: crypto.randomUUID(), experiment: 'vernier', savedAt: new Date().toISOString(),
-      demo, lang, headline: headline(result), mainMistake: result.mistakes[0]?.id,
-      inputs: { zeroErrorMm: result.zeroErrorMm, lcMm: result.lcMm, readings: JSON.stringify(result.rows.map(r => [r.msrMm, r.vsc])) },
+      demo: !!shape, lang, headline: headline(result), mainMistake: result.mistakes[0]?.id,
+      inputs: { ...(shape && { shape }), zeroErrorMm: result.zeroErrorMm, lcMm: result.lcMm, readings: JSON.stringify(result.rows.map(r => [r.msrMm, r.vsc])) },
       result, interpretation: '',
     };
     setSaved(entry);
@@ -72,7 +74,7 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
     open('result');
   }
   const back = () => open('setup');
-  if (screen === 'practice') return <Practice lang={lang} back={back} finish={r => finish(r, true)} watch={r => { finish(r, true); setPlaying(true); }} />;
+  if (screen === 'practice') return <Practice lang={lang} back={back} finish={finish} watch={(r, shape) => { finish(r, shape); setPlaying(true); }} />;
   if (screen === 'manual') return <Readings lang={lang} back={back} finish={finish} />;
   if (screen === 'setup' || !saved) {
     return (
@@ -142,6 +144,8 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
       {saved.demo && (
         <section className="scard">
           <h2 className="card-title">{say('match')} · {result.rows[0]!.vsc}</h2>
+          <Viewer round={{ diameterMm: result.meanMm, zeroErrorMm: result.zeroErrorMm }}
+            gapMm={result.meanMm} closed={false} shape={saved.inputs.shape === 'cylinder' ? 'cylinder' : 'sphere'} />
           <Loupe gapMm={result.meanMm} zeroErrorMm={result.zeroErrorMm} reveal />
         </section>
       )}
