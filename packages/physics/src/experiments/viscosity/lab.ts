@@ -1,4 +1,4 @@
-import { analyseDrops, reynolds, G, RULES, simulateDrop, stokesEta, type DropSample } from './drops';
+import { analyseDrops, slope, reynolds, G, RULES, simulateDrop, stokesEta, type DropSample } from './drops';
 import { tableEta, type Liquid } from './table';
 
 export type Setup = {
@@ -56,4 +56,20 @@ export function preflight(s:Setup){
   const re=eta && speed ? reynolds(s.liquidDensity,speed,s.diameterM,eta):null;
   const ratio=s.jarDiameterM/s.diameterM;
   return {valid,eta,speed,re,radiusM,ratio,fast:re!==null && re>RULES.maxReynolds,narrow:ratio<RULES.minJarRatio};
+}
+
+// Local straight fits reduce pixel stair steps. Never fill a missing frame.
+// Keep the original time axis and limit the number of sliding windows.
+export function reduceTrack(raw:DropSample[]) {
+  const stride=Math.max(1,Math.ceil(raw.length/200));
+  const span=Math.min(10,Math.floor(raw.length/12));
+  return raw.flatMap((p,i)=>{
+    if(i%stride) return [];
+    if(!p.found || span<3) return [p];
+    const group=raw.slice(Math.max(0,i-span),i+span+1).filter(s=>s.found);
+    const t=group.reduce((a,s)=>a+s.t,0)/group.length;
+    const y=group.reduce((a,s)=>a+s.y,0)/group.length;
+    const v=slope(group.map(s=>s.t),group.map(s=>s.y));
+    return [{...p,y:y+v*(p.t-t)}];
+  });
 }

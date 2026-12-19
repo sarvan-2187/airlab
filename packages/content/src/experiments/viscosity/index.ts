@@ -87,6 +87,11 @@ const words = {
 } as const;
 type Key = keyof typeof words;
 const ui = {
+  upper:'Tap the upper ruler mark beside the liquid.', bottom:'Tap the lower ruler mark.',
+  separate:'Choose a lower mark farther down the ruler.', colourTap:'Hold the ball beside the jar and tap its centre.',
+  brightTap:'Use a brighter colour. Tap the centre of the ball again.', remove:'Move the ball out of view. Start, then drop three balls one at a time.',
+  arm:'Start tracking', gap:'Distance between marks', reset:'Set marks again', tracking:'Following the ball. Green shows the steady part.',
+  again:'Back to setup', blocked:'Camera unavailable. Allow camera access or try the demo.',
   start:'Set up camera', check:'Before you drop', glass:'Coloured glass', custom:'Enter density',
   material:'Ball material', liquid:'Liquid', honey:'Honey', castor:'Castor oil', glycerine:'Glycerine',
   purity:'Glycerine purity (%)', predict:'Expected speed', ratio:'Jar width ÷ ball diameter',
