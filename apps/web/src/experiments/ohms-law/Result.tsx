@@ -13,7 +13,7 @@ import { Graph } from './Graph';
 import { ReadingsList } from './Readings';
 import { fromInputs, otherWires } from './runs';
 import type { Run } from './wire';
-import { fixed, mainPoint, reel, rhoText, sci, signed, size, wireName, working } from './working';
+import { mainPoint, ohmsText, points, reel, rhoText, sci, signed, size, wireName, working } from './working';
 
 type Props = {
   id: string;
@@ -31,11 +31,11 @@ type Props = {
   onNextWire(): void;
 };
 
-function titleOf(r: OhmsResult): string {
+function titleOf(r: OhmsResult, clean: boolean): string {
   if (r.ohms === null) return T('res.none');
   const odd = r.rows.length - r.used;
   if (odd > 0) return T(odd === 1 ? 'res.one' : 'res.some');
-  return T(r.mistakes.length > 0 ? 'res.check' : 'res.clean');
+  return T(clean ? 'res.clean' : 'res.check');
 }
 
 function Hero({ result: r }: { result: OhmsResult }) {
@@ -53,11 +53,11 @@ function Hero({ result: r }: { result: OhmsResult }) {
       <div className="stats3">
         <span>
           {T('res.ohms')}
-          <b>{r.ohms === null ? '–' : `${fixed(r.ohms)} Ω`}</b>
+          <b>{r.ohms === null ? '–' : `${ohmsText(r.ohms)} Ω`}</b>
         </span>
         <span>
           {T('res.perM')}
-          <b>{r.ohmsPerM === null ? '–' : `${fixed(r.ohmsPerM)} Ω/m`}</b>
+          <b>{r.ohmsPerM === null ? '–' : `${ohmsText(r.ohmsPerM)} Ω/m`}</b>
         </span>
         {r.diffPercent !== null ? (
           <span>
@@ -109,7 +109,7 @@ function Wires({ id, run, result, demo, onNextWire }: { id: string; run: Run; re
               {wireName(run.wire.material)}
               <small>{T('wires.this')}</small>
             </th>
-            <td>{result.ohms === null ? '–' : fixed(result.ohms)}</td>
+            <td>{result.ohms === null ? '–' : ohmsText(result.ohms)}</td>
             <td>{rhoText(result)}</td>
           </tr>
           {others.map((o) => {
@@ -120,7 +120,7 @@ function Wires({ id, run, result, demo, onNextWire }: { id: string; run: Run; re
                   {wireName(s.material)}
                   <small>{T('wires.size', 'en', { l: s.lengthCm, d: s.diameterMm })}</small>
                 </th>
-                <td>{fixed(o.result.ohms ?? 0)}</td>
+                <td>{ohmsText(o.result.ohms ?? 0)}</td>
                 <td>{rhoText(o.result)}</td>
               </tr>
             );
@@ -142,13 +142,15 @@ function Wires({ id, run, result, demo, onNextWire }: { id: string; run: Run; re
 export function Result({ id, lang, run, result: r, demo, onStep, onBack, onFix, onAdd, onCheckWire, onNew, onNextWire }: Props) {
   const [playing, setPlaying] = useState(false);
   const main = r.mistakes[0];
-  const point = mainPoint(r, run.wire, 'en');
+  const [point = null, ...others] = points(r, run.wire, 'en');
+  const othersLocal = points(r, run.wire, lang).slice(1);
   const film = useMemo(() => (r.ohms === null ? null : reel(r, run.wire, lang)), [r, run.wire, lang]);
   const misses = r.mistakes.some((m) => m.id === 'not_through_origin');
 
   // The one thing that mends the main mistake. A zero error or a hot wire spoils every reading, so those start again.
   function mend(): [string, () => void] {
-    if (demo || !main) return [T('res.new'), onNew];
+    if (demo || !point) return [T('res.new'), onNew];
+    if (!main) return [T('res.again'), onAdd]; // no line, or a scattered one
     if (main.reading !== undefined) {
       const { reading } = main;
       return [T('res.redo', 'en', { r: reading + 1 }), () => onFix(reading)];
@@ -162,7 +164,7 @@ export function Result({ id, lang, run, result: r, demo, onStep, onBack, onFix, 
   return (
     <ExpScreen
       lang="en"
-      title={titleOf(r)}
+      title={titleOf(r, !point)}
       topLine={`${wireName(run.wire.material)}, ${T('wires.size', 'en', size(run.wire))}`}
       step="result"
       onStep={onStep}
@@ -186,12 +188,37 @@ export function Result({ id, lang, run, result: r, demo, onStep, onBack, onFix, 
         mistake={point}
         adviceLocal={point ? (lang === 'en' ? undefined : mainPoint(r, run.wire, lang)?.advice) : T('cleanWhy', lang)}
       />
+      {others.length > 0 && (
+        <section className="scard no-print" aria-labelledby="ohm-others">
+          <h2 id="ohm-others" className="card-title">
+            {T('res.others')}
+          </h2>
+          {others.map((p, k) => (
+            <div key={k} className="ohm-other">
+              <h3>
+                {p.title} {p.figure && <span className="num">· {p.figure}</span>}
+              </h3>
+              {/* Two misread readings need the same advice; say it once. */}
+              {![point, ...others.slice(0, k)].some((q) => q?.advice === p.advice) && (
+                <>
+                  <p className="text">{p.advice}</p>
+                  {lang !== 'en' && (
+                    <p className="text-muted" lang={lang}>
+                      {othersLocal[k]?.advice}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
       {r.rows.length > 1 && (
         <section className="scard no-print">
           <h2 className="card-title">{T('graph')}</h2>
           <Graph result={r} unit={run.unit} showGap={misses} />
           {!point && <p className="text">{T('cleanWhy')}</p>}
-          {misses && r.ohms !== null && <p className="text-muted">{T('res.offset', 'en', { ohms: fixed(r.ohms) })}</p>}
+          {misses && r.ohms !== null && <p className="text-muted">{T('res.offset', 'en', { ohms: ohmsText(r.ohms) })}</p>}
         </section>
       )}
       <WorkingSteps steps={working(r, run.wire, 'en')} onPlay={film ? () => setPlaying(true) : undefined} />

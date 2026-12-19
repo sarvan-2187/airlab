@@ -115,6 +115,15 @@ describe('analyseOhms', () => {
     }
   });
 
+  it('does not call scattered readings a line', () => {
+    const messy = [0.6, 0.4, 1.4, 1.0, 2.2, 1.6].map((v, k) => ({ v, i: 0.1 * (k + 1) }));
+    expect(run(messy).scattered).toBe(true);
+    expect(run(RUN).scattered).toBe(false);
+    expect(run([]).scattered).toBe(false);
+    // Half-division reading errors never add up to this.
+    for (const by of [0.05, -0.05]) expect(run(RUN.map((r, k) => ({ ...r, v: r.v + (k % 2 ? by : -by) }))).scattered).toBe(false);
+  });
+
   it('allows the same pair typed twice', () => {
     expect(run([...RUN, RUN[3]!]).ohms).toBeCloseTo(3.1, 1);
   });

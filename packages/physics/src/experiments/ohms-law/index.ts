@@ -30,6 +30,8 @@ export type OhmsResult = {
   /** Slope of the line, with its uncertainty from the scatter. */
   ohms: number | null;
   ohmsErr: number | null;
+  /** The points spread too far to call them a line, though no one reading stands out. */
+  scattered: boolean;
   /** Where the line cuts the V axis. */
   offsetV: number | null;
   ohmsPerM: number | null;
@@ -50,6 +52,7 @@ const ZERO_DIVISIONS = 2; // tune: voltmeter least counts
 const ZERO_SHARE = 0.05; // tune: of the largest voltage
 const HEATING = 0.05; // tune: rise of V / I from the lower to the upper half
 const RHO_OFF = 0.25; // tune
+const SCATTERED = 0.1; // tune: uncertainty of the slope over the slope; careful runs stay near 0.02
 /** Half a screw gauge's least count. */
 const DIAMETER_ERR_M = 0.005e-3;
 
@@ -199,6 +202,7 @@ export function analyseOhms(readings: OhmsReading[], wire: OhmsWire, lc: LeastCo
     ohms,
     // Two points always fit a line perfectly, so they say nothing about its uncertainty.
     ohmsErr: ohms === null || used.length < 3 ? null : line!.slopeErr,
+    scattered: ohms !== null && used.length > 2 && line!.slopeErr / ohms > SCATTERED,
     offsetV: ohms === null ? null : line!.offset,
     ohmsPerM: ohms === null ? null : ohms / wire.lengthM,
     areaM2,

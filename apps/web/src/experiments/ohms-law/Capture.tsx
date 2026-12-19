@@ -10,8 +10,9 @@ import { Graph } from './Graph';
 import { Live } from './Live';
 import { Problem } from './Problem';
 import { Readings, focusCell } from './Readings';
+import type { Cell } from './Readings';
 import type { Run } from './wire';
-import { looksLikeMilliamps, readingsOf, table } from './table';
+import { firstGap, looksLikeAmperes, looksLikeMilliamps, readingsOf, table } from './table';
 import type { Table, Unit } from './table';
 import { MIN_TO_SEE, coach, countTitle } from './working';
 
@@ -43,7 +44,9 @@ function useOffline(): boolean {
 
 export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBack }: Props) {
   const [active, setActive] = useState<number | null>(null);
-  const [keepA, setKeepA] = useState(false);
+  // The student says the unit is right: do not ask again.
+  const [keepUnit, setKeepUnit] = useState(false);
+  const [passed, setPassed] = useState<Cell | null>(null);
   const offline = useOffline();
 
   // A half-typed number is not a reading yet, so the row being typed waits.
@@ -53,7 +56,8 @@ export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBa
   const n = settled.readings.length;
   const odd = result.rows.flatMap((r, k) => (r.odd ? [settled.from[k]!] : []));
   const typedIn = readingsOf(t.rows, run.unit).readings.length;
-  const asMilli = keepA ? null : looksLikeMilliamps(finished, run.unit);
+  const asMilli = keepUnit ? null : looksLikeMilliamps(finished, run.unit);
+  const asAmps = keepUnit ? null : looksLikeAmperes(finished, run.unit);
 
   // Start typing at once, or go straight to the reading being corrected.
   const open = useRef({ first: t.rows.length === 1, fix });
@@ -92,10 +96,29 @@ export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBa
         title={T('mA.title')}
         text={T('mA.text', 'en', { x: asMilli })}
         main={[T('mA.change'), answer(() => onUnit('mA'))]}
-        other={[T('mA.keep'), answer(() => setKeepA(true))]}
+        other={[T('mA.keep'), answer(() => setKeepUnit(true))]}
         onBack={onBack}
       />
     );
+  }
+  if (asAmps !== null) {
+    return (
+      <Problem
+        title={T('A.title')}
+        text={T('A.text', 'en', asAmps)}
+        main={[T('A.change'), answer(() => onUnit('A'))]}
+        other={[T('A.keep'), answer(() => setKeepUnit(true))]}
+        onBack={onBack}
+      />
+    );
+  }
+
+  // A half-filled row would drop out of the result without a word, so finish it first.
+  function seeResult() {
+    const gap = firstGap(t.rows, run.unit);
+    if (!gap) return onSee();
+    setPassed(gap);
+    focusCell(gap.col, gap.at);
   }
 
   const enough = typedIn >= OHMS_MIN_READINGS;
@@ -105,7 +128,7 @@ export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBa
       onBack={onBack}
       actions={
         <>
-          <button type="button" className={`btn ${enough ? 'btn-primary' : 'btn-secondary'}`} disabled={typedIn < MIN_TO_SEE} onClick={onSee}>
+          <button type="button" className={`btn ${enough ? 'btn-primary' : 'btn-secondary'}`} disabled={typedIn < MIN_TO_SEE} onClick={seeResult}>
             {T('see')}
           </button>
           <button type="button" className={`btn ${enough ? 'btn-secondary' : 'btn-primary'}`} onClick={() => focusCell(t.rows[t.rows.length - 1]!.v.trim() === '' ? 'v' : 'i', t.rows.length - 1)}>
@@ -119,7 +142,7 @@ export function Capture({ lang, run, table: t, onTable, onUnit, fix, onSee, onBa
         {coach(n)}
       </p>
       <section className="lcard ohm-card" aria-label={T('tableTitle')}>
-        <Readings table={t} unit={run.unit} odd={odd} active={active} onActive={setActive} onAction={(a) => onTable(table(t, a))} />
+        <Readings table={t} unit={run.unit} odd={odd} active={active} onActive={setActive} passed={passed} onPassed={setPassed} onAction={(a) => onTable(table(t, a))} />
         {odd.map((at) => (
           <p key={at} className="ohm-why">
             <Icon name="alert" className="" />

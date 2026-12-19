@@ -30,9 +30,9 @@ const COPPER = { lengthCm: 800, diameterMm: 0.2 };
 const SCATTER_V = [0.12, -0.2, 0.22, -0.14, 0.06, -0.08, 0.18];
 const SCATTER_I = [-0.1, 0.16, 0.04, -0.2, 0.2];
 
-/** One wire at a time: the wrong diameter belongs to the constantan wire, the heating to the copper one. */
+/** One wire at a time: the wrong diameter belongs to the constantan wire, the heating to the copper one. A wrong zero would also hide the bend that heating makes. */
 export function withFault(f: DemoFaults, fault: Fault, on: boolean): DemoFaults {
-  const other: Partial<DemoFaults> = on && fault === 'heating' ? { diameter: false } : on && fault === 'diameter' ? { heating: false } : {};
+  const other: Partial<DemoFaults> = on && fault === 'heating' ? { diameter: false, zero: false } : on && (fault === 'diameter' || fault === 'zero') ? { heating: false } : {};
   return { ...f, ...other, [fault]: on };
 }
 

@@ -84,17 +84,22 @@ export function figure(m: OhmsMistake): string {
 
 type Point = { title: string; advice: string; severity: 'warn' | 'strong'; figure?: string };
 
-/** What to look at first: the main mistake, or that there is no line, or nothing after a clean run. */
-export function mainPoint(r: OhmsResult, wire: OhmsWire, lang: Lang): Point | null {
-  const m = r.mistakes[0];
-  if (m) {
+/** Everything to look at, the main thing first: the mistakes, then no line at all, or points too scattered to be one. Empty after a clean run. */
+export function points(r: OhmsResult, wire: OhmsWire, lang: Lang): Point[] {
+  const out = r.mistakes.map((m): Point => {
     const advice = m.id === 'heating' && isAlloy(wire.material) ? 'heating.adviceAlloy' : (`${m.id}.advice` as const);
     return { title: T(`${m.id}.title`, lang, { r: (m.reading ?? 0) + 1 }), advice: T(advice, lang), severity: m.severity, figure: figure(m) };
-  }
-  return r.ohms === null ? { title: T('noline.title', lang), advice: T('noline.advice', lang), severity: 'strong' } : null;
+  });
+  if (r.ohms === null && out.length === 0) out.push({ title: T('noline.title', lang), advice: T('noline.advice', lang), severity: 'strong' });
+  if (r.scattered) out.push({ title: T('scattered.title', lang), advice: T('scattered.advice', lang), severity: 'strong' });
+  return out;
 }
+export const mainPoint = (r: OhmsResult, wire: OhmsWire, lang: Lang): Point | null => points(r, wire, lang)[0] ?? null;
 
 export const headline = (r: OhmsResult) => (r.rho === null ? T('res.none') : `ρ = ${rhoText(r)} Ω m`);
+
+/** Two decimals, or three figures below 1 Ω, so the printed sum still works out. */
+export const ohmsText = (x: number) => (x > 0 && x < 1 ? x.toPrecision(3) : fixed(x));
 
 const pm = (r: OhmsResult) => {
   const s = sci(r.rho!, r.rhoErr ?? undefined);
@@ -113,9 +118,9 @@ export function working(r: OhmsResult, wire: OhmsWire, lang: Lang): WorkingLine[
   if (r.ohms === null) return [];
   const line = (key: OhmsLawLocalKey, text: string): WorkingLine => ({ label: T(key, lang), line: whole(text) });
   const out = [
-    line('w.slope', T('w.slopeLine', lang, { ohms: fixed(r.ohms) })),
+    line('w.slope', T('w.slopeLine', lang, { ohms: ohmsText(r.ohms) })),
     line('w.area', `A = π d² ÷ 4 = π × (${size(wire).d} × 10⁻³)² ÷ 4 = ${area(r)} m²`),
-    line('w.rho', `ρ = R A ÷ ℓ = ${fixed(r.ohms)} × ${area(r)} ÷ ${wire.lengthM.toFixed(3)}`),
+    line('w.rho', `ρ = R A ÷ ℓ = ${ohmsText(r.ohms)} × ${area(r)} ÷ ${wire.lengthM.toFixed(3)}`),
     line('w.result', `ρ = ${pm(r)}`),
   ];
   if (wire.material !== 'unknown' && r.diffPercent !== null) {
@@ -128,25 +133,33 @@ export function working(r: OhmsResult, wire: OhmsWire, lang: Lang): WorkingLine[
 }
 
 export function recordResult(r: OhmsResult, wire: OhmsWire, lang: Lang): string {
-  if (r.rho === null || r.ohmsPerM === null) return T('resultNone', lang);
+  const [main, ...others] = points(r, wire, lang);
+  const enough = r.rows.length >= OHMS_MIN_READINGS;
+  if (r.rho === null || r.ohmsPerM === null) return enough && main ? `${main.title}${lang === 'hi' ? '।' : '.'}` : T('resultNone', lang);
   const s = sci(r.rho, r.rhoErr ?? undefined);
-  const nums = { perM: fixed(r.ohmsPerM), rho: s.value, pow: s.power };
-  const main = mainPoint(r, wire, lang);
+  const nums = { perM: ohmsText(r.ohmsPerM), rho: s.value, pow: s.power };
   if (!main && s.error !== undefined) return T('resultGood', lang, { ...nums, err: s.error });
-  return T('resultMistake', lang, { ...nums, used: r.used, count: r.rows.length, mistake: main?.title ?? '' });
+  const first = T('resultMistake', lang, { ...nums, used: r.used, count: r.rows.length, mistake: main?.title ?? '' });
+  return others.length === 0 ? first : `${first} ${T('resultOthers', lang, { mistakes: others.map((p) => p.title).join(', ') })}`;
 }
+
+/** How near the book value the professor calls close. */
+const CLOSE_PERCENT = 10;
 
 /** The professor's six scenes and the seated last one. Only for a run with a line. */
 export function reel(r: OhmsResult, wire: OhmsWire, lang: Lang): { steps: WorkingLine[]; narration: string[]; poses: number[]; meaning: string } {
-  const ohms = fixed(r.ohms ?? 0);
+  const ohms = ohmsText(r.ohms ?? 0);
   const i = column(r.rows.map((x) => x.i));
   const order = r.rows.map((_, k) => k).sort((a, b) => r.rows[a]!.i - r.rows[b]!.i);
   const far = r.mistakes.some((m) => m.id === 'rho_suspect');
+  const misses = r.mistakes.some((m) => m.id === 'not_through_origin');
+  // Between the two, neither praise nor blame.
+  const close = r.diffPercent !== null && Math.abs(r.diffPercent) <= CLOSE_PERCENT;
   return {
     poses: [1, 5, 3, 4, 5, 7],
     steps: [
       { label: T('step.1'), line: T('step.1line', 'en', { count: r.rows.length, from: i[order[0]!]!, to: i[order[order.length - 1]!]! }) },
-      { label: T('step.2'), line: T('step.2line') },
+      { label: T('step.2'), line: misses ? T('step.2missed', 'en', { c: fixed(r.offsetV ?? 0) }) : T('step.2line') },
       { label: T('step.3'), line: `R = ${ohms} Ω` },
       { label: T('step.4'), line: `A = π d² ÷ 4\n= ${area(r)} m²` },
       { label: T('step.5'), line: `ρ = R A ÷ ℓ\n= ${ohms} × ${area(r)} ÷ ${wire.lengthM.toFixed(3)}` },
@@ -158,7 +171,7 @@ export function reel(r: OhmsResult, wire: OhmsWire, lang: Lang): { steps: Workin
       T('reel.3', lang, { ohms }),
       T('reel.4', lang),
       T('reel.5', lang),
-      T(r.bookRho === null ? 'reel.6alone' : far ? 'reel.6far' : 'reel.6', lang),
+      T(far ? 'reel.6far' : close ? 'reel.6' : 'reel.6alone', lang),
     ],
     meaning: T('reel.meaning', lang),
   };

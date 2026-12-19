@@ -54,11 +54,16 @@ describe("Ohm's law words", () => {
   });
 
   it('tells the agent only what the physics worked out', () => {
-    const r = { ohms: 3.107, ohmsErr: 0.068, ohmsPerM: 3.884, rho: 4.88e-7, rhoErr: 1.6e-8, diffPercent: null, used: 6, mistakes: [] };
+    const r = { ohms: 3.107, ohmsErr: 0.068, ohmsPerM: 3.884, rho: 4.88e-7, rhoErr: 1.6e-8, diffPercent: null, bookRho: null, scattered: false, used: 6, mistakes: [] };
     expect(ohmsLawAgent.facts(r, 'en').map((f) => [f.key, f.unit])).toEqual([['rho', '× 10⁻⁷ Ω m'], ['ohms', 'Ω'], ['ohmsErr', 'Ω'], ['ohmsPerM', 'Ω/m'], ['used', '']]);
     expect(ohmsLawAgent.facts(r, 'en')[0]!.value).toBeCloseTo(4.88, 6);
     expect(ohmsLawAgent.facts({ ...r, ohms: null, ohmsErr: null, ohmsPerM: null, rho: null }, 'en').map((f) => f.key)).toEqual(['used']);
     expect(ohmsLawAgent.nextSteps({ ...r, mistakes: [{ id: 'narrow_range' }] }, 'en')).toEqual([{ id: 'narrow_range', text: OHMS_LAW_EN['narrow_range.advice'] }]);
+    const first = (x: object) => ohmsLawAgent.nextSteps({ ...r, ...x }, 'en')[0]!.text;
+    expect(first({ ohms: null })).toBe(OHMS_LAW_EN['noline.advice']);
+    expect(first({ scattered: true })).toBe(OHMS_LAW_EN['scattered.advice']);
+    expect(first({ bookRho: 4.9e-7, mistakes: [{ id: 'heating' }] })).toBe(OHMS_LAW_EN['heating.adviceAlloy']);
+    expect(first({ bookRho: 1.68e-8, mistakes: [{ id: 'heating' }] })).toBe(OHMS_LAW_EN['heating.advice']);
     expect(ohmsLawAgent.nextSteps(r, 'en').length).toBeGreaterThan(0);
     expect(ohmsLawAgent.theory('en').length).toBeGreaterThanOrEqual(4);
     expect(ohmsLawAgent.apparatus('en')).toHaveLength(9);

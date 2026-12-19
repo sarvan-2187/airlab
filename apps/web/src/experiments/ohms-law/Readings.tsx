@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ohmsLawT as T } from '@airlab/content/experiments/ohms-law';
 import type { OhmsResult } from '@airlab/physics/experiments/ohms-law';
-import { parseReading } from '../../components/exp/readings';
 import { Icon } from '../../components/Icon';
-import { I_RANGE, V_RANGE, looksLikeMilliamps } from './table';
+import { I_RANGE, looksLikeMilliamps, readCell } from './table';
 import type { Action, Row, Table, Unit } from './table';
 import { cells, fixed } from './working';
 
@@ -27,6 +26,8 @@ const Head = ({ unit }: { unit: Unit }) => (
   </>
 );
 
+export type Cell = { at: number; col: Col };
+
 type Props = {
   table: Table;
   unit: Unit;
@@ -36,12 +37,13 @@ type Props = {
   /** The row being typed in, or null. */
   active: number | null;
   onActive(at: number | null): void;
+  /** The cell the student tried to go past; an empty cell is only wrong after that. */
+  passed: Cell | null;
+  onPassed(cell: Cell | null): void;
 };
 
 /** The table the student types in. Next on the phone's keyboard goes V, I, then V of the next row. */
-export function Readings({ table: t, unit, onAction, odd, active, onActive }: Props) {
-  // An empty cell is only wrong once the student tries to go past it.
-  const [passed, setPassed] = useState<string | null>(null);
+export function Readings({ table: t, unit, onAction, odd, active, onActive, passed, onPassed }: Props) {
   const body = useRef<HTMLTableSectionElement>(null);
 
   // The phone's keyboard opens after the focus moves: bring the row back above it.
@@ -56,17 +58,17 @@ export function Readings({ table: t, unit, onAction, odd, active, onActive }: Pr
     return () => view.removeEventListener('resize', show);
   }, []);
 
-  const check = (r: Row, col: Col) => parseReading(r[col], col === 'v' ? V_RANGE : I_RANGE[unit]);
+  const check = (r: Row, col: Col) => readCell(r, col, unit);
 
   function next(at: number, col: Col) {
     const row = t.rows[at];
     if (!row || !check(row, col).ok) {
-      setPassed(cellId(col, at));
+      onPassed({ at, col });
       // Leaving the cell finishes the row, and Capture asks if the meter reads mA.
-      if (row && col === 'i' && looksLikeMilliamps([row], unit) !== null) document.getElementById(cellId(col, at))?.blur();
+      if (row && col === 'i' && looksLikeMilliamps(t.rows, unit) !== null) document.getElementById(cellId(col, at))?.blur();
       return;
     }
-    setPassed(null);
+    onPassed(null);
     if (col === 'v') focusCell('i', at);
     else if (!check(row, 'v').ok) focusCell('v', at);
     else focusCell('v', at + 1);
@@ -79,7 +81,7 @@ export function Readings({ table: t, unit, onAction, odd, active, onActive }: Pr
     const cell = (col: Col) => {
       const id = cellId(col, at);
       const c = col === 'v' ? v : i;
-      const bad = !c.ok && (passed === id || (c.reason !== 'empty' && active !== at));
+      const bad = !c.ok && ((passed?.at === at && passed.col === col) || (c.reason !== 'empty' && active !== at));
       if (bad) problem ??= T(col === 'v' ? 'cell.badV' : 'cell.badI', 'en', { r: at + 1, max: `${I_RANGE[unit].max} ${unit}` });
       return (
         <td>

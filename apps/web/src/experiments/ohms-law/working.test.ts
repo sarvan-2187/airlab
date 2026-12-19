@@ -3,7 +3,7 @@ import { OHMS_LAW_RULES } from '@airlab/content/experiments/ohms-law';
 import type { Lang } from '@airlab/contracts';
 import { analyseOhms } from '@airlab/physics/experiments/ohms-law';
 import type { Material, OhmsMistake, OhmsMistakeId } from '@airlab/physics/experiments/ohms-law';
-import { cells, column, figure, headline, mainPoint, recordResult, reel, sci, size, wireName, working } from './working';
+import { cells, column, figure, headline, mainPoint, ohmsText, points, recordResult, reel, sci, size, wireName, working } from './working';
 
 const I = [0.1, 0.18, 0.26, 0.34, 0.42, 0.5];
 const V = [0.3, 0.55, 0.85, 1.05, 1.3, 1.55];
@@ -102,6 +102,30 @@ describe('mistakes in words', () => {
     const falling = analyseOhms(I.map((i) => ({ i, v: 2 - i })), wire, lc);
     expect(falling.mistakes).toEqual([]);
     expect(mainPoint(falling, wire, 'en')?.title).toBe('There is no line to draw');
+  });
+  const messy = analyseOhms([0.6, 0.4, 1.4, 1.0, 2.2, 1.6].map((v, k) => ({ v, i: 0.1 * (k + 1) })), wire, lc);
+  it('never calls scattered readings clean', () => {
+    expect(mainPoint(messy, wire, 'en')?.title).toBe('The points are scattered');
+    expect(recordResult(messy, wire, 'en')).toContain('The points are scattered');
+    expect(recordResult(messy, wire, 'en')).not.toContain('obeys');
+  });
+  it('names every mistake, on screen and in the record', () => {
+    const both = analyseOhms(clean.rows.map((r, k) => ({ i: r.i, v: r.v + 0.3 + (k === 2 ? 0.6 : 0) })), wire, lc);
+    expect(points(both, wire, 'en').map((p) => p.title)).toEqual(['Reading 3 does not fit', 'The line misses zero']);
+    expect(points(clean, wire, 'en')).toEqual([]);
+    for (const lang of LANGS) expect(recordResult(both, wire, lang)).toContain(points(both, wire, lang)[1]!.title);
+    expect(reel(both, wire, 'en').steps[1]!.line).not.toContain('through zero');
+  });
+  it('says why there is no line, not that readings are missing', () => {
+    const falling = analyseOhms(I.map((i) => ({ i, v: 2 - i })), wire, lc);
+    expect(recordResult(falling, wire, 'en')).toBe('There is no line to draw.');
+  });
+  it('calls a result close to the book only within 10%', () => {
+    const off = { ...wire, diameterM: 0.44e-3 };
+    expect(reel(analyseOhms(clean.rows, off, lc), off, 'en').narration[5]).not.toContain('close');
+  });
+  it('keeps three figures on a small resistance', () => {
+    expect([ohmsText(0.1342), ohmsText(3.107), ohmsText(12)]).toEqual(['0.134', '3.11', '12.00']);
   });
   it('writes the result as the record needs it', () => {
     expect(recordResult(clean, wire, 'en')).toContain('(4.9 ± 0.2) × 10⁻⁷ Ω m');

@@ -10,9 +10,14 @@ export type OhmsLawAgentResult = {
   ohmsPerM: number | null;
   rho: number | null;
   diffPercent: number | null;
+  bookRho: number | null;
+  scattered: boolean;
   used: number;
   mistakes: ReadonlyArray<{ id: string; reading?: number }>;
 };
+
+/** Copper is far below this, the three resistance alloys far above. */
+const ALLOY_RHO = 1e-7;
 
 export const ohmsLawAgent: AgentHooks<OhmsLawAgentResult> = {
   facts(r) {
@@ -29,7 +34,10 @@ export const ohmsLawAgent: AgentHooks<OhmsLawAgentResult> = {
   },
   nextSteps(r) {
     const main = r.mistakes[0];
+    if (main?.id === 'heating' && r.bookRho !== null && r.bookRho > ALLOY_RHO) return [{ id: 'heating', text: local['heating.adviceAlloy'] }];
     if (main) return [{ id: main.id, text: local[`${main.id}.advice` as keyof typeof local] }];
+    if (r.ohms === null) return [{ id: 'noline', text: local['noline.advice'] }];
+    if (r.scattered) return [{ id: 'scattered', text: local['scattered.advice'] }];
     return [
       { id: 'next_wire', text: 'Measure a second wire of another material and compare the two resistivities.' },
       { id: 'viva', text: 'Take the viva to check you can explain the result.' },

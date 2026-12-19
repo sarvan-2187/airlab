@@ -4,7 +4,9 @@ import { MATERIALS } from './wire';
 import type { SetupText } from './wire';
 import type { Row } from './table';
 
-export type Draft = { setup: SetupText; rows: Row[] };
+/** The run these readings were saved as, so correcting them updates it instead of adding another. */
+export type SavedAs = { id: string; key: string; note: string };
+export type Draft = { setup: SetupText; rows: Row[]; saved?: SavedAs };
 
 const KEY = 'airlab.ohms-law.draft';
 
@@ -28,7 +30,8 @@ export function saveDraft(d: Draft): void {
 export function loadDraft(): Draft | null {
   try {
     const d = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Partial<Draft> | null;
-    return d && isSetup(d.setup) && isRows(d.rows) ? { setup: d.setup, rows: d.rows } : null;
+    if (!d || !isSetup(d.setup) || !isRows(d.rows)) return null;
+    return { setup: d.setup, rows: d.rows, ...(texts(d.saved, ['id', 'key', 'note']) ? { saved: d.saved } : {}) };
   } catch {
     return null;
   }

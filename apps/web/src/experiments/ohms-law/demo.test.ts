@@ -56,5 +56,7 @@ describe('the demo circuit', () => {
     const f = withFault(withFault(NO_FAULTS, 'diameter', true), 'heating', true);
     expect(f).toMatchObject({ diameter: false, heating: true });
     expect(withFault(f, 'diameter', true)).toMatchObject({ diameter: true, heating: false });
+    expect(withFault(f, 'zero', true)).toMatchObject({ zero: true, heating: false });
+    expect(withFault(withFault(NO_FAULTS, 'zero', true), 'heating', true).zero).toBe(false);
   });
 });

@@ -2,6 +2,7 @@
 // student reads the meters and types. The physics is in packages/physics, the
 // words in packages/content. Design: docs/design/ohms-law/spec.md.
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { ohmsLawT as T, ohmsLawVivaFor } from '@airlab/content/experiments/ohms-law';
 import type { ExpRun, Lang } from '@airlab/contracts';
 import { analyseOhms, expectedOhms } from '@airlab/physics/experiments/ohms-law';
@@ -14,33 +15,53 @@ import { Capture } from './Capture';
 import { NO_FAULTS, demoSetup } from './demo';
 import { DemoPanel } from './DemoPanel';
 import { loadDraft, saveDraft } from './draft';
-import type { Draft } from './draft';
+import type { Draft, SavedAs } from './draft';
 import './ohms-law.css';
 import { Problem } from './Problem';
 import { Record } from './Record';
 import { Result } from './Result';
 import { fromInputs, toInputs } from './runs';
 import { Setup } from './Setup';
-import { readingsOf, startTable } from './table';
-import type { Row } from './table';
+import { readingsOf, startTable, table } from './table';
+import type { Row, Table } from './table';
 import { blankSetup, nextWire, readSetup, withUnit } from './wire';
 import type { Run } from './wire';
 import { headline, mainPoint } from './working';
 
 type Screen = 'setup' | 'thin' | 'capture' | 'result' | 'viva' | 'record';
-/** `key` is everything the result depends on, so the same run is never saved twice. */
-type Saved = { id: string; key: string; run: Run; result: OhmsResult; note: string };
+/** `key` is everything the result depends on: unchanged, the run is not saved again. Corrected, it keeps its id and the student's note. */
+type Saved = SavedAs & { run: Run; result: OhmsResult };
 
 /** Under this a school voltmeter barely moves. */
 const TOO_LITTLE_OHMS = 0.5; // tune
 
 const analyse = (rows: Row[], run: Run) => analyseOhms(readingsOf(rows, run.unit).readings, run.wire, run.lc);
 
+const keyOf = (d: Draft) => JSON.stringify({ setup: d.setup, rows: d.rows });
+
+/** The run a draft was saved as, worked out again from what was typed. */
+function savedOf(d: Draft | null): Saved | null {
+  const read = d?.saved && readSetup(d.setup);
+  return d?.saved && read && read.ok ? { ...d.saved, run: read.run, result: analyse(d.rows, read.run) } : null;
+}
+
+/** No line, or a scattered one, has no rule of its own: ask how the meters are connected and read. */
+function vivaKey(s: Saved): string {
+  return s.result.mistakes[0]?.id ?? (mainPoint(s.result, s.run.wire, 'en') ? 'outlier' : 'none');
+}
+
 function reopen(old: ExpRun | undefined): { draft: Draft; saved: Saved } | null {
   const draft = old && fromInputs(old.inputs);
-  const read = draft && readSetup(draft.setup);
-  if (!old || !draft || !read || !read.ok) return null;
-  return { draft, saved: { id: old.id, key: JSON.stringify(draft), run: read.run, result: analyse(draft.rows, read.run), note: old.interpretation } };
+  if (!old || !draft) return null;
+  const saved = savedOf({ ...draft, saved: { id: old.id, key: keyOf(draft), note: old.interpretation } });
+  return saved && { draft, saved };
+}
+
+type VivaProps = { mistake: string } & Omit<ComponentProps<typeof VivaRunner>, 'questionsFor'>;
+
+function Viva({ mistake, ...rest }: VivaProps) {
+  const questionsFor = useCallback((l: Lang) => ohmsLawVivaFor(mistake, l), [mistake]);
+  return <VivaRunner {...rest} questionsFor={questionsFor} />;
 }
 
 export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) {
@@ -54,17 +75,21 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
   const [faults, setFaults] = useState(NO_FAULTS);
   const [demoRows, setDemoRows] = useState<Row[]>([]);
   const [fix, setFix] = useState<number | null>(null);
-  const [saved, setSaved] = useState<Saved | null>(old?.saved ?? null);
+  const [savedReal, setSavedReal] = useState<Saved | null>(() => (demo ? null : (old?.saved ?? savedOf(start))));
+  const [savedDemo, setSavedDemo] = useState<Saved | null>(demo && old ? old.saved : null);
+  const [saved, setSaved] = demo ? [savedDemo, setSavedDemo] : [savedReal, setSavedReal];
 
   // Each screen opens at its top.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
 
-  // A reopened run is already saved; only a new one needs the draft.
+  // Looking at a reopened run must not push out a draft. Changing it must be kept.
   useEffect(() => {
-    if (!old) saveDraft({ setup, rows: typed.rows });
-  }, [old, setup, typed.rows]);
+    if (keyOf({ setup, rows: typed.rows }) === old?.saved.key) return;
+    const as = savedReal && { id: savedReal.id, key: savedReal.key, note: savedReal.note };
+    saveDraft({ setup, rows: typed.rows, ...(as ? { saved: as } : {}) });
+  }, [old, setup, typed.rows, savedReal]);
 
   const now: Draft = demo ? { setup: demoSetup(faults), rows: demoRows } : { setup, rows: typed.rows };
   const read = readSetup(now.setup);
@@ -74,6 +99,12 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
     saveSettings({ lengthM: 1, ...loadSettings(), lang: l });
   }
 
+  function onTable(t: Table) {
+    setTyped(t);
+    // Every reading gone: what comes next is another run.
+    if (readingsOf(t.rows, setup.unit).readings.length === 0) setSavedReal(null);
+  }
+
   function type(at: number | null) {
     setFix(at);
     setScreen('capture');
@@ -81,30 +112,40 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
 
   function see() {
     if (!read.ok) return setScreen('setup');
-    const key = JSON.stringify(now);
-    // Nothing changed since the last result: show it again, do not save it twice.
+    const tidy = table(typed, { type: 'tidy' });
+    if (!demo) setTyped(tidy);
+    const rows = demo ? demoRows : tidy.rows;
+    const key = keyOf({ setup: now.setup, rows });
+    // Nothing changed since the last result: show it again.
     if (saved?.key !== key) {
-      const result = analyse(now.rows, read.run);
+      const result = analyse(rows, read.run);
       const entry: ExpRun<OhmsResult> = {
-        id: crypto.randomUUID(),
+        id: saved?.id ?? crypto.randomUUID(),
         experiment: 'ohms-law',
         savedAt: new Date().toISOString(),
         demo,
         lang,
         headline: headline(result),
         mainMistake: result.mistakes[0]?.id,
-        inputs: toInputs(now.setup, now.rows),
+        inputs: toInputs(now.setup, rows),
         result,
-        interpretation: '',
+        interpretation: saved?.note ?? '',
       };
       // Private mode or full storage: the student still sees the result.
       saveExpRun(entry).catch(() => undefined);
-      setSaved({ id: entry.id, key, run: read.run, result, note: '' });
+      setSaved({ id: entry.id, key, run: read.run, result, note: entry.interpretation });
     }
     setScreen('result');
   }
 
+  function done() {
+    // A finished run leaves the draft, so the next visit is the next wire.
+    if (!demo && !unchangedOld) saveDraft({ setup: nextWire(setup), rows: [] });
+    onExit();
+  }
+
   function startAgain() {
+    setSaved(null);
     if (demo) {
       setDemoRows([]);
       return setScreen('capture');
@@ -113,8 +154,7 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
     setScreen('setup');
   }
 
-  const mistake = saved?.result.mistakes[0]?.id ?? 'none';
-  const questionsFor = useCallback((l: Lang) => ohmsLawVivaFor(mistake, l), [mistake]);
+  const unchangedOld = old !== null && saved?.id === old.saved.id && saved.key === old.saved.key;
 
   function view() {
     if (screen === 'capture' && read.ok) {
@@ -126,6 +166,8 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
             faults={faults}
             rows={demoRows}
             onDemo={(f, rows) => {
+              // Another fault, or a fresh set of readings, is another run.
+              if (f !== faults || rows.length <= demoRows.length) setSavedDemo(null);
               setFaults(f);
               setDemoRows(rows);
             }}
@@ -134,7 +176,7 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
           />
         );
       }
-      return <Capture lang={lang} run={read.run} table={typed} onTable={setTyped} onUnit={(u) => setSetup(withUnit(setup, u))} fix={fix} onSee={see} onBack={back} />;
+      return <Capture lang={lang} run={read.run} table={typed} onTable={onTable} onUnit={(u) => setSetup(withUnit(setup, u))} fix={fix} onSee={see} onBack={back} />;
     }
     if (screen === 'thin' && read.ok) {
       const change = () => setScreen('setup');
@@ -151,9 +193,9 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
     }
     if (saved && screen === 'viva') {
       return (
-        <VivaRunner
+        <Viva
           lang={lang}
-          questionsFor={questionsFor}
+          mistake={vivaKey(saved)}
           subtitle={mainPoint(saved.result, saved.run.wire, lang)?.title}
           onDone={() => setScreen('record')}
           onBack={() => setScreen('result')}
@@ -173,14 +215,14 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
               saveExpInterpretation(saved.id, note).catch(() => undefined);
             }}
             onBack={() => setScreen('result')}
-            onDone={onExit}
+            onDone={done}
           />
         );
       }
       return (
         <Result
           {...common}
-          onBack={() => (oldRun ? onExit() : type(null))}
+          onBack={() => (unchangedOld ? onExit() : type(null))}
           onFix={(reading) => type(readingsOf(typed.rows, setup.unit).from[reading] ?? null)}
           onAdd={() => type(null)}
           onCheckWire={() => setScreen('setup')}
@@ -199,7 +241,7 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
         setup={setup}
         onSetup={setSetup}
         kept={readingsOf(typed.rows, setup.unit).readings.length}
-        onClear={() => setTyped(startTable())}
+        onClear={() => onTable(startTable())}
         onStart={(run) => {
           setDemo(false);
           const ohms = expectedOhms(run.wire);

@@ -53,13 +53,13 @@ html:has(.ohm-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
 .ohm-in:focus { outline: none; background: var(--sheet); border-color: var(--accent-ink); }
 .ohm-in[aria-invalid='true'] { border-color: var(--error); }
 .ohm-odd .ohm-in { border-color: var(--warn); }
-.ohm-x { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 22px; background: none; color: var(--live-muted); cursor: pointer; }
+.ohm-x { width: 48px; height: 48px; margin: 0 -2px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 24px; background: none; color: var(--live-muted); cursor: pointer; }
 .ohm-x svg { width: 18px; height: 18px; }
 .ohm-x:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -3px; }
 .ohm-why { margin: 8px 0 0; display: flex; gap: 8px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--warn); }
 .ohm-why svg { width: 20px; height: 20px; flex: none; }
 .ohm-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 6px 0 16px; border-radius: 16px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; }
-.ohm-undo button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.ohm-undo button { min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .ohm-undo button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
 
 /* A reading left out of the line: ringed on the graph, starred in the table */
@@ -102,6 +102,11 @@ html:has(.ohm-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
 .ohm-wires tbody :is(th, td) { padding: 10px 4px; text-align: left; border-top: 1px solid var(--track); white-space: nowrap; }
 .ohm-wires tbody th { white-space: normal; }
 .ohm-wires small { display: block; font-size: 13px; font-weight: 400; color: var(--muted-2); }
+
+/* More than one mistake */
+.ohm-other { padding-top: 12px; }
+.ohm-other + .ohm-other { margin-top: 12px; border-top: 1px solid var(--track); }
+.ohm-other h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; font-weight: 700; }
 
 /* Problem screens */
 .ohm-state { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: calc(100dvh - var(--tabbar-h) - 260px); padding: 0 10px 64px; }
