@@ -1,0 +1,102 @@
+import { pendulumManualT } from '@airlab/content/experiments/pendulum';
+import type { Lang } from '@airlab/contracts';
+import type { LengthGraph } from '@airlab/physics';
+
+type Point = { lengthM: number; t2: number };
+
+const W = 320;
+const H = 240;
+const PAD = { l: 40, r: 12, t: 12, b: 34 };
+const CURVE_STEPS = 48;
+
+/**
+ * The manual's L–T graph (NCERT kit manual E6, Fig. E 6.2), drawn from the same
+ * points as the L–T² graph: L up, T across, like LtChart. The curve is the same
+ * fitted line, L = slope × T² + intercept, plotted against T, so it is a
+ * parabola and no new physics. A mark at T = 2 s shows the second's pendulum.
+ */
+export function LtCurveChart({ points, fit, summary }: { points: Point[]; fit: LengthGraph | null; summary: string }) {
+  const ts = points.map((p) => Math.sqrt(p.t2));
+  const xMax = Math.max(2.2, Math.ceil(Math.max(0, ...ts) * 1.1 * 2) / 2);
+  const yMax = Math.max(1.2, Math.ceil(Math.max(0, ...points.map((p) => p.lengthM)) * 1.1 * 5) / 5);
+  const x = (tS: number) => PAD.l + (tS / xMax) * (W - PAD.l - PAD.r);
+  const y = (l: number) => H - PAD.b - (l / yMax) * (H - PAD.t - PAD.b);
+  const xTicks = Array.from({ length: Math.round(xMax / 0.5) + 1 }, (_, i) => i * 0.5);
+  const yTicks = Array.from({ length: Math.round(yMax / 0.2) + 1 }, (_, i) => Math.round(i * 0.2 * 10) / 10);
+
+  let curve = '';
+  if (fit) {
+    const parts: string[] = [];
+    for (let i = 0; i <= CURVE_STEPS; i++) {
+      const tS = (i / CURVE_STEPS) * xMax;
+      const l = fit.slope * tS * tS + fit.interceptM;
+      if (l < 0 || l > yMax) continue;
+      parts.push(`${parts.length ? 'L' : 'M'}${x(tS).toFixed(1)},${y(l).toFixed(1)}`);
+    }
+    curve = parts.join(' ');
+  }
+
+  return (
+    <figure className="lt-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
+        {xTicks.map((v) => (
+          <g key={`x${v}`}>
+            <line className="lt-grid" x1={x(v)} x2={x(v)} y1={y(0)} y2={y(yMax)} />
+            {Number.isInteger(v) && (
+              <text className="lt-tick" x={x(v)} y={H - PAD.b + 14} textAnchor="middle">{v}</text>
+            )}
+          </g>
+        ))}
+        {yTicks.map((v) => (
+          <g key={`y${v}`}>
+            <line className="lt-grid" x1={x(0)} x2={x(xMax)} y1={y(v)} y2={y(v)} />
+            <text className="lt-tick" x={PAD.l - 6} y={y(v) + 4} textAnchor="end">{v.toFixed(1)}</text>
+          </g>
+        ))}
+        <line className="lt-axis" x1={x(0)} x2={x(xMax)} y1={y(0)} y2={y(0)} />
+        <line className="lt-axis" x1={x(0)} x2={x(0)} y1={y(0)} y2={y(yMax)} />
+        <text className="lt-label" x={(x(0) + x(xMax)) / 2} y={H - 4} textAnchor="middle">T (s)</text>
+        <text className="lt-label" x={12} y={(y(0) + y(yMax)) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(y(0) + y(yMax)) / 2})`}>L (m)</text>
+        <line className="lt-mark" x1={x(2)} x2={x(2)} y1={y(0)} y2={y(yMax)} />
+        {fit && curve && (
+          <>
+            <path className="lt-fit" d={curve} fill="none" />
+            {fit.secondsLengthM > 0 && fit.secondsLengthM <= yMax && (
+              <circle className="lt-seconds" cx={x(2)} cy={y(fit.secondsLengthM)} r={5} />
+            )}
+          </>
+        )}
+        {points.map((p, i) => (
+          <circle key={`${p.lengthM}-${p.t2}`} className="lt-point" cx={x(ts[i] ?? 0)} cy={y(p.lengthM)} r={4.5} />
+        ))}
+      </svg>
+    </figure>
+  );
+}
+
+/** Screen-reader text for the L–T graph: the copy line, then each point as L and T. */
+export function ltCurveSummary(points: Point[], lang: Lang): string {
+  const list = points.map((p) => `${p.lengthM.toFixed(2)} m, ${Math.sqrt(p.t2).toFixed(2)} s`).join('; ');
+  return `${pendulumManualT('pm.ltSummary', lang)} ${list}`;
+}
+
+/** The L–T graph as a card with its title and the manual's note, for the record and the Graph tab. */
+export function LtCurveCard({
+  points,
+  fit,
+  lang,
+  className = 'scard',
+}: {
+  points: Point[];
+  fit: LengthGraph | null;
+  lang: Lang;
+  className?: string;
+}) {
+  return (
+    <section className={className}>
+      <h2 className="card-title">{pendulumManualT('pm.ltTitle', lang)}</h2>
+      <LtCurveChart points={points} fit={fit} summary={ltCurveSummary(points, lang)} />
+      <p className="text-muted">{pendulumManualT('pm.ltNote', lang)}</p>
+    </section>
+  );
+}

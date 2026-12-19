@@ -29,6 +29,9 @@ const EN = {
   'pm.resultSeconds': 'Effective length of a second’s pendulum, from the L–T² graph',
   'pm.resultSecondsNeed': 'Swing at 3 or more lengths to find the length of a second’s pendulum.',
   'pm.resultG': 'Extra result: g',
+  'pm.ltTitle': 'L–T graph',
+  'pm.ltNote': 'The same lengths against T. The points lie on a curve, part of a parabola, so the L–T² graph is the one that gives a straight line. Read the second’s pendulum where T = 2 s.',
+  'pm.ltSummary': 'Graph of L in metres against T in seconds, a smooth curve through the points. Points:',
 } as const;
 
 export type PendulumManualKey = keyof typeof EN;
@@ -57,6 +60,9 @@ const HI: Local = {
   'pm.resultSeconds': 'L–T² ग्राफ़ से सेकंड लोलक की प्रभावी लंबाई',
   'pm.resultSecondsNeed': 'सेकंड लोलक की लंबाई के लिए 3 या अधिक लंबाइयों पर झुलाएँ।',
   'pm.resultG': 'अतिरिक्त परिणाम: g',
+  'pm.ltTitle': 'L–T ग्राफ़',
+  'pm.ltNote': 'वही लंबाइयाँ, T के साथ। बिंदु एक वक्र पर हैं, जो परवलय का भाग है, इसलिए सीधी रेखा L–T² ग्राफ़ से मिलती है। सेकंड लोलक को T = 2 s पर पढ़ें।',
+  'pm.ltSummary': 'L (मीटर) का T (सेकंड) के साथ ग्राफ़, बिंदुओं से होकर एक चिकना वक्र। बिंदु:',
 };
 
 const TE: Local = {
@@ -82,6 +88,9 @@ const TE: Local = {
   'pm.resultSeconds': 'L–T² గ్రాఫ్ నుంచి సెకండ్ల లోలకం ప్రభావ పొడవు',
   'pm.resultSecondsNeed': 'సెకండ్ల లోలకం పొడవు కోసం 3 లేదా ఎక్కువ పొడవులతో ఊపండి.',
   'pm.resultG': 'అదనపు ఫలితం: g',
+  'pm.ltTitle': 'L–T గ్రాఫ్',
+  'pm.ltNote': 'అవే పొడవులు, T తో. బిందువులు ఒక వక్రంపై ఉన్నాయి, ఇది పరావలయంలో భాగం, అందుకే సరళ రేఖ L–T² గ్రాఫ్‌లో వస్తుంది. సెకండ్ల లోలకాన్ని T = 2 s వద్ద చదవండి.',
+  'pm.ltSummary': 'L (మీటర్లు) మరియు T (సెకన్లు) గ్రాఫ్, బిందువుల గుండా ఒక నునుపైన వక్రం. బిందువులు:',
 };
 
 const TA: Local = {
@@ -107,6 +116,9 @@ const TA: Local = {
   'pm.resultSeconds': 'L–T² வரைபடத்திலிருந்து வினாடி ஊசலின் விளைவு நீளம்',
   'pm.resultSecondsNeed': 'வினாடி ஊசலின் நீளத்துக்கு 3 அல்லது அதற்கு மேற்பட்ட நீளங்களில் ஆட்டுங்கள்.',
   'pm.resultG': 'கூடுதல் முடிவு: g',
+  'pm.ltTitle': 'L–T வரைபடம்',
+  'pm.ltNote': 'அதே நீளங்கள், T உடன். புள்ளிகள் ஒரு வளைவில், பரவளையத்தின் ஒரு பகுதியில், உள்ளன. எனவே நேர்கோடு L–T² வரைபடத்தில் கிடைக்கிறது. வினாடி ஊசலை T = 2 s இல் படியுங்கள்.',
+  'pm.ltSummary': 'L (மீட்டர்) மற்றும் T (வினாடி) வரைபடம், புள்ளிகள் வழியே ஒரு மென்மையான வளைவு. புள்ளிகள்:',
 };
 
 const KN: Local = {
@@ -132,6 +144,9 @@ const KN: Local = {
   'pm.resultSeconds': 'L–T² ನಕ್ಷೆಯಿಂದ ಸೆಕೆಂಡ್ ಲೋಲಕದ ಪರಿಣಾಮಕಾರಿ ಉದ್ದ',
   'pm.resultSecondsNeed': 'ಸೆಕೆಂಡ್ ಲೋಲಕದ ಉದ್ದಕ್ಕಾಗಿ 3 ಅಥವಾ ಹೆಚ್ಚು ಉದ್ದಗಳಲ್ಲಿ ತೂಗಿಸಿ.',
   'pm.resultG': 'ಹೆಚ್ಚುವರಿ ಫಲಿತಾಂಶ: g',
+  'pm.ltTitle': 'L–T ನಕ್ಷೆ',
+  'pm.ltNote': 'ಅದೇ ಉದ್ದಗಳು, T ಜೊತೆ. ಬಿಂದುಗಳು ಒಂದು ವಕ್ರರೇಖೆಯ ಮೇಲೆ, ಪರವಲಯದ ಭಾಗದಲ್ಲಿ, ಇವೆ. ಹಾಗಾಗಿ ಸರಳರೇಖೆ L–T² ನಕ್ಷೆಯಲ್ಲಿ ಸಿಗುತ್ತದೆ. ಸೆಕೆಂಡ್ ಲೋಲಕವನ್ನು T = 2 s ನಲ್ಲಿ ಓದಿ.',
+  'pm.ltSummary': 'L (ಮೀಟರ್) ಮತ್ತು T (ಸೆಕೆಂಡ್) ನಕ್ಷೆ, ಬಿಂದುಗಳ ಮೂಲಕ ಒಂದು ನಯವಾದ ವಕ್ರರೇಖೆ. ಬಿಂದುಗಳು:',
 };
 
 const LOCAL: Record<Exclude<Lang, 'en'>, Local> = { hi: HI, te: TE, ta: TA, kn: KN };

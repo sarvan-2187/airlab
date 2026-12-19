@@ -16,6 +16,9 @@ const KEYS: PendulumManualKey[] = [
   'pm.resultSeconds',
   'pm.resultSecondsNeed',
   'pm.resultG',
+  'pm.ltTitle',
+  'pm.ltNote',
+  'pm.ltSummary',
 ];
 
 describe('pendulum record from the manual', () => {

@@ -8,6 +8,7 @@ import { LtChart } from '../components/LtChart';
 import { Notice } from '../components/Notice';
 import { SpringGraphCard, springGraphFor } from '../components/SpringGraphCard';
 import { listRuns } from '../state/db';
+import { LtCurveCard } from './GraphLT';
 import type { SavedRun } from '../state/db';
 import { countsForGraph, exampleReadings, lengthCount, toReading } from '../state/graphRuns';
 
@@ -116,6 +117,8 @@ export function LengthGraph({ lang, initial = 'pendulum' }: Props) {
           {t(example ? 'graph.exampleHide' : 'graph.example', lang)}
         </button>
       </section>
+
+      {points.length > 0 && <LtCurveCard points={points} fit={fit} lang={lang} className="gcard" />}
 
       {!example && (
         <section className="scard graph-list-card">

@@ -10,6 +10,7 @@ import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
 import { SwingChart } from '../components/SwingChart';
 import { getRun, saveInterpretation } from '../state/db';
+import { LtCurveCard } from './GraphLT';
 import { plusMinus } from '../state/format';
 import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
@@ -210,6 +211,9 @@ export function Record({ runId, run, result, onBack, onAgain, onStep }: Props) {
           <SwingChart run={run} say={say} />
         </section>
         {graph.fit && !graph.example && <LtCard graph={graph} say={say} className="print-keep" />}
+        {graph.fit && !graph.example && (
+          <LtCurveCard points={graph.points} fit={graph.fit} lang={lang} className="print-keep" />
+        )}
         <section>
           <h2>{pm('pm.precautions')}</h2>
           <ol>
