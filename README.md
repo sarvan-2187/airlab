@@ -89,6 +89,24 @@ Everything below is built and runs on the phone with no server. Items marked *(n
 - **The sound stays on the phone.** It is measured in memory and never saved or sent.
 - **Demo:** drag the bridge, pluck, and cause four mistakes on purpose. The made-up sound goes through the same note finder as the microphone.
 
+### Ohm's law and resistivity
+
+*Demo tested; not yet tried with real apparatus.*
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/ohms-law-dark.png">
+    <img src="docs/media/ohms-law-light.png" width="800" alt="Ohm's law screens: the circuit diagram, a typed table with one reading marked, the demo meters and rheostat, and the result">
+  </picture>
+</p>
+
+- **The student reads the meters and types V and I.** The app draws the graph of V against I as the readings come in, and checks each one. It does not watch the meters.
+- **Finds** the resistance from the slope, the resistance per metre, and the resistivity with its uncertainty, next to the book value for nichrome, constantan, manganin or copper.
+- **Catches a slip while the circuit is still connected:** a reading far from the line is marked at once, with the row to read again.
+- **Mistakes it names:** too few readings, currents too close together, one reading misread, a line that misses zero, a wire that warmed up, resistivity far from the book value.
+- **Compare wires:** CBSE asks for two or three, so each result lists the ones measured before it.
+- **Demo:** two needle meters and a rheostat to drag, with five mistakes to cause on purpose. Its readings go through the same table and checks as typed ones.
+
 ### Setting up
 
 - **Pick the experiment** on the Lab screen and set the length (or mass) with − and +.
