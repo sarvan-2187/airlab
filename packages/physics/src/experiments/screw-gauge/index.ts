@@ -263,3 +263,27 @@ export function checkTrial(entries: TrialEntries, truth: TrialTruth): TrialCheck
   const first = SCREW_GAUGE_RULE_ORDER.find((id) => found.has(id)) ?? null;
   return { parts: { zeroError, psr, csr, corrected }, first };
 }
+
+/** Ideal zeroed micrometer for the 3D demonstration. Integer divisions keep
+ * the spindle, the rotating graduation and the half-millimetre carry together. */
+const contactDiv = { empty: 0, wire: 82, sheet: 28 };
+export type GaugeSample = keyof typeof contactDiv;
+
+export function screwPosition(sample: GaugeSample, requestedDiv: number) {
+  if (!Number.isFinite(requestedDiv)) throw new RangeError('Invalid thimble position');
+  const pitch = pitchMm(1, 2);
+  const divisions = 50;
+  const lcMm = leastCountMm(pitch, divisions);
+  const minDiv = contactDiv[sample];
+  const maxDiv = 5 * divisions;
+  const steps = Math.max(minDiv, Math.min(maxDiv, Math.round(requestedDiv)));
+  const csrDiv = steps % divisions;
+  const psrMm = Math.floor(steps / divisions) * pitch;
+  const digits = lcDecimals(lcMm);
+  const gapMm = Number(readingMm(psrMm, csrDiv, lcMm).toFixed(digits));
+  return {
+    sample, steps, minDiv, maxDiv, contact: steps === minDiv, sizeMm: minDiv * lcMm,
+    pitchMm: pitch, divisions, lcMm, digits, psrMm, csrDiv, gapMm,
+  };
+}
+export type SpindlePosition = ReturnType<typeof screwPosition>;

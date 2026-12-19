@@ -11,6 +11,23 @@ const AT = { en: 0, hi: 1, te: 2, ta: 3, kn: 4 } as const;
 
 /** Screen text: English only, like the rest of the UI (CONTEXT.md section 10). */
 const UI = {
+  openModel: 'Explore the 3D screw gauge',
+  modelTitle: '3D screw gauge',
+  modelDemo: 'Screw gauge · Demo',
+  modelWire: 'Wire',
+  modelSheet: 'Sheet',
+  modelZero: 'Empty',
+  modelReset: 'Reset view',
+  modelScale: 'Magnified scale',
+  modelHint: 'Drag the thimble up to open or down to close. Drag the frame to rotate.',
+  modelGrip: 'Arrow keys turn the thimble. Hold Shift and use the arrows to rotate the view.',
+  modelGap: 'Gap',
+  modelZeroed: 'Zero check',
+  modelClose: 'Use the ratchet',
+  modelOpen: 'Open the screw',
+  modelEquation: 'Pitch scale + circular reading × least count',
+  modelPlus: '+',
+  modelMinus: '−',
   title: 'Screw gauge',
   modeCheck: 'Check my readings',
   modeCheckLine: 'Type the table from your notebook. AirLab redoes every row.',

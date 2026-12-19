@@ -29,9 +29,10 @@ import type { Step } from '../../components/StepStrip';
 import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
 import type { ExperimentAppProps } from '../types';
 import { demoTable } from './demo';
+import { GaugePreview } from './GaugePreview';
 import { Practice } from './Practice';
 
-type Screen = 'setup' | 'result' | 'viva' | 'record';
+type Screen = 'model' | 'setup' | 'result' | 'viva' | 'record';
 type Measured = 'wire' | 'sheet';
 type Saved = { id: string; result: ScrewGaugeResult; measured: Measured; demo: boolean; interpretation: string; pitchMm: number; divisions: number };
 
@@ -160,6 +161,8 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
   const onStep = (s: Step) => setScreen(s);
   const questionsFor = useCallback((l: Lang) => screwGaugeVivaFor(saved?.result.mistakes[0]?.id ?? 'none', l), [saved]);
 
+  if (screen === 'model') return <GaugePreview lang={lang} back={() => setScreen('setup')} />;
+
   const modeSwitch = (
     <div className="seg" role="group" aria-label={say('title')}>
       {(['check', 'practise'] as const).map((m) => (
@@ -198,6 +201,7 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
         }
       >
         {modeSwitch}
+        <button type="button" className="btn btn-secondary btn-block" onClick={() => setScreen('model')}>{say('openModel')}</button>
         <section className="scard">
           <h2 className="card-title">{say('modeCheck')}</h2>
           <p className="text-muted">{say('modeCheckLine')}</p>
