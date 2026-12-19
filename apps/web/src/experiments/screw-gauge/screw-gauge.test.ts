@@ -32,3 +32,37 @@ describe('screw gauge demo, end to end', () => {
     expect(p.zeroErrorMm).toBe(0);
   });
 });
+
+import { checkTrial } from '@airlab/physics/experiments/screw-gauge';
+import { DIVISIONS, LC_MM, newRound, shownReading } from './Practice';
+
+describe('drawn screw gauge', () => {
+  it('least count is 0.01 mm for pitch 0.5 mm and 50 divisions', () => {
+    expect(LC_MM).toBeCloseTo(0.01, 12);
+    expect(DIVISIONS).toBe(50);
+  });
+
+  it('rounds stay inside 0.40 to 2.60 mm and −5 to +5 divisions', () => {
+    for (const r of [0, 0.5, 0.999].map((v) => newRound(() => v))) {
+      expect(r.wireDiv).toBeGreaterThanOrEqual(40);
+      expect(r.wireDiv).toBeLessThanOrEqual(260);
+      expect(Math.abs(r.zeroDiv)).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('a negative zero error shows as 47 on the circular scale with the screw closed', () => {
+    expect(shownReading(0, -3)).toEqual({ psrMm: -0.5, csrDiv: 47, shownDiv: -3 });
+    expect(shownReading(0, 4)).toEqual({ psrMm: 0, csrDiv: 4, shownDiv: 4 });
+  });
+
+  it('reading what the drawing shows, with the zero error subtracted, gives the wire back', () => {
+    const round = { wireDiv: 178, zeroDiv: -3 };
+    const s = shownReading(round.wireDiv, round.zeroDiv); // 175 div: PSR 1.5 mm, CSR 25
+    expect(s).toEqual({ psrMm: 1.5, csrDiv: 25, shownDiv: 175 });
+    const ze = round.zeroDiv * LC_MM;
+    const corrected = s.psrMm + s.csrDiv * LC_MM - ze;
+    expect(corrected).toBeCloseTo(1.78, 10);
+    const c = checkTrial({ zeroErrorMm: ze, psrMm: s.psrMm, csrDiv: s.csrDiv, correctedMm: 1.78 }, { lcMm: LC_MM, zeroErrorMm: ze, psrMm: s.psrMm, csrDiv: s.csrDiv });
+    expect(c.first).toBeNull();
+  });
+});

@@ -1,0 +1,19 @@
+/* Drawn screw gauge (Mode 1). Colours come from the theme, so light and pitch-black dark both work. */
+.sg-figure { margin: 0; }
+.sg-figure svg { display: block; width: 100%; height: auto; touch-action: none; }
+.sg-figure svg:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; border-radius: 8px; }
+.sg-frame { fill: var(--card-solid); stroke: var(--ink); stroke-width: 1.5; }
+.sg-sleeve { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.sg-thimble { fill: var(--card-solid); stroke: var(--ink); stroke-width: 1.5; cursor: grab; }
+.sg-ref { stroke: var(--ink); stroke-width: 1.4; }
+.sg-tick { stroke: var(--ink); stroke-width: 1; }
+.sg-tick-major { stroke: var(--ink); stroke-width: 1.6; }
+.sg-num { fill: var(--ink); font-size: 7px; font-variant-numeric: tabular-nums; }
+.sg-wire { fill: var(--accent-ink); }
+.sg-spindle { fill: var(--ink-muted); }
+.sg-turns { display: flex; gap: 12px; margin-top: 8px; }
+.sg-turns .btn { min-height: 48px; min-width: 48px; flex: 1; }
+.sg-marks { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.sg-marks li { display: flex; justify-content: space-between; gap: 12px; }
+.sg-ok { color: var(--accent-ink); font-weight: 600; }
+.sg-bad { color: var(--ink); font-weight: 600; text-decoration: underline wavy; }

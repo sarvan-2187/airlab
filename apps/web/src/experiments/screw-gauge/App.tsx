@@ -27,6 +27,7 @@ import type { Step } from '../../components/StepStrip';
 import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
 import type { ExperimentAppProps } from '../types';
 import { demoTable } from './demo';
+import { Practice } from './Practice';
 
 type Screen = 'setup' | 'result' | 'viva' | 'record';
 type Measured = 'wire' | 'sheet';
@@ -104,6 +105,7 @@ function mark(ok: boolean | null): string {
 export function App({ lang, run, onExit }: ExperimentAppProps) {
   const say = (key: ScrewGaugeKey) => screwGaugeT(key, lang);
   const [screen, setScreen] = useState<Screen>(run ? 'result' : 'setup');
+  const [mode, setMode] = useState<'check' | 'practise'>('check');
   const [measured, setMeasured] = useState<Measured>('wire');
   const [gauge, setGauge] = useState<Record<string, string>[]>([{}]);
   const [rows, setRows] = useState<Record<string, string>[]>([{}, {}, {}, {}]);
@@ -151,6 +153,26 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
   const onStep = (s: Step) => setScreen(s);
   const questionsFor = useCallback((l: Lang) => screwGaugeVivaFor(saved?.result.mistakes[0]?.id ?? 'none', l), [saved]);
 
+  const modeSwitch = (
+    <div className="seg" role="group" aria-label={say('title')}>
+      {(['check', 'practise'] as const).map((m) => (
+        <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+          {say(m === 'check' ? 'modeCheck' : 'modePractise')}
+        </button>
+      ))}
+    </div>
+  );
+
+  if ((screen === 'setup' || !saved) && mode === 'practise') {
+    return (
+      <ExpScreen lang={lang} title={experimentTitle('screw-gauge')} onBack={onExit}>
+        {modeSwitch}
+        <p className="text-muted">{say('modePractiseLine')}</p>
+        <Practice lang={lang} />
+      </ExpScreen>
+    );
+  }
+
   if (screen === 'setup' || !saved) {
     return (
       <ExpScreen
@@ -168,6 +190,7 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
           </>
         }
       >
+        {modeSwitch}
         <section className="scard">
           <h2 className="card-title">{say('modeCheck')}</h2>
           <p className="text-muted">{say('modeCheckLine')}</p>
