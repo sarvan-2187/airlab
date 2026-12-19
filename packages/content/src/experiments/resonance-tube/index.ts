@@ -2,6 +2,10 @@
 import type { Lang, VivaQuestion } from '@airlab/contracts';
 import { local, ui } from './en';
 import { viva } from './viva.en';
+import * as hi from './hi';
+import * as kn from './kn';
+import * as ta from './ta';
+import * as te from './te';
 import type { TubeLocal, VivaText } from './local';
 
 export { tubeAgent } from './agent';
@@ -13,7 +17,7 @@ export type TubeLocalKey = keyof typeof local;
 export const TUBE_LOCAL_KEYS = Object.keys(local) as TubeLocalKey[];
 export const TUBE_RULES = ['tone_not_heard', 'one_resonance', 'wrong_harmonic', 'end_correction_odd', 'v_off'] as const;
 
-const LOCAL: Partial<Record<Lang, { local: TubeLocal; viva: VivaText }>> = {};
+const LOCAL: Partial<Record<Lang, { local: TubeLocal; viva: VivaText }>> = { hi, te, ta, kn };
 
 /** A string in the student's language (the screens' own words are English only), with {name} gaps filled from `values`. */
 export function tubeT(key: TubeKey, lang: Lang = 'en', values: Record<string, string | number> = {}): string {
