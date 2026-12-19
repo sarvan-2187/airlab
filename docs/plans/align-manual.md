@@ -5,7 +5,7 @@ Branch `align/manual`. Closes the gaps in `docs/research/ncert-kit-manual.md`, "
 ## Done
 
 1. **Pendulum record (E6).** The manual's aim (both graphs and the second's pendulum, g as the extra result), its apparatus, L = l + r + e, the five precautions, and a note that AirLab times 10 swings from the camera instead of 20 to 25 by stopwatch. The result lists the L–T curve, the L–T² line and the second's pendulum length once 3 or more lengths are in. The setup hint explains L = l + r + e. The 10° warning stays; the viva reason for `wide-best-angle` now says the manual allows 15° (g about 0.9% low) and AirLab asks for below 10° (about 0.4% low). Copy in `packages/content/src/experiments/pendulum/manual.ts`, so `packages/contracts` is untouched.
-2. **L–T graph.** `apps/web/src/screens/GraphLT.tsx` draws L against T from the same points as the L–T² graph: the same fitted line plotted against T (a parabola), labelled as a curve, with a mark at T = 2 s. Shown on the record and on the Graph tab. Axes match the existing L–T² chart (L up); the manual puts L across.
+2. **L–T graph.** `apps/web/src/screens/GraphLT.tsx` draws L against T from the same points as the L–T² graph: the same fitted line plotted against T (a parabola), labelled as a curve, with a mark at T = 2 s. Shown on the record and on the Graph tab. Both pendulum graphs now put L across, as the manual does (Sarvan's call, Dec 19); `components/LtChart.tsx` changed for that, plotting only.
 4. **Spring record (E9).** The manual's aim and apparatus, the columns of Table E 9.1 that AirLab measures (m, mₛ, n, t, T = t/n), the three precautions, and the camera-timing note. The pointer position x is left out: the camera does not read the scale.
 
 ## Not done, for the finale
