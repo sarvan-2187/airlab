@@ -1,0 +1,29 @@
+.sg-preview button { min-height: 48px; min-width: 48px; }
+.sg-preview .round { width: 48px; height: 48px; }
+.sg-preview .scard { min-width: 0; gap: 8px; }
+.sg-stage { position: relative; background: radial-gradient(ellipse at 44% 40%,var(--sheet),var(--paper) 80%); box-shadow: inset 0 0 0 1px var(--rule); border-radius: 18px; }
+.sg-stage canvas { display: block; width: 100%; aspect-ratio: 420/268; border-radius: inherit; cursor: grab; touch-action: none; user-select: none; }
+.sg-stage canvas:active { cursor: grabbing; }
+.sg-preview :is(canvas,button):focus-visible { outline: 3px solid var(--accent-ink); }
+.sg-preview :is(.sg-stage,.sg-result) button { display: grid; place-items: center; border: 0; color: var(--accent-ink); background: var(--accent-tint); border-radius: 16px; font-size: 24px; cursor: pointer; }
+.sg-preview .sg-stage button { position: absolute; right: 6px; bottom: 6px; background: transparent; }
+.sg-stage button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sg-result { display: flex; align-items: center; justify-content: space-between; text-align: center; gap: 6px; }
+.sg-result span { display: block; font-size: 14px; font-weight: 600; }
+.sg-result strong { color: var(--accent-ink); font-size: 28px; }
+.sg-result button:disabled { opacity: .4; }
+.sg-scale { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 15px; }
+.sg-scale text { font-size: 15px; font-weight: 600; text-anchor: middle; }
+.sg-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
+.sg-caption span { font-size: 13px; }
+.sg-preview .working { display: grid; gap: 6px; font-size: 15px; }
+@media (max-width: 360px) {
+  .sg-preview .scard { padding-inline: 10px; }
+  .sg-preview .seg button { font-size: 13px; }
+}
+
+.sg-preview [data-contact="true"] .sg-result strong { color: var(--ok); }
+.sg-preview [data-contact="true"] .sg-scale { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-tint); }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-preview .sg-scale { transition: border-color .14s, box-shadow .14s; }
+}
