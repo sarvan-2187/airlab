@@ -62,7 +62,7 @@ The **Lab** home follows the NCERT physics lab kit manual: the ready experiments
 
 ## Features
 
-Seven experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law** and the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass). The resonance tube is built and waits for its ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Nine experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law**, the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass), **viscosity** (tested in demo mode, not yet with a real jar) and the **resonance tube** (tested in demo mode, not yet with a real tube). Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
 ### Pendulum and spring
 
@@ -111,7 +111,7 @@ Seven experiments are live on the Lab home: the **pendulum**, the **spring**, th
 
 ### Resonance tube
 
-*Demo tested; not yet tried with real apparatus. Hidden on the Lab home until its ship gate. On a vivo V29e the phone heard its own 512 Hz tone well above the room, but no tube has been used yet.*
+*Demo tested; not yet tried with real apparatus. On a vivo V29e the phone heard its own 512 Hz tone well above the room, but no tube has been used yet.*
 
 <p align="center">
   <picture>
@@ -140,9 +140,17 @@ The Earth's horizontal magnetic field with a coil and a compass (Class 12). The 
 - **Vernier calipers** (Class 11 · E1): practise on a drawn calliper or a 3D one you can turn, with a sphere and a cylinder. Drag the jaw, feel the scale ticks, read the zero error, then check your own readings: corrected readings, mean, viva and practical record.
 - **Screw gauge** (Class 11 · E2): the same two modes, with a 3D gauge for a wire and a sheet, spindle ticks and a buzz from the ratchet.
 
+### Viscosity
+
+*Demo tested; not yet tried with real apparatus.* The viscosity of a liquid from the steady speed of a small ball falling through it (Class 11). The camera follows a coloured ball past a ruler.
+
+- **Results:** the viscosity with its spread over three drops, the distance and time graph with the steady part marked, and the table value for glycerine and castor oil.
+- **Mistakes it names:** ball lost, timed too near the surface, fall too fast for Stokes' law, jar too narrow, too few drops, readings that vary.
+- **Demo:** set the ball and the liquid, in 2D or on a 3D jar, and cause each mistake on purpose.
+
 ### In development
 
-Still to come, built the same way: viscosity and induction.
+Still to come, built the same way: induction.
 
 ### Setting up
 
@@ -327,7 +335,7 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Costs nothing to serve.** Static files and a one-time model download. One more school adds no server cost.
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
-- **One engine, more practicals.** Track, model, check, teach. Seven experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
+- **One engine, more practicals.** Track, model, check, teach. Nine experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
 
 ## Try it
 

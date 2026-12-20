@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest';
 import {measure,defaults} from '@airlab/physics/experiments/viscosity';
 import {runDemo,demoDefaults} from './demo';
-import {report,entry} from './report';
+import {report,entry,sci} from './report';
 
 it('saves measured data, comparison and five board columns',()=>{
   const r=runDemo(demoDefaults);
@@ -24,6 +24,10 @@ it('never reports a failed fit as a zero viscosity or compares honey',()=>{
   expect(r.difference).toBeNull();
   expect(report(r,'en').table.rows[0]![4]).toBe('–');
   expect(report(r,'en').result).not.toContain('0.000');
+});
+it('writes r squared as a power of ten',()=>{
+  expect(sci(4e-6)).toBe('4.00 × 10⁻⁶');
+  expect(report(runDemo(demoDefaults),'en').working[1]!.line).toBe('r² = 4.00 × 10⁻⁶ m²');
 });
 it('uses the actual estimate for the wall calculation only',()=>{
   const r=runDemo({...demoDefaults,narrow:true});

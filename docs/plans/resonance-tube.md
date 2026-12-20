@@ -17,9 +17,9 @@ Branch `exp/resonance-tube-final`. Items are those of `docs/prompts/exp-finish-c
 | 9 | Agent hooks | Done | `agent.ts` in content |
 | 10 | Offline, loaded on demand | Works, but 39.8 KB gzipped, over the 30 KB aim | `def.ts`, `index.ts` |
 
-**Live microphone path: Coming soon.** On a vivo V29e the phone hears its own tone well above the room, but the loudest point has not been looked for in a real tube. The lengths are always read and typed by the student, and the demo works without a microphone.
+**Live microphone path: not proven on a real tube yet.** On a vivo V29e the phone hears its own tone well above the room, but the loudest point has not been looked for in a real tube. The lengths are always read and typed by the student, and the demo works without a microphone.
 
-Not done: a real tube, limits tuned on it (`// tune`), and native checks of hi, te, ta and kn. `ready` stays `false`.
+Not done: a real tube, limits tuned on it (`// tune`), and native checks of hi, te, ta and kn. Made live on 20 December at Santhosh's request, before a real test.
 
 Demo tested; not yet tried with real apparatus.
 
