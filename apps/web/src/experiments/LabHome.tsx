@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TIER_CHANGED_EVENT } from '@airlab/ai';
 import { experimentLine, experimentTitle, labT, t } from '@airlab/content';
 import type { AiTier, ExperimentId, Lang } from '@airlab/contracts';
 import { AiDownload } from '../components/AiDownload';
@@ -28,11 +29,18 @@ function useTier(pref: AiPref): AiTier | null {
   const [tier, setTier] = useState<AiTier | null>(null);
   useEffect(() => {
     let alive = true;
-    tierFor(pref)
-      .then((x) => alive && setTier(x))
-      .catch(() => alive && setTier('basic'));
+    const check = () => {
+      tierFor(pref)
+        .then((x) => alive && setTier(x))
+        .catch(() => alive && setTier('basic'));
+    };
+    check();
+    // The level can change after launch: a model finishes downloading, or the
+    // AI speed test saves a new level. The home stays mounted under Settings.
+    window.addEventListener(TIER_CHANGED_EVENT, check);
     return () => {
       alive = false;
+      window.removeEventListener(TIER_CHANGED_EVENT, check);
     };
   }, [pref]);
   return tier;

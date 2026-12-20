@@ -1,5 +1,5 @@
-export { detectTier, pickTierFromSpeeds, runSpeedCheck, SPEED_MIN_TOKENS_PER_SEC } from './detectTier';
-export type { ModelSpeed, SpeedCheck } from './detectTier';
+export { detectTier, pickTierFromSpeeds, runSpeedCheck, SPEED_MIN_TOKENS_PER_SEC, TIER_CHANGED_EVENT } from './detectTier';
+export type { ModelSpeed, SpeedCheck, SpeedEvent } from './detectTier';
 export { speak, stopSpeaking } from './speech';
 export { createExplainer } from './explainer';
 export { downloadLite, downloadModel, downloadOffer, liteDownloadOffered } from './download';

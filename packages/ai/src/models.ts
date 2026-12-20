@@ -95,9 +95,16 @@ export type SpeedResult = {
 };
 
 /** Generates a reply and times it. Cancels and rejects after timeoutMs. */
-export async function measureSpeed(llm: LlmInference, prompt: string, timeoutMs = 8000): Promise<SpeedResult> {
+export async function measureSpeed(
+  llm: LlmInference,
+  prompt: string,
+  timeoutMs = 8000,
+  /** Called as words stream in, with the decode speed so far; for the speed test dial. */
+  onProgress?: (tokensPerSec: number, firstTokenMs: number) => void,
+): Promise<SpeedResult> {
   const start = performance.now();
   let first = 0;
+  let streamed = '';
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
@@ -107,8 +114,13 @@ export async function measureSpeed(llm: LlmInference, prompt: string, timeoutMs 
   });
   try {
     const text = await Promise.race([
-      llm.generateResponse(gemmaPrompt(prompt), () => {
+      llm.generateResponse(gemmaPrompt(prompt), (partial: string) => {
         first ||= performance.now();
+        if (!onProgress) return;
+        streamed += partial;
+        const now = performance.now();
+        const n = llm.sizeInTokens(streamed) ?? 0;
+        if (n > 1 && now > first) onProgress(((n - 1) * 1000) / (now - first), first - start);
       }),
       timeout,
     ]);

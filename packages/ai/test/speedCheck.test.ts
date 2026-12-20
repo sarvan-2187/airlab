@@ -56,3 +56,17 @@ describe('runSpeedCheck', () => {
     expect(onModel).not.toHaveBeenCalled();
   });
 });
+
+describe('tier change event', () => {
+  it('is announced when the speed check saves a level', async () => {
+    const seen: string[] = [];
+    const target = new EventTarget();
+    vi.stubGlobal('dispatchEvent', (e: Event) => {
+      seen.push(e.type);
+      return target.dispatchEvent(e);
+    });
+    vi.stubGlobal('navigator', {});
+    await runSpeedCheck();
+    expect(seen).toEqual(['airlab:tier-changed']);
+  });
+});

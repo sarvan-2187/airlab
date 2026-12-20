@@ -1,0 +1,47 @@
+/* AI speed test, styled like an internet speed test. Theme colours only, so light and pitch-black dark both work. */
+.st-stage { display: grid; place-items: center; min-height: 340px; }
+.st-start { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.st-go {
+  width: 180px; height: 180px; border-radius: 50%;
+  border: 4px solid var(--accent-ink); background: var(--card-solid); color: var(--ink);
+  font-size: 44px; font-weight: 800; letter-spacing: 0.06em;
+  box-shadow: 0 0 0 10px var(--accent-tint);
+  cursor: pointer;
+}
+.st-go:active { transform: scale(0.97); }
+.st-go:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 6px; }
+.st-live { width: 100%; display: grid; justify-items: center; gap: 4px; }
+.st-stats { width: 100%; display: flex; justify-content: space-around; gap: 12px; }
+.st-stats > div { display: grid; justify-items: center; }
+.st-label { font-size: var(--t-label); color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.st-stat { font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-dial { width: 100%; max-width: 320px; height: auto; display: block; }
+.st-track { fill: none; stroke: var(--muted-2); stroke-width: 14; stroke-linecap: round; }
+.st-fill { fill: none; stroke: var(--accent-ink); stroke-width: 14; stroke-linecap: round; transition: d 0.3s ease; }
+.st-slow { fill: none; stroke: var(--ink-muted); stroke-width: 4; stroke-dasharray: 3 4; }
+.st-tick { stroke: var(--ink-muted); stroke-width: 2; }
+.st-ticklabel { fill: var(--ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.st-bar { stroke: var(--ink); stroke-width: 3; }
+.st-needle { transform-origin: 150px 150px; transition: transform 0.3s ease-out; }
+.st-needle path { fill: var(--ink); }
+.st-hub { fill: var(--ink); }
+.st-number { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.st-number .num { font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-unit { color: var(--ink-muted); font-weight: 600; }
+.st-status { margin: 0; color: var(--ink-soft); }
+.st-needed { margin: 0; }
+.st-summary { display: grid; gap: 8px; }
+.st-tier { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.st-tier-name { font-size: 28px; }
+.st-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-muted); font-size: var(--t-label); }
+.st-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.st-card { display: grid; gap: 6px; min-width: 0; }
+.st-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.st-card-name { font-weight: 700; }
+.st-card-model { color: var(--ink-muted); font-size: var(--t-label); }
+.st-card-body { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.st-card-speed { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.st-card-speed small { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+.st-card-first { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.st-badge { justify-self: start; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--muted-2); font-weight: 600; font-size: var(--t-label); overflow-wrap: anywhere; }
+.st-badge.is-pass { border-color: var(--accent-ink); color: var(--accent-ink); }

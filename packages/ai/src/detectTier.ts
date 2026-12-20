@@ -30,7 +30,10 @@ export function detectTier(): Promise<TierReport> {
     if (saved) return JSON.parse(saved) as TierReport;
     const report = await probe();
     if (report.reason === NO_MODEL_DOWNLOADED) pending = undefined;
-    else globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(report));
+    else {
+      globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(report));
+      announceTier();
+    }
     return report;
   })();
   return pending;
@@ -123,6 +126,19 @@ export type ModelSpeed = {
 
 export type SpeedCheck = { webgpu: boolean; memoryGb?: number; models: ModelSpeed[]; report: TierReport };
 
+/** What the speed test is doing now, for the dial. */
+export type SpeedEvent =
+  | { phase: 'loading'; id: ModelId }
+  | { phase: 'timing'; id: ModelId; tokensPerSec: number; firstTokenMs: number }
+  | { phase: 'done'; id: ModelId; result: ModelSpeed };
+
+/** Fired on window when the saved AI level changes, so the home chip can update. */
+export const TIER_CHANGED_EVENT = 'airlab:tier-changed';
+
+function announceTier(): void {
+  globalThis.dispatchEvent?.(new Event(TIER_CHANGED_EVENT));
+}
+
 const ORDER: readonly ModelId[] = ['full', 'lite', 'mini'];
 
 /** The tier the timed models give: the first that clears the bar, in the order Full, Lite, Mini. Pure, for tests. */
@@ -143,7 +159,7 @@ export function pickTierFromSpeeds(webgpu: boolean, models: ModelSpeed[], memory
  * Times every downloaded model, saves the tier it gives (so the app uses it
  * from now on) and returns the numbers. Downloads nothing.
  */
-export async function runSpeedCheck(onModel?: (id: ModelId) => void): Promise<SpeedCheck> {
+export async function runSpeedCheck(onEvent?: (e: SpeedEvent) => void): Promise<SpeedCheck> {
   const nav = globalThis.navigator as GpuNavigator | undefined;
   const memoryGb = nav?.deviceMemory;
   const memory = memoryGb ? `${memoryGb} GB` : 'memory unknown';
@@ -156,28 +172,36 @@ export async function runSpeedCheck(onModel?: (id: ModelId) => void): Promise<Sp
       models.push({ id, downloaded: false });
       continue;
     }
-    onModel?.(id);
+    onEvent?.({ phase: 'loading', id });
     let llm;
     try {
       llm = await loadLlm(modelUrl(id));
     } catch (e) {
-      models.push({ id, downloaded, error: `failed to load: ${(e as Error).message}` });
+      const result: ModelSpeed = { id, downloaded, error: `failed to load: ${(e as Error).message}` };
+      models.push(result);
+      onEvent?.({ phase: 'done', id, result });
       continue;
     }
+    let result: ModelSpeed;
     try {
-      const r = await measureSpeed(llm, SPEED_PROMPT);
+      const r = await measureSpeed(llm, SPEED_PROMPT, undefined, (tokensPerSec, firstTokenMs) =>
+        onEvent?.({ phase: 'timing', id, tokensPerSec, firstTokenMs }),
+      );
       const tokensPerSec = Math.round(r.tokensPerSec * 10) / 10;
-      models.push({ id, downloaded, firstTokenMs: Math.round(r.firstTokenMs), tokensPerSec, passes: r.tokensPerSec >= MIN_TOKENS_PER_SEC });
+      result = { id, downloaded, firstTokenMs: Math.round(r.firstTokenMs), tokensPerSec, passes: r.tokensPerSec >= MIN_TOKENS_PER_SEC };
     } catch (e) {
-      models.push({ id, downloaded, error: (e as Error).message });
+      result = { id, downloaded, error: (e as Error).message };
     } finally {
       llm.close();
     }
+    models.push(result);
+    onEvent?.({ phase: 'done', id, result });
   }
   const report = pickTierFromSpeeds(webgpu, models, memory);
   if (report.reason !== NO_MODEL_DOWNLOADED) {
     globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(report));
     pending = Promise.resolve(report);
+    announceTier();
   }
   return { webgpu, memoryGb, models, report };
 }
