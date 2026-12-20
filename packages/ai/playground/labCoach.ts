@@ -1,3 +1,4 @@
+import iris from '../../../analysis/iris/results.csv?raw';
 import { mockRunResult } from '@airlab/contracts';
 import { pickLabCoach } from '../src/agent/labCoach';
 import { generatorIfReady } from '../src/explainer';
@@ -14,6 +15,11 @@ button.onclick = async () => {
       output.textContent = 'No cached model available. Load one in this playground first.';
       return;
     }
+    // Vary the last trial across 50 recorded windows. The prior session
+    // counts and spread are scripted. This CSV is only bundled in the playground.
+    const windows = iris.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
+    const clean = windows.filter(row => row[16] === 'none');
+    const wide = windows.filter(row => row[16] === 'wide_release');
     const cases = [
       ['ask_redo','Wide release','Release the bob at a smaller angle.'],
       ['ask_reading','Too few readings','Repeat with the same setup.'],
@@ -27,7 +33,14 @@ button.onclick = async () => {
       const j = i % cases.length;
       const [action, reason, advice] = cases[j]!;
       const result = mockRunResult();
-      if (j !== 0) Object.assign(result, { mistakes: [], theta0Deg: 8, gMeasured: 9.76, biasPercent: 0.2 });
+      const row = (j === 0 || j === 4 ? wide : clean).shift()!;
+      result.cycles = Number(row[7]);
+      result.periodS = Number(row[8]);
+      result.theta0Deg = Number(row[10]);
+      result.gMeasured = Number(row[11]);
+      result.gCorrected = Number(row[12]);
+      result.biasPercent = 100 * (1 - result.gMeasured / result.gCorrected);
+      result.mistakes = row[16] === 'none' ? [] : [{ id: 'wide_release', severity: 'warn', value: result.theta0Deg }];
       const start = performance.now();
       const reply = await pickLabCoach({ result, reason, advice, default: action, lang: 'en',
         allowed: j === 2 || j === 3 ? ['ask_reading','start_viva'] : [action],
