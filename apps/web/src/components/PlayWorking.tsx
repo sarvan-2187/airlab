@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 type Step = { label: string; line: string };
 
 type Props = {
+  title?: string;
   lang: Lang;
   /** The run's own frames and pivot: the first scene replays them. Without them (mic or typed experiments) the reel opens on the first step. */
   samples?: Sample[];
@@ -44,7 +45,7 @@ const estimateMs = (text: string) => 1500 + text.length * 70;
  * language, with the line as a subtitle. Tap the left or right of the frame
  * to go back or on, the middle to pause. Every number comes from the run.
  */
-export function PlayWorking({ lang, samples, pivot, poses, steps, narration, meaning, onClose }: Props) {
+export function PlayWorking({ title, lang, samples, pivot, poses, steps, narration, meaning, onClose }: Props) {
   const replay = samples && pivot ? { samples, pivot } : null;
   const hasReplay = replay !== null;
   const scenes = useMemo<Scene[]>(
@@ -134,7 +135,7 @@ export function PlayWorking({ lang, samples, pivot, poses, steps, narration, mea
         </div>
 
         <header className="reel-top">
-          <h2 id="reel-title">{t('play.title')}</h2>
+          <h2 id="reel-title">{title ?? t('play.title')}</h2>
           <button type="button" className="reel-btn" onClick={togglePause} aria-pressed={paused} aria-label={t(paused ? 'play.resume' : 'play.pause')}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               {paused || ended ? <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /> : <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />}

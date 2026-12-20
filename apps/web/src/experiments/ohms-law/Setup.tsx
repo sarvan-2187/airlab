@@ -1,3 +1,4 @@
+import { ProfessorGuide } from '../../components/exp/ProfessorGuide';
 import { useState } from 'react';
 import { labT, t } from '@airlab/content';
 import { ohmsLawT as T } from '@airlab/content/experiments/ohms-law';
@@ -83,6 +84,7 @@ export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart,
         </div>
       </div>
 
+      <ProfessorGuide id="ohms-law" lang={lang} />
       <section className="gcard" aria-labelledby="ohm-need">
         <h2 id="ohm-need" className="card-title">
           {T('need.title')}

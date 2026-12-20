@@ -1,3 +1,4 @@
+import { ProfessorGuide } from '../../components/exp/ProfessorGuide';
 import { useState } from 'react';
 import { labT, t } from '@airlab/content';
 import { sonometerT as T } from '@airlab/content/experiments/sonometer';
@@ -70,6 +71,7 @@ export function Setup({ lang, onLang, wire, onWire, kept, onClear, onStart, onDe
         </div>
       </div>
 
+      <ProfessorGuide id="sonometer" lang={lang} />
       <section className="gcard" aria-labelledby="sono-need">
         <h2 id="sono-need" className="card-title">
           {T('need.title')}

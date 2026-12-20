@@ -1,3 +1,5 @@
+import { ViewSwitch } from '../../components/exp/ViewSwitch';
+import { GaugeSvg, useGaugeControls } from './Practice';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Lang } from '@airlab/contracts';
 import { screwGaugeT as t } from '@airlab/content/experiments/screw-gauge';
@@ -49,6 +51,7 @@ function Scale({ position: s }: { position: SpindlePosition }) {
 }
 
 export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
+  const [flat, setFlat] = useState(false);
   const [s, setPosition] = useState(() => screwPosition('wire', 0));
   const [view, setView] = useState(initialView);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -60,6 +63,7 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
     feedback.motion?.(s.steps, next.steps, s.minDiv, s.maxDiv, s.divisions);
     setPosition(next);
   }
+  const interactive = useGaugeControls(s.steps, step, s.minDiv, s.maxDiv);
   const select = (sample: GaugeSample) => setPosition(screwPosition(sample, 0));
   const label = !s.contact ? 'modelGap' : s.sample === 'wire' ? 'objectWire' : s.sample === 'sheet' ? 'objectSheet' : 'modelZeroed';
   const reading = mm(s.gapMm, s.digits);
@@ -76,11 +80,11 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
     }
     ctx.setTransform(w/panel.width, 0, 0, h/panel.height, 0, 0);
     renderGauge(ctx, s, view);
-  }, [s, view]);
+  }, [s, view, flat]);
 
   return (
     <div className="sg-preview">
-      <ExpScreen lang={lang} title={t('modelTitle')} topLine={t('modelDemo')} onBack={back}
+      <ExpScreen lang={lang} title={t(flat ? 'flatTitle' : 'modelTitle')} topLine={t('modelDemo')} onBack={back}
         dock={<button className="btn btn-primary" onClick={() => step(s.contact ? s.maxDiv : s.minDiv)}>
           {t(s.contact ? 'modelOpen' : 'modelClose')}
         </button>}>
@@ -90,7 +94,14 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
               <button key={sample} aria-pressed={s.sample === sample} onClick={() => select(sample)}>{t(samples[sample])}</button>
             ))}
           </div>
-          <div className="sg-stage">
+          <ViewSwitch flat={flat} onChange={setFlat} />
+          {flat ? (
+            <figure className="sg-figure">
+              <GaugeSvg shownDiv={s.steps} openDiv={s.steps} wireDiv={s.sample === 'empty' ? null : s.minDiv}
+                min={s.minDiv} max={s.maxDiv} sheet={s.sample === 'sheet'} viewBox="8 43 286 150"
+                label={t('flatTitle')} interactive={interactive} />
+            </figure>
+          ) : <div className="sg-stage">
             <canvas ref={canvas} role="slider" aria-label={t('modelGrip')} aria-valuemin={s.minDiv}
               aria-valuemax={s.maxDiv} aria-valuenow={s.steps} aria-valuetext={reading} tabIndex={0}
               onKeyDown={e => {
@@ -123,13 +134,13 @@ export function GaugePreview({ lang, back }: { lang: Lang; back(): void }) {
             <button aria-label={t('modelReset')} onClick={() => setView(initialView)}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7" /></svg>
             </button>
-          </div>
+          </div>}
           <div className="sg-result">
             <button disabled={s.contact} aria-label={t('turnRight')} onClick={() => step(s.steps - 1)}>{t('modelMinus')}</button>
             <div aria-live="polite"><span>{t(label)}</span><strong className="num">{reading}</strong></div>
             <button disabled={s.steps === s.maxDiv} aria-label={t('turnLeft')} onClick={() => step(s.steps + 1)}>{t('modelPlus')}</button>
           </div>
-          <p className="text-muted">{t('modelHint')}</p>
+          <p className="text-muted">{t(flat ? 'flatHint' : 'modelHint')}</p>
           <div className="sg-caption"><strong>{t('modelScale')}</strong><span>{t('lcLabel')} · {mm(s.lcMm,s.digits)}</span></div>
           <Scale position={s} />
           <div className="working">

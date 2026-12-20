@@ -19,6 +19,7 @@ const EN = {
   'spring.k': 'Spring constant k',
   'spring.kNoMass': 'k with the spring’s mass ignored',
   'spring.period': 'Period',
+  'spring.curve': 'Spring motion',
   'spring.cycles': 'Full bobs',
   'spring.mass2': 'Mass',
   'spring.noMistake': 'Clean run. Nothing to fix.',

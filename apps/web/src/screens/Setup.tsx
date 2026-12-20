@@ -1,3 +1,4 @@
+import { ProfessorGuide } from '../components/exp/ProfessorGuide';
 import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { experimentTitle, labT, springT, t } from '@airlab/content';
@@ -148,6 +149,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
           </span>
         </div>
 
+        <ProfessorGuide id={experiment} lang={lang} />
         {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
 
 

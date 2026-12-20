@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ohmsLawT as T } from '@airlab/content/experiments/ohms-law';
 import { analyseOhms } from '@airlab/physics/experiments/ohms-law';
 import { Icon } from '../../components/Icon';
 import { DEMO_READINGS, FAULTS, FEW, demoMeters, demoReading, demoRun, withFault } from './demo';
 import type { DemoFaults } from './demo';
+import { Bench } from './Bench';
+import { ViewSwitch } from '../../components/exp/ViewSwitch';
+import { toggleOn } from '../../state/toggles';
 import { Graph } from './Graph';
 import { Live } from './Live';
 import { Meters, Rheostat } from './Meters';
@@ -25,6 +28,16 @@ type Props = {
 /** The drawn circuit. Its readings go through the same table and analysis as typed ones. */
 export function DemoPanel({ run, faults, rows, onDemo, onSee, onBack }: Props) {
   const [slider, setSlider] = useState(0);
+  const [flat,setFlat] = useState(true);
+  const lastTick = useRef(-100);
+  function change(value:number) {
+    const next = Math.round(value*100)/100;
+    if (Math.floor(next*10) !== Math.floor(slider*10) && performance.now()-lastTick.current>55 && toggleOn('tickBuzz')) {
+      lastTick.current = performance.now();
+      try { navigator.vibrate?.(8); } catch { /* Vibration is optional. */ }
+    }
+    setSlider(next);
+  }
   const [restarted, setRestarted] = useState(false);
   const needle = demoMeters(slider, faults);
   const result = analyseOhms(readingsOf(rows, 'A').readings, run.wire, run.lc);
@@ -58,8 +71,9 @@ export function DemoPanel({ run, faults, rows, onDemo, onSee, onBack }: Props) {
         {say()}
       </p>
       <section className="lcard ohm-card">
-        <Meters {...needle} />
-        <Rheostat value={slider} onChange={setSlider} />
+        <ViewSwitch flat={flat} onChange={setFlat} />
+        {flat ? <><Meters {...needle} /><Rheostat value={slider} onChange={change} /></> :
+          <Bench {...needle} slider={slider} change={change} />}
         <p className="lcard-note">{T('demo.wire', 'en', { material: T(`pick.${run.wire.material}`), ...size(run.wire) })}</p>
       </section>
 

@@ -242,17 +242,19 @@ export function Result({ runId, run, result, previous, onViva, onRecord, onAgain
           </span>
         </div>
         <MistakeBlock result={result} lang={lang} explanation={explanation} />
-      </section>
-
-      {ok && (
-        <details className="scard details" open={detail === 'detailed'}>
-          <summary onClick={revealFold}>{t('result.workingTitle', lang)}</summary>
-          <button type="button" className="btn btn-primary btn-block play-btn" onClick={() => setPlaying(true)}>
+        {ok && (
+          <button type="button" className="btn btn-primary btn-block play-btn no-print" onClick={() => setPlaying(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
             </svg>
             {t('play.button', lang)}
           </button>
+        )}
+      </section>
+
+      {ok && (
+        <details className="scard details" open={detail === 'detailed'}>
+          <summary onClick={revealFold}>{t('result.workingTitle', lang)}</summary>
           <ol className="working working-steps">
             {steps.map((w, i) => (
               <li key={w.label}>
