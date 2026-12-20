@@ -91,7 +91,6 @@ export const ui = {
   'wire.range': 'Type a number from 0.1 to 10.',
   kept: 'Readings kept: {n}. If you changed the weight or the wire, clear them first.',
   'kept.clear': 'Clear the readings',
-  langTitle: 'Language for voice, viva and record',
   demo: 'Try the demo',
   start: 'Start readings',
 

@@ -114,7 +114,6 @@ export const ui = {
   'bad.lcV': 'Type a least count above 0, up to 1 V.',
   kept: 'Readings kept: {n}. If you changed the wire, clear them first.',
   'kept.clear': 'Clear the readings',
-  langTitle: 'Language for voice, viva and record',
   demo: 'Try the demo',
   start: 'Start readings',
   less: 'Less',
