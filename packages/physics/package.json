@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./experiments/*": "./src/experiments/*/index.ts"
+    "./experiments/*": "./src/experiments/*/index.ts",
+    "./expCoach": "./src/expCoach.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
