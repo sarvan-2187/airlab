@@ -18,7 +18,7 @@ git checkout main && git pull origin main
 Work on a COPY of the deck: copy it to airlab-deck-v2.pptx in a folder outside the repo (for example next to the original). Never edit the original, never commit the PPTX, and never commit a PDF or images you export. Do not push anything: this job produces files, not commits.
 
 READ FIRST
-1. docs/deck.md: the slide-by-slide text and speaker notes for the 13 slides, updated Dec 19. It also says what Round 1 claimed that is no longer true. Do not repeat the old claims.
+1. docs/deck-v2-slides.md: THE APPROVED SLIDE TEXT for all 13 slides. Use it word for word. Where it differs from docs/deck.md, deck-v2-slides.md wins. docs/deck.md is only for speaker-note ideas and for what Round 1 claimed that is no longer true; do not repeat the old claims.
 2. README.md: the source of truth for what AirLab does today, with the numbers. 
 3. CONTEXT.md sections 2, 4, 5 and 14: the problem, the learning loop, scope, metrics.
 4. docs/research/ncert-kit-manual.md and docs/demo-video-v2.md: the lab-manual story and the demo.
@@ -38,7 +38,8 @@ WHAT IS WRONG IN THE CURRENT DECK (found by reading the Google Slides file on De
 - The deck says only one experiment ("The hero experiment, built in depth"). Six are ready now.
 
 STEP 2: UPDATE THE CONTENT
-Bring every slide up to date from docs/deck.md and README.md. What has changed since the old deck:
+Put the text of docs/deck-v2-slides.md on the matching slides, replacing the old text. Do not add bullets, claims or numbers of your own. If a slide's text does not fit, shorten the layout or the font a little (never below the minimums in step 3); do not cut a sentence without telling me. The only placeholder is [TESTS] on slide 10: run npm test at the repo root and use the total it prints, rounded down to the nearest 50, written as "Over 800", for example. Check the other facts against README.md and tell me if any is wrong.
+Background on what changed since the old deck: What has changed since the old deck:
 - Six experiments are ready, not one: pendulum, spring, vernier calipers, screw gauge, Ohm's law and sonometer. The Lab home follows the NCERT physics lab kit manual and shows the rest as Coming soon. Say "Coming soon" for what is not built. Do not list anything as built that is not.
 - Every ready experiment has a 2D and a 3D view, a "Learn with the professor" lesson, a step-by-step working and a "Play the working" reel, a viva in five languages (English, Hindi, Telugu, Tamil, Kannada) and a practical record.
 - Ask AirLab: a chat that answers from the lab rules and the student's own run, in five languages, with voice questions. The speech is turned into text on the phone.
