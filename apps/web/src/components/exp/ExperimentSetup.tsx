@@ -18,11 +18,13 @@ type Props = {
   onDemo(): void;
   onStart(): void;
   configuringDemo?: boolean;
+  /** Extra choices inside the professor's card, e.g. the pendulum's method. */
+  guide?: ReactNode;
   children: ReactNode;
 };
 
 /** Identical entry points for camera, microphone and manual practicals. */
-export function ExperimentSetup({ id, lang, aim, kit, onBack, onSettings, onDemo, onStart, configuringDemo, children }: Props) {
+export function ExperimentSetup({ id, lang, aim, kit, onBack, onSettings, onDemo, onStart, configuringDemo, guide, children }: Props) {
   return (
     <main className="screen experiment-setup" lang="en">
       <Band heightPx={300} />
@@ -47,7 +49,7 @@ export function ExperimentSetup({ id, lang, aim, kit, onBack, onSettings, onDemo
           <p className="lab-sub">{aim}</p>
         </div>
       </div>
-      <ProfessorGuide id={id} lang={lang} />
+      <ProfessorGuide id={id} lang={lang}>{guide}</ProfessorGuide>
       {!configuringDemo && (
         <section className="gcard" aria-labelledby="setup-kit">
           <h2 id="setup-kit" className="card-title">{labT('kit.title')}</h2>

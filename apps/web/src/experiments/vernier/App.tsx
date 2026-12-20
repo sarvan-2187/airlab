@@ -1,4 +1,6 @@
 import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { vernierCoach } from '@airlab/physics/expCoach';
 import { useCallback, useState } from 'react';
 import { labT, t } from '@airlab/content';
 import { vernierAgent, vernierNarration, vernierPoses, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
@@ -117,6 +119,9 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
   const clean = say(result.hasMismatch ? 'recheck' : 'clean', lang);
   return (
     <ExpScreen lang={lang} title={t('result.title')} step="result" onStep={open} onBack={back} demoNote={demoNote}
+      coach={<ExpCoach id="vernier" lang={lang} summary={vernierCoach(result)}
+        point={main ? { title: say(`${main.id}.title`, lang), figure: figure(main), advice: say(`${main.id}.advice`, lang) } : null}
+        onRedo={() => open(saved.demo ? 'practice' : 'manual')} onMore={() => open(saved.demo ? 'practice' : 'manual')} onViva={() => open('viva')} />}
       dock={<>
         <button className="btn btn-secondary" onClick={() => open(saved.demo ? 'practice' : 'manual')}>{saved.demo ? say('next') : labT('lab.again')}</button>
         <button className="btn btn-primary" onClick={() => open('viva')}>{t('result.toViva')}</button>

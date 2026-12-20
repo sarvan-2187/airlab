@@ -2,7 +2,7 @@ import { ExperimentSetup } from '../components/exp/ExperimentSetup';
 import { pendulumAgent } from '@airlab/content/experiments/pendulum';
 import { springAgent } from '@airlab/content/experiments/spring';
 import { useId, useRef, useState } from 'react';
-import { labT, springT, t } from '@airlab/content';
+import { labCoachText, labT, springT, t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
 import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
@@ -18,7 +18,7 @@ type Props = {
   /** Picked on the Lab home. */
   experiment: Experiment;
   initial: Partial<Settings>;
-  onContinue(settings: Settings): void;
+  onContinue(settings: Settings, mode?: 'one_length' | 'lt2' | 'spring'): void;
   onSettings(): void;
   /** Opens the newest saved run from the Last run card. */
   onOpenRun(run: SavedRun): void;
@@ -76,6 +76,8 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
   const [lengthText, setLengthText] = useState(initial.lengthM !== undefined ? initial.lengthM.toFixed(2) : '1.00');
   // The language is set in Settings; the Lab only reads it.
   const lang: Lang = initial.lang ?? 'en';
+  const [graph, setGraph] = useState(false);
+  const w = labCoachText(lang);
   const [demo, setDemo] = useState(false);
   const [demoDeg, setDemoDeg] = useState(DEMO_RELEASE_DEG.wide);
   const [showError, setShowError] = useState(false);
@@ -101,13 +103,15 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
   }
 
   function submit() {
+    // The coach runs every pendulum and spring practical; only the method is the student's choice.
+    const mode = spring ? 'spring' : graph ? 'lt2' : 'one_length';
     if (spring) {
       const lengthM = parseLengthM(lengthText) ?? 1;
-      onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) });
+      onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) }, mode);
       return;
     }
     if (demo) {
-      onContinue({ lengthM: DEMO_LENGTH_M, lang, demo: demoDeg > WIDE_RELEASE_DEG ? 'wide' : 'careful', demoDeg });
+      onContinue({ lengthM: DEMO_LENGTH_M, lang, demo: demoDeg > WIDE_RELEASE_DEG ? 'wide' : 'careful', demoDeg }, mode);
       return;
     }
     const lengthM = parseLengthM(lengthText);
@@ -117,7 +121,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
       inputRef.current?.focus();
       return;
     }
-    onContinue({ lengthM, lang });
+    onContinue({ lengthM, lang }, mode);
   }
 
 
@@ -127,6 +131,23 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
       aim={labT(spring ? 'exp.spring.setup' : 'exp.pendulum.setup')}
       kit={(spring ? springAgent : pendulumAgent).apparatus('en')}
       configuringDemo={demo}
+      guide={<>
+        {!spring && (
+          <fieldset className="coach-method" lang={lang}>
+            <legend>{w.method}</legend>
+            <div className="seg">
+              <label>
+                <input type="radio" name="coach-method" checked={!graph} onChange={() => setGraph(false)} />
+                {w.oneLength}<small>{w.oneHint}</small>
+              </label>
+              <label>
+                <input type="radio" name="coach-method" checked={graph} onChange={() => setGraph(true)} />
+                {w.manyLengths}<small>{w.manyHint}</small>
+              </label>
+            </div>
+          </fieldset>
+        )}
+      </>}
       onDemo={() => {
         setDemo(!demo);
         setShowError(false);

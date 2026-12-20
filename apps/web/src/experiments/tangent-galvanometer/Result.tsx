@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { tangentCoach } from '@airlab/physics/expCoach';
 import { labT } from '@airlab/content';
 import { tangentGalvanometerT as T } from '@airlab/content/experiments/tangent-galvanometer';
 import type { Lang } from '@airlab/contracts';
@@ -29,6 +31,8 @@ export function Result({ lang, result: r, coil, place, demo, onStep, onBack, onN
       onStep={onStep}
       onBack={onBack}
       demoNote={demo ? labT('lab.demo') : undefined}
+      coach={<ExpCoach id="tangent-galvanometer" lang={lang} summary={tangentCoach(r)} point={r.mistakes[0] ? local[0] : null}
+        onRedo={onNew} onMore={onNew} onViva={() => onStep('viva')} />}
       dock={
         <>
           <button type="button" className="btn btn-secondary" onClick={onNew}>

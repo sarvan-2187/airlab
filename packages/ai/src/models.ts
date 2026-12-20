@@ -37,10 +37,12 @@ export async function isCached(url: string): Promise<boolean> {
 async function modelStream(
   url: string,
   onProgress?: (loadedBytes: number, totalBytes: number) => void,
+  cacheOnly = false,
 ): Promise<ReadableStreamDefaultReader<Uint8Array>> {
   const cache = await caches.open(CACHE);
   let res = await cache.match(url);
   if (!res) {
+    if (cacheOnly) throw new Error('model missing from cache');
     void navigator.storage?.persist?.(); // ask the browser not to evict a 0.5 to 2 GB file
     const net = await fetch(url);
     if (!net.ok || !net.body) throw new Error(`model download failed: HTTP ${net.status}`);
@@ -65,12 +67,13 @@ async function modelStream(
 export async function loadLlm(
   url: string,
   onProgress?: (loadedBytes: number, totalBytes: number) => void,
+  cacheOnly = false,
 ): Promise<LlmInference> {
   const { LlmInference } = await import('@mediapipe/tasks-genai');
   return LlmInference.createFromOptions(
     { wasmLoaderPath, wasmBinaryPath },
     {
-      baseOptions: { modelAssetBuffer: await modelStream(url, onProgress) },
+      baseOptions: { modelAssetBuffer: await modelStream(url, onProgress, cacheOnly) },
       maxTokens: 1024,
       topK: 40,
       temperature: 0.7,

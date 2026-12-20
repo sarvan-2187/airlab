@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { sonometerCoach } from '@airlab/physics/expCoach';
 import { labT } from '@airlab/content';
 import { sonometerT as T } from '@airlab/content/experiments/sonometer';
 import type { Lang } from '@airlab/contracts';
@@ -58,6 +60,8 @@ export function Result({ lang, result: r, wire, demo, onStep, onBack, onRedo, on
       onStep={onStep}
       onBack={onBack}
       demoNote={demo ? labT('lab.demo') : undefined}
+      coach={<ExpCoach id="sonometer" lang={lang} summary={sonometerCoach(r)} thing="length" point={mainPoint(r, lang)}
+        onRedo={(i) => (i !== undefined ? onRedo(i) : onMore())} onCheck={onNew} onMore={onMore} onViva={() => onStep('viva')} />}
       dock={
         <>
           <button type="button" className="btn btn-secondary" onClick={redo !== undefined ? () => onRedo(redo) : restart ? onNew : onMore}>

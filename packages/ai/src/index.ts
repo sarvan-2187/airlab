@@ -18,3 +18,4 @@ export {
   voiceSupported,
 } from './voice';
 export type { Recording } from './voice';
+export { pickLabCoach } from './agent/labCoach';

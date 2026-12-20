@@ -1,4 +1,6 @@
 import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { screwGaugeCoach } from '@airlab/physics/expCoach';
 // screw-gauge: Setup → Result → Viva → Record, built from the shared blocks.
 // Mode 2, "Check my readings": the student types the manual's table and AirLab
 // redoes every row with the physics (packages/physics screw-gauge).
@@ -293,6 +295,9 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
       onStep={onStep}
       onBack={() => setScreen('setup')}
       demoNote={demoNote}
+      coach={<ExpCoach id="screw-gauge" lang={lang} summary={screwGaugeCoach(result)}
+        point={main ? { title: say(`${main.id}.title`), advice: say(`${main.id}.advice`) } : null}
+        onRedo={() => setScreen('readings')} onMore={() => setScreen('readings')} onViva={() => setScreen('viva')} />}
       dock={
         <>
           <button type="button" className="btn btn-secondary" onClick={() => setScreen('setup')}>

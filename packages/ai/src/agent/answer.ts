@@ -53,7 +53,7 @@ const BUILTINS: readonly ExperimentId[] = ['pendulum', 'spring'];
 const isBuiltin = (id: ExperimentId): id is Builtin => BUILTINS.includes(id);
 const name = (id: ExperimentId) => experimentTitle(id).toLowerCase();
 
-function fmt(f: Fact): string {
+export function fmt(f: Fact): string {
   const v = f.value.toFixed(f.digits);
   return f.unit ? `${f.label}: ${v} ${f.unit}`.replace(' °', '°') : `${f.label}: ${v}`;
 }

@@ -1,5 +1,6 @@
+import { labCoachBanner } from '@airlab/content';
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { speak, stopSpeaking } from "@airlab/ai";
 import { coachLine, springT, t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
@@ -90,6 +91,8 @@ type Props = {
   settings: Settings;
   /** A recorded swing picked on the Lab screen: tracked in place of the camera. */
   video?: File;
+  /** The Lab Coach strip: counts and the tip for this trial. */
+  labCoach?: ReactNode;
   onRecorded(run: RecordedRun): void;
   onBack(): void;
 };
@@ -161,7 +164,7 @@ function newEngine(): Engine {
   };
 }
 
-export function Live({ settings, video, onRecorded, onBack }: Props) {
+export function Live({ settings, video, onRecorded, onBack, labCoach }: Props) {
   const { lang } = settings;
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -589,7 +592,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
     try {
       const st = settingsRef.current;
       const spring = st.experiment === "spring" ? { massKg: (st.massG ?? 200) / 1000, springMassKg: (st.springMassG ?? 0) / 1000 } : undefined;
-      const stream = await openBackCamera(st.demo, st.demoDeg, spring);
+      const stream = await openBackCamera(st.demo, st.demoDeg, spring, st.lengthM);
       if (gen !== sourceGen.current) {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
@@ -810,10 +813,10 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
   if (settings.demo && coach === "lower") note = { text: t("live.ready", lang) };
   else if (phase === "ready" && zoneNow && zoneTone) note = { text: t(`gauge.${zoneNow}`, lang), tone: zoneTone };
   else if (show3d) note = { text: t("demo.view3dHint", lang) };
-  else if (settings.demo) note = { text: isSpring ? springT("spring.demoBanner") : t("demo.banner", lang) };
+  else if (settings.demo) note = { text: isSpring ? springT("spring.demoBanner") : labCoachBanner(t("demo.banner", lang), settings.lengthM) };
 
   return (
-    <main className={`live${show3d ? " live-3d" : ""}`} lang={lang}>
+    <main className={`live${labCoach ? " lab-coach-live" : ""}${show3d ? " live-3d" : ""}`} lang={lang}>
       {show3d && <Demo3D lang={lang} spring={isSpring} />}
       <div className="topbar">
         {phase === "recording" ? (
@@ -847,6 +850,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
         )}
       </div>
 
+      {labCoach}
       <div aria-live="polite">
         {coach ? (
           <p className={`pill status-pill${coach === "lower" ? " is-error" : ""}`}>

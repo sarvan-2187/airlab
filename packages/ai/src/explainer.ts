@@ -33,7 +33,7 @@ export function rewritePrompt(template: string): string {
 }
 
 const NUMBER = /\d+(?:\.\d+)?/g;
-const numbersIn = (text: string) => [...new Set(text.match(NUMBER) ?? [])].sort();
+export const numbersIn = (text: string) => [...new Set(text.match(NUMBER) ?? [])].sort();
 
 /**
  * The model's reply if it is safe to show, else null. Safe means: the same
@@ -72,7 +72,7 @@ export function modelExplainer(tier: AiTier, generate: Generate, timeoutMs = EXP
   };
 }
 
-function withTimeout<T>(p: Promise<T>, ms: number, onTimeout?: () => void): Promise<T> {
+export function withTimeout<T>(p: Promise<T>, ms: number, onTimeout?: () => void): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     p,
@@ -104,11 +104,11 @@ const loaded = new Map<ModelId, Promise<Generate>>();
  * starts a download: that happens in detectTier, after the tier check.
  * A load that is still running keeps going for the next run.
  */
-async function generatorIfReady(id: ModelId): Promise<Generate | null> {
+export async function generatorIfReady(id: ModelId): Promise<Generate | null> {
   try {
     if (!loaded.has(id)) {
       if (!(await isCached(modelUrl(id)))) return null;
-      const p = loadLlm(modelUrl(id)).then(generatorFor);
+      const p = loadLlm(modelUrl(id), undefined, true).then(generatorFor);
       p.catch(() => loaded.delete(id));
       loaded.set(id, p);
     }

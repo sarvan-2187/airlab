@@ -13,7 +13,7 @@ export default defineConfig({
       // main.tsx registers the worker itself, so the Android APK (which ships its files) can skip it.
       injectRegister: null,
       registerType: 'autoUpdate',
-      includeAssets: ['icons/apple-touch-icon.png'],
+      includeAssets: ['icons/apple-touch-icon.png', 'mascots/*.webp', 'professors/*/face-*.webp'],
       manifest: {
         name: 'AirLab',
         short_name: 'AirLab',

@@ -1,3 +1,4 @@
+import { Sessions } from '../labCoach/Coach';
 import { useEffect, useState } from 'react';
 import { experimentTitle, labT, springT, t } from '@airlab/content';
 import type { ExpRun, Lang } from '@airlab/contracts';
@@ -100,6 +101,7 @@ export function Runs({ lang, springRuns, onOpen, onOpenSpring, onOpenExp, dev }:
     <main className="screen" lang={lang}>
       <Band heightPx={220} />
       <h1 className="screen-title screen-title-top">{t('runs.title', lang)}</h1>
+      <Sessions lang={lang} />
       {saved !== null && rows.length === 0 ? (
         <section className="scard">
           <p className="text">{t('runs.empty', lang)}</p>

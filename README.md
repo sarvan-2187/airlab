@@ -25,6 +25,8 @@ A physics practical instructor that runs fully on the phone.</p>
   <br><sub>AirLab's tracker on real lab footage (IRIS dataset). Every number is computed from this video.</sub>
 </p>
 
+<p align="center"><a href="#lab-coach">Watch Lab Coach guide a practical</a></p>
+
 ## Why
 
 One teacher watches a whole physics lab. When a student's g comes out at 9.1 instead of 9.8, nobody tells them why, so many copy a friend's value. The CBSE practical is worth 30 marks.
@@ -72,6 +74,67 @@ Nine experiments are live on the Lab home: the **pendulum**, the **spring**, the
 | Correction | Exact large-angle correction (AGM) | The spring's own mass counted |
 | Mistakes it names | Bob lost, too few swings, out of plane, wide release, length suspect | Bob lost, too few cycles, too fast, swinging sideways |
 | Graph | L–T²: g from the slope, the second's pendulum length, a check on the typed lengths | T²–m: k from the slope |
+
+### Lab Coach
+
+Why did four trials give only three rows in the record? The first swing started at 30°. AirLab kept the trial in the history, asked the student to release the bob below 10°, then used the three careful trials for the result. The first mistake came back as a viva question.
+
+<p align="center">
+  <img src="docs/media/lab-coach.gif" width="330" alt="Pendulum demo with coaching on. A 30° release prompts a retry. Three accepted readings lead to a viva about the wide release and a record with three rows.">
+  <br><sub>Offline pendulum demo in a mobile browser layout. The waits between trials and some viva questions are cut for time.</sub>
+</p>
+
+**Try it on this branch.** Open the web preview or [run the app locally](#repository). Choose **Pendulum → Try the demo**, set **Release angle** to **30°** and tap **Start demo**. Confirm the pivot and bob, then tap **Start**. Lab Coach runs every practical: there is no switch to find. The v0.1.0 APK predates Lab Coach.
+
+**Meet Prof.** One guide runs the whole practical in all nine experiments: the professor for the student's language (Prof. Ira in English, Prof. Arjun in Hindi, Prof. Lasya in Telugu, Prof. Kathir in Tamil, Prof. Nila in Kannada).
+
+- **Before:** on Setup, Prof introduces themselves and offers the short lesson, in the student's language.
+- **During:** after each trial (pendulum and spring) or each look at the readings (the other seven), Prof says what they decided in the first person: "I am asking you to repeat trial 1." Under it sit **Why**, with the engine's figure, and **What I decided**, the log of every decision.
+- **After:** Prof opens the viva, which starts with the student's own mistakes.
+
+The robot with the headset is only for **Ask AirLab**.
+
+#### What happens after each trial
+
+A **trial** is one attempt. A **reading** is a trial that counts towards the result. The live screen shows both counts. The coach uses five actions, in this order for the demo above.
+
+| Action | What the student sees |
+| --- | --- |
+| `judge_trial` | After every attempt, the physics engine checks the motion, calculates the result and identifies mistakes. The decision card shows the next step and the figure behind it. |
+| `ask_redo` | **Repeat this trial** explains the first problem and how to fix it. The wide release stays in **Trial history**. The demo switches to a smaller swing for the retry. |
+| `log_reading` | A clean trial goes straight into the observation table. The student does not have to copy the numbers. |
+| `ask_reading` | **Take another reading** returns to the experiment. Keep the setup the same unless the coach suggests a new string length for the graph. |
+| `start_viva` | **Start the viva** opens questions about mistakes from the whole session, followed by general questions. **Record** shows the accepted readings and result. The student writes the interpretation. |
+
+**When are there enough readings?** After three accepted readings, AirLab divides the standard error of the mean by the mean and expresses it as a percentage. At 1% or less it recommends the viva. Above 1% it asks for another reading. This checks how closely the measurements agree. A consistently mismeasured string can still give the wrong result.
+
+The **sixth trial** ends the loop before another reading can be logged, even if the target was missed. Choose **Do it my way** on a decision card to leave early. Saved trials remain on the phone.
+
+#### What Prof checks in the other seven
+
+These practicals build one table of readings. Each time the student looks at the result, the engine runs its own mistake rules and Prof picks one step: take one reading again, check the setup, add a reading, or start the viva. The first rule that fires decides. With no mistake, Prof asks for readings until the minimum, then checks how precise the result is.
+
+| Experiment | Takes a reading again | Checks the setup | Asks for more | Moves on when |
+| --- | --- | --- | --- | --- |
+| Sonometer | unclear pitch, octave jump, length off the line | tension drifted | fewer than 5 lengths, narrow range | error of nl ≤ 2% |
+| Resonance tube | tone not heard, wrong loud point | end correction odd, v far from book | only one loud point, fewer than 4 lengths | error of v ≤ 2% |
+| Viscosity | ball lost by the tracker | not at steady speed, falling too fast, jar too narrow | fewer than 3 balls, balls disagree | error of η ≤ 5% |
+| Vernier calipers | zero error sign, least count, main scale, vernier line, no zero correction | | fewer than 3 readings | scatter within one least count |
+| Screw gauge | zero error sign, least count, PSR, CSR, no zero correction | | fewer than 3 readings | scatter within one least count |
+| Ohm's law | reading off the line | wire heating, line misses the origin, resistivity far from book | fewer than 5 readings, narrow range | error of R ≤ 3% |
+| Tangent galvanometer | needle lost, angle outside 30° to 60° | not in the meridian, zero drifted, B_H far from book | fewer than 3 readings | error of K ≤ 3% |
+
+Every experiment stops asking for more at a cap (8 to 10 readings). The limits marked `tune` in [`packages/physics/src/expCoach.ts`](packages/physics/src/expCoach.ts) still need real-apparatus runs.
+
+#### What changes with the experiment
+
+- **Pendulum, one length.** The record shows the mean corrected acceleration due to gravity, *g*, in m/s².
+- **Pendulum, L–T² graph.** Pick **L–T² graph** under **How will you find g?** on the coach card in Setup. The coach suggests at least three distinct lengths spanning 0.40 m or more. Starting at 1.00 m, try 0.60 m and then 0.80 m. The record uses the same slope calculation as the Graph tab to find *g*.
+- **Spring.** Keep the mass fixed. The coach checks for problems such as sideways motion and uses the accepted trials to find the mean spring constant, *k*, in N/m.
+
+**What does AI decide?** This build uses offline rules and shows **Rules** on the card. The optional on-device model is disabled pending phone tests. If enabled, it can choose only an action the physics engine allows and phrase the advice. The app checks the reply and falls back to the rule if the JSON is invalid, the action is disallowed, a number is unsupported, the reply is too long or it takes over 4 seconds. The engine always judges the trial and calculates the result.
+
+[Decision rules](packages/physics/src/labCoach.ts) · [Session history and viva](apps/web/src/labCoach/session.ts) · [Model checks](packages/ai/src/agent/labCoach.ts) · [Test plan](docs/plans/lab-coach.md)
 
 ### Sonometer
 
@@ -336,6 +399,11 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
 - **One engine, more practicals.** Track, model, check, teach. Nine experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
+
+## Roadmap
+
+- **Institutional compliance.** Teachers add students, assign experiments and monitor each student's runs and Lab Coach decisions. Planned, not built: it needs a way to share results that keeps camera frames on the phone. See [the Lab Coach plan](docs/plans/lab-coach.md#15-future-work).
+- **Lab Coach on the on-device model.** The model picker stays off until it passes the phone tests in the plan.
 
 ## Try it
 
