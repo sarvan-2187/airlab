@@ -2,7 +2,7 @@
 
 For Codex, run on the laptop that has the current PowerPoint file. The repo holds the text (`docs/deck.md`) and the pictures (`docs/media/`), not the PPTX itself.
 
-Before you start, put the PPTX path in your message, for example `C:\Users\you\Documents\AirLab-deck.pptx`. Paste this to Codex:
+The deck lives in Google Slides as **"AirLab by Team WeLoveIQOO"** (last edited Dec 14, the Round 1 version). Codex cannot edit Google Slides directly. In Slides choose **File, Download, Microsoft PowerPoint (.pptx)**, save it, and put that path in your message, for example `C:\Users\you\Documents\AirLab-deck.pptx`. Paste this to Codex:
 
 ```text
 Read docs/prompts/deck-upgrade-prompt.md in this repo and do exactly what it says. My current deck is at: <PATH TO THE PPTX>
@@ -26,6 +26,16 @@ READ FIRST
 
 STEP 1: LOOK BEFORE YOU TOUCH
 Open the original deck and list, for each slide: the layout, the title, the text boxes, the images. Export it to PDF and images (LibreOffice: soffice --headless --convert-to pdf, then pdftoppm -r 80 -png) and LOOK at every slide. Report the slide count and anything already broken (overflow, cut-off text, blurry images, low contrast). Keep the same 13-slide structure and the same template, fonts, colours and slide size.
+
+WHAT IS WRONG IN THE CURRENT DECK (found by reading the Google Slides file on Dec 20; fix every one)
+- Slides 3 and 11: "Place the printed marker", "printed ArUco marker gives scale and the pivot", "On-device hand tracking catches a pushed release". Not built. The student types the string length and taps the pivot and the bob. ArUco and hand tracking are finale ideas.
+- Slides 3 and 11: "Pushed release" example, and "Wide release in Telugu". Keep the wide-release example; drop the pushed-release one.
+- Slide 4 (tech stack): "CameraX", "OpenCV", "Kotlin physics engine", "Room", "Gemma 2B", "MediaPipe Hands". The app is a React and TypeScript web app (also an Android APK through Capacitor). Frames go through requestVideoFrameCallback to a colour-threshold tracker; the physics is a tested TypeScript module; storage is IndexedDB; the on-device model runs in the browser with MediaPipe on WebGPU in three sizes; speech is the browser's own. Use the README's "How it works" and "Tech stack" for the right words.
+- Slide 6 (What's new): the table lists "pushed release", "conical swing" and "shaky camera" as mistakes, and speech in "English, Hindi and Telugu". The mistakes are bob lost, too few swings, out of plane, wide release, length suspect (plus per-experiment rules). Languages are English, Hindi, Telugu, Tamil and Kannada.
+- Slide 7 (Feasibility): "The prototype is five focused days" and the Dec 16 to 20 day plan. Replace it with what was built and tested.
+- Slide 8: "A printed ArUco marker on plain paper" as the setup. Replace it: a string, a bob wrapped in coloured tape, a phone.
+- Slide 12 (Conclusion): the roadmap says "Speed of sound timed with the phone's mic" and "Free fall measured with the accelerometer" as future. Speed of sound (resonance tube) is in progress; the sonometer already listens with the mic. Free fall is not planned. Replace the roadmap with the real list: six experiments ready, the NCERT kit manual list as Coming soon.
+- The deck says only one experiment ("The hero experiment, built in depth"). Six are ready now.
 
 STEP 2: UPDATE THE CONTENT
 Bring every slide up to date from docs/deck.md and README.md. What has changed since the old deck:
