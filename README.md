@@ -84,9 +84,15 @@ Why did four trials give only three rows in the record? The first swing started 
   <br><sub>Offline pendulum demo in a mobile browser layout. The waits between trials and some viva questions are cut for time.</sub>
 </p>
 
-**Try it on this branch.** Open the web preview or [run the app locally](#repository). Choose **Pendulum → Try the demo**, set **Release angle** to **30°** and tap **Start demo**. Confirm the pivot and bob, then tap **Start**. Lab Coach runs every pendulum and spring practical: there is no switch to find. The v0.1.0 APK predates Lab Coach.
+**Try it on this branch.** Open the web preview or [run the app locally](#repository). Choose **Pendulum → Try the demo**, set **Release angle** to **30°** and tap **Start demo**. Confirm the pivot and bob, then tap **Start**. Lab Coach runs every practical: there is no switch to find. The v0.1.0 APK predates Lab Coach.
 
-**Meet the coach.** The robot in the lab coat is Lab Coach. It greets the student on Setup, rides along on the live screen with the reading count and a tip for the trial, and after each trial says what it decided in the first person: "I am asking you to repeat trial 1." Under that sits **Why** with the engine's figure, and **What I decided**, the log of every decision in the session. The robot with the headset answers in **Ask AirLab**.
+**Meet Prof.** One guide runs the whole practical in all nine experiments: the professor for the student's language (Prof. Ira in English, Prof. Arjun in Hindi, Prof. Lasya in Telugu, Prof. Kathir in Tamil, Prof. Nila in Kannada).
+
+- **Before:** on Setup, Prof introduces themselves and offers the short lesson, in the student's language.
+- **During:** after each trial (pendulum and spring) or each look at the readings (the other seven), Prof says what they decided in the first person: "I am asking you to repeat trial 1." Under it sit **Why**, with the engine's figure, and **What I decided**, the log of every decision.
+- **After:** Prof opens the viva, which starts with the student's own mistakes.
+
+The robot with the headset is only for **Ask AirLab**.
 
 #### What happens after each trial
 
@@ -103,6 +109,22 @@ A **trial** is one attempt. A **reading** is a trial that counts towards the res
 **When are there enough readings?** After three accepted readings, AirLab divides the standard error of the mean by the mean and expresses it as a percentage. At 1% or less it recommends the viva. Above 1% it asks for another reading. This checks how closely the measurements agree. A consistently mismeasured string can still give the wrong result.
 
 The **sixth trial** ends the loop before another reading can be logged, even if the target was missed. Choose **Do it my way** on a decision card to leave early. Saved trials remain on the phone.
+
+#### What Prof checks in the other seven
+
+These practicals build one table of readings. Each time the student looks at the result, the engine runs its own mistake rules and Prof picks one step: take one reading again, check the setup, add a reading, or start the viva. The first rule that fires decides. With no mistake, Prof asks for readings until the minimum, then checks how precise the result is.
+
+| Experiment | Takes a reading again | Checks the setup | Asks for more | Moves on when |
+| --- | --- | --- | --- | --- |
+| Sonometer | unclear pitch, octave jump, length off the line | tension drifted | fewer than 5 lengths, narrow range | error of nl ≤ 2% |
+| Resonance tube | tone not heard, wrong loud point | end correction odd, v far from book | only one loud point, fewer than 4 lengths | error of v ≤ 2% |
+| Viscosity | ball lost by the tracker | not at steady speed, falling too fast, jar too narrow | fewer than 3 balls, balls disagree | error of η ≤ 5% |
+| Vernier calipers | zero error sign, least count, main scale, vernier line, no zero correction | | fewer than 3 readings | scatter within one least count |
+| Screw gauge | zero error sign, least count, PSR, CSR, no zero correction | | fewer than 3 readings | scatter within one least count |
+| Ohm's law | reading off the line | wire heating, line misses the origin, resistivity far from book | fewer than 5 readings, narrow range | error of R ≤ 3% |
+| Tangent galvanometer | needle lost, angle outside 30° to 60° | not in the meridian, zero drifted, B_H far from book | fewer than 3 readings | error of K ≤ 3% |
+
+Every experiment stops asking for more at a cap (8 to 10 readings). The limits marked `tune` in [`packages/physics/src/expCoach.ts`](packages/physics/src/expCoach.ts) still need real-apparatus runs.
 
 #### What changes with the experiment
 
