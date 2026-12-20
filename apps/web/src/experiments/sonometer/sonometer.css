@@ -3,17 +3,8 @@
 .sono-title { margin: 0; padding: 0; color: #ffffff; }
 
 /* Setup */
-.sono-need { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.35; table-layout: fixed; }
-.sono-need th, .sono-need td { padding: 10px 4px; text-align: left; vertical-align: top; border-top: 1px solid var(--track); }
-.sono-need thead th { padding-top: 0; border-top: 0; font-size: 13px; font-weight: 600; color: var(--muted-2); }
-.sono-need tbody th { font-weight: 600; }
-.sono-need td { color: var(--ink-soft); }
 .sono-rig { display: block; width: 100%; height: auto; }
 .sono-loop { fill: rgba(255, 122, 26, 0.18); stroke: #ff7a1a; stroke-width: 2.5; }
-.screen .sono-langs { color: var(--live-ink); background: var(--lseg); border-color: transparent; }
-.screen .sono-langs button { font-size: 13px; }
-.screen .sono-langs [aria-pressed='true'] { background: var(--lseg-on); color: var(--lseg-on-ink); }
-.screen .sono-langs button:focus-visible { outline-color: var(--accent-ink); }
 .sono-error { margin: 0; font-size: 14px; font-weight: 600; color: var(--error); }
 
 /* Capture: a page that scrolls, with its buttons held above the tab bar */

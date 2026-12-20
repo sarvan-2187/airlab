@@ -37,6 +37,10 @@ def result():
     page.locator(".reel-btn").last.click()
     page.locator(".step-strip button").nth(1).click()
     page.locator(".opt").first.wait_for()
+    assert not page.locator('button[lang]').count()
+    assert page.locator('[aria-labelledby="viva-q"].gcard').get_attribute('lang') == language
+    if language == "te":
+        assert any("\u0c00" <= c <= "\u0c7f" for c in page.locator("#viva-q").inner_text())
     for _ in range(12):
         if not page.locator(".opt").count():
             break
@@ -50,6 +54,10 @@ def result():
 def flow(name):
     page.locator(".lab-tile").filter(has_text=name).first.click()
     intro()
+    assert not page.locator('button[lang]').count()
+    assert page.locator('.exp-head-icon').is_visible()
+    assert page.locator('.setup-kit tbody tr').count() >= 3
+    assert page.locator('.dock button').all_inner_texts() == ['Try the demo', 'Start readings']
     model = page.locator("canvas[role=slider]")
     if name == "Ohm's law":
         click("Try the demo")
@@ -80,7 +88,7 @@ def flow(name):
         click("Fill in 6 readings")
         click("See the result")
     elif name == "Vernier calipers":
-        click("Practise on a drawn vernier")
+        click("Try the demo")
         click("Sphere")
         model.press("ArrowLeft")
         click("2D")
@@ -88,7 +96,7 @@ def flow(name):
         assert model.get_attribute("aria-valuenow") == "19.9"
         click("Watch a round")
     elif name == "Screw gauge":
-        click("Explore the 3D screw gauge")
+        click("Try the demo")
         click("Sheet")
         model.press("ArrowRight")
         click("2D")
@@ -98,6 +106,7 @@ def flow(name):
         click("3D")
         assert model.get_attribute("aria-valuenow") == "30"
         page.locator(".topbar button").first.click()
+        click("Start readings")
         click("Try with demo readings")
     elif name == "Sonometer":
         click("Try the demo")
@@ -108,8 +117,8 @@ def flow(name):
         click("Fill in 6 readings")
         page.get_by_role("button", name="See the result", exact=True).click(timeout=17000)
     else:
-        click("No apparatus? Try the demo")
-        page.locator(".lab-dock .btn-primary").click()
+        click("Try the demo")
+        click("Start demo")
         click("Use these points")
         click("2D")
         click("3D")
@@ -129,7 +138,11 @@ with sync_playwright() as pw:
             window.pulses = []
             Object.defineProperty(navigator, 'vibrate', { value: v => { window.pulses.push(v); return true } })
         """)
+        language = "te" if theme == "dark" else "en"
         page.goto("https://localhost:5173/")
+        page.locator(".lab-tile.is-ready").first.wait_for()
+        page.evaluate("lang => localStorage.setItem('airlab.settings', JSON.stringify({ lang }))", language)
+        page.reload()
         page.locator(".lab-tile.is-ready").first.wait_for()
         for lab in labs:
             assert page.locator(".lab-tile.is-ready").filter(has_text=lab).first.is_enabled(), lab
@@ -147,6 +160,21 @@ with sync_playwright() as pw:
             except Exception as error:
                 print(theme, lab, str(error)[:300], page.locator("body").inner_text()[:250])
                 failures.append(lab)
+        # A saved experiment must use the current setting, even after changing language.
+        if not failures:
+            click("Lab")
+            click("Settings")
+            page.locator("select").first.select_option("hi")
+            page.locator(".topbar button").first.click()
+            click("Runs")
+            for saved in ["Pendulum", "Ohm's law"]:
+                page.locator(".run-row").filter(has_text=saved).first.click()
+                page.locator(".step-strip button").nth(1).click()
+                assert page.locator(".gcard[aria-labelledby=viva-q]").get_attribute("lang") == "hi"
+                assert any("\u0900" <= c <= "\u097f" for c in page.locator("#viva-q").inner_text())
+                assert not page.locator("button[lang]").count()
+                click("Runs")
+            print(theme, "saved runs follow Settings")
         page.close()
     browser.close()
     assert not failures, failures

@@ -26,6 +26,7 @@ import { AskButton } from '../components/ask/AskButton';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
+  lang: Lang;
   runId: string;
   run: RecordedRun;
   result: RunResult;
@@ -145,8 +146,7 @@ function MistakeBlock({ result, lang, explanation }: { result: RunResult; lang: 
 }
 
 
-export function Result({ runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref, onAsk }: Props) {
-  const { lang } = run.settings;
+export function Result({ lang, runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref, onAsk }: Props) {
   const explanation = useExplanation(result, lang, aiPref);
   const graph = useTodayGraph({ id: runId, run, result });
 

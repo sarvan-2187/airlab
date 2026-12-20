@@ -1,14 +1,13 @@
-import { ProfessorGuide } from '../components/exp/ProfessorGuide';
+import { ExperimentSetup } from '../components/exp/ExperimentSetup';
+import { pendulumAgent } from '@airlab/content/experiments/pendulum';
+import { springAgent } from '@airlab/content/experiments/spring';
 import { useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import { experimentTitle, labT, springT, t } from '@airlab/content';
+import { labT, springT, t } from '@airlab/content';
 import type { Lang } from '@airlab/contracts';
 import { STRONG_RELEASE_DEG, WIDE_RELEASE_DEG } from '@airlab/physics';
 import { DEMO_LENGTH_M, DEMO_MAX_DEG, DEMO_MIN_DEG, DEMO_RELEASE_DEG } from '../camera/demoPendulum';
-import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
 import { Tour, tourSeen } from '../components/Tour';
-import { ExpIcon } from '../components/exp/ExpIcon';
 import { LastRunCard, useLastRun } from '../components/exp/LastRunCard';
 import type { SavedRun } from '../state/db';
 import { DEFAULT_MASS_G, MASS_MAX_G, MASS_MIN_G, SPRING_MASS_MAX_G, parseLengthM } from '../state/settings';
@@ -80,7 +79,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
   const [demo, setDemo] = useState(false);
   const [demoDeg, setDemoDeg] = useState(DEMO_RELEASE_DEG.wide);
   const [showError, setShowError] = useState(false);
-  const [touring, setTouring] = useState(() => !tourSeen());
+  const [touring, setTouring] = useState(() => experiment === 'pendulum' && !tourSeen());
   const inputRef = useRef<HTMLInputElement>(null);
   const lengthId = useId();
   const subId = useId();
@@ -101,8 +100,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
     setShowError(false);
   }
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
+  function submit() {
     if (spring) {
       const lengthM = parseLengthM(lengthText) ?? 1;
       onContinue({ lengthM, lang, ...springSettings, ...(demo ? { demo: 'careful' as const } : {}) });
@@ -116,6 +114,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
     if (lengthM === null) {
       setShowError(true);
       inputRef.current?.focus();
+      inputRef.current?.focus();
       return;
     }
     onContinue({ lengthM, lang });
@@ -123,37 +122,21 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
 
 
   return (
-    <main className="lab lab-home" lang={lang}>
-      <Band heightPx={330} />
-      <form className="lab-inner" onSubmit={submit} noValidate>
-        <header className="topbar">
-          <button type="button" className="round" onClick={onBack} aria-label={labT('lab.back')}>
-            <Icon name="back" className="" />
-          </button>
-          <button type="button" className="round" onClick={onSettings} aria-label={t('settings.open', lang)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true" focusable="false">
-              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <circle cx="16" cy="7" r="2" />
-              <circle cx="10" cy="17" r="2" />
-            </svg>
-          </button>
-        </header>
-
-        <div className="exp-head">
-          <span className="exp-head-icon">
-            <ExpIcon id={experiment} />
-          </span>
-          <span>
-            <h1 className="lab-title">{experimentTitle(experiment)}</h1>
-            <p className="lab-sub">{labT(spring ? 'exp.spring.setup' : 'exp.pendulum.setup')}</p>
-          </span>
-        </div>
-
-        <ProfessorGuide id={experiment} lang={lang} />
-        {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
-
-
-        <section className="sheet lab-card">
+    <ExperimentSetup
+      id={experiment} lang={lang} onBack={onBack} onSettings={onSettings}
+      aim={labT(spring ? 'exp.spring.setup' : 'exp.pendulum.setup')}
+      kit={(spring ? springAgent : pendulumAgent).apparatus('en')}
+      configuringDemo={demo}
+      onDemo={() => {
+        setDemo(!demo);
+        setShowError(false);
+        window.scrollTo(0, 0);
+      }}
+      onStart={submit}
+    >
+      {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
+      <form className="scard lab-card" onSubmit={event => { event.preventDefault(); submit(); }} noValidate>
+        <h2 className="card-title">{demo ? labT('lab.demo') : labT('kit.before')}</h2>
           {spring ? (
             <>
               <GramStepper label={springT('spring.mass')} hint={springT('spring.massHint')} value={massG} min={MASS_MIN_G} max={MASS_MAX_G} step={10} onChange={setMassG} />
@@ -163,7 +146,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
           <>
           <div className="row">
             <label className="row-label" htmlFor={lengthId}>
-              {t('setup.lengthLabel', lang)}
+              {labT('kit.length')}
               <small id={subId}>{t('setup.lengthShort', lang)}</small>
             </label>
             <div className="stepper">
@@ -235,19 +218,9 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
             </svg>
             {spring ? springT('spring.labHint') : t(demo ? 'demo.hint' : 'setup.placementHint', lang)}
           </p>
-        </section>
-
-        {last && !spring && <LastRunCard run={last} lang={lang} label={t('setup.lastRun', lang)} onOpen={onOpenRun} />}
-
-        <div className="dock lab-dock">
-          <button type="submit" className="btn btn-primary btn-block">
-            {t('setup.findPoints', lang)}
-          </button>
-          <button type="button" className="link-btn lab-demo" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
-            {t(demo ? 'setup.useCamera' : 'setup.tryDemo', lang)}
-          </button>
-        </div>
+        <button type="submit" hidden>{labT(demo ? 'kit.runDemo' : 'kit.start')}</button>
       </form>
-    </main>
+      {last && !spring && !demo && <LastRunCard run={last} lang={lang} label={t('setup.lastRun', lang)} onOpen={onOpenRun} />}
+    </ExperimentSetup>
   );
 }

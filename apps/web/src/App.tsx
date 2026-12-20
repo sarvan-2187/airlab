@@ -69,6 +69,7 @@ function firstScreen(saved: Partial<Settings>): MainScreen {
 
 export function App() {
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
+  const lang = saved.lang ?? 'en';
   const [screen, setScreen] = useState<Screen>(() => firstScreen(saved));
   const [welcoming, setWelcoming] = useState(() => showWelcome(window.location.search));
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
@@ -123,10 +124,10 @@ export function App() {
   const swingAgain = useCallback((a: Analysed) => {
     againFrom.current = { run: a.run, result: a.result };
     // In the demo the student "fixes" the release: a wide run is followed by a careful one.
-    const { settings } = a.run;
+    const settings = { ...a.run.settings, lang };
     const wide = settings.demo !== undefined && (settings.demoDeg ?? DEMO_RELEASE_DEG[settings.demo]) > WIDE_RELEASE_DEG;
     setScreen({ name: 'live', settings: wide ? { ...settings, demo: 'careful', demoDeg: DEMO_RELEASE_DEG.careful } : settings });
-  }, []);
+  }, [lang]);
   const onRecorded = useCallback((run: RecordedRun) => {
     if (run.settings.experiment === 'spring') {
       // Not saved with the pendulum runs: the L-T² graph and the run list read those as pendulum runs.
@@ -160,20 +161,10 @@ export function App() {
   if (window.location.pathname.replace(/\/+$/, '') === '/camera-test') return <CameraTest />;
 
   const main = screen.name === 'settings' ? screen.from : screen;
-  const lang =
-    main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
   function changeLanguage(language: Settings['lang']) {
     const next = { lengthM: 1, ...saved, lang: language };
     saveSettings(next);
     setSaved(next);
-    if (screen.name !== 'settings') return;
-    // Apply it to the run on screen as well, so its viva and record switch too.
-    const from = screen.from;
-    if (from.name === 'live') {
-      setScreen({ name: 'settings', from: { ...from, settings: { ...from.settings, lang: language } } });
-    } else if ('run' in from) {
-      setScreen({ name: 'settings', from: { ...from, run: { ...from.run, settings: { ...from.run.settings, lang: language } } } });
-    }
   }
 
   if (welcoming) {
@@ -270,7 +261,7 @@ export function App() {
     case 'settings':
       return (
         <SettingsScreen
-          lang={screen.from.name === 'live' ? screen.from.settings.lang : 'run' in screen.from ? screen.from.run.settings.lang : (saved.lang ?? 'en')}
+          lang={lang}
           pref={aiPref}
           onChange={(p) => {
             saveAiPref(p);
@@ -281,7 +272,7 @@ export function App() {
           onWelcome={() => setWelcoming(true)}
           onVideo={(video) => {
             const s = loadSettings();
-            setScreen({ name: 'live', settings: { lengthM: 1, ...s, lang: s.lang ?? saved.lang ?? 'en', demo: undefined }, video });
+            setScreen({ name: 'live', settings: { lengthM: 1, ...s, lang, demo: undefined }, video });
           }}
           onBack={() => setScreen(screen.from)}
         />
@@ -289,7 +280,7 @@ export function App() {
     case 'runs':
       return (
         <Runs
-          lang={saved.lang ?? 'en'}
+          lang={lang}
           springRuns={springRuns}
           onOpen={(r) => setScreen({ name: 'result', runId: r.id, run: r.run, result: r.result })}
           onOpenSpring={(r) => setScreen({ name: 'springResult', run: r.run, spring: r.spring })}
@@ -298,11 +289,11 @@ export function App() {
         />
       );
     case 'graph':
-      return <LengthGraph lang={saved.lang ?? 'en'} initial={screen.which} />;
+      return <LengthGraph lang={lang} initial={screen.which} />;
     case 'home':
       return (
         <LabHome
-          lang={saved.lang ?? 'en'}
+          lang={lang}
           dev={DEV}
           aiPref={aiPref}
           onOpen={openExperiment}
@@ -312,7 +303,7 @@ export function App() {
         />
       );
     case 'exp':
-      return <ExperimentHost id={screen.id} lang={saved.lang ?? 'en'} dev={DEV} saved={screen.saved} onExit={toHome} onSettings={openSettings} />;
+      return <ExperimentHost id={screen.id} lang={lang} dev={DEV} saved={screen.saved} onExit={toHome} onSettings={openSettings} />;
     case 'setup':
       return (
         <Setup
@@ -337,6 +328,7 @@ export function App() {
       const { name: _name, ...a } = screen;
       return (
         <Result
+          lang={lang}
           runId={a.runId}
           run={a.run}
           result={a.result}
@@ -355,7 +347,7 @@ export function App() {
       const { name: _name, ...a } = screen;
       return (
         <Viva
-          lang={a.run.settings.lang}
+          lang={lang}
           mistake={a.result.mistakes[0]?.id ?? 'none'}
           onDone={vivaDone}
           onBack={() => setScreen({ name: 'result', ...a })}
@@ -366,10 +358,11 @@ export function App() {
     case 'springResult':
       return (
         <SpringResult
+          lang={lang}
           run={screen.run}
           result={screen.spring}
           onViva={() => setScreen({ name: 'springViva', run: screen.run, spring: screen.spring })}
-          onAgain={() => setScreen({ name: 'live', settings: screen.run.settings })}
+          onAgain={() => setScreen({ name: 'live', settings: { ...screen.run.settings, lang } })}
           onSetup={() => toSetup('spring')}
           onAsk={openAsk}
           onStep={(step) =>
@@ -383,7 +376,7 @@ export function App() {
     case 'springViva':
       return (
         <Viva
-          lang={screen.run.settings.lang}
+          lang={lang}
           mistake="none"
           spring={screen.spring.mistakes[0]?.id ?? 'none'}
           onDone={() => setScreen({ name: 'springResult', run: screen.run, spring: screen.spring, toRecord: true })}
@@ -395,6 +388,7 @@ export function App() {
       const { name: _name, ...a } = screen;
       return (
         <Record
+          lang={lang}
           runId={a.runId}
           run={a.run}
           result={a.result}

@@ -1,14 +1,10 @@
-import { ProfessorGuide } from '../../components/exp/ProfessorGuide';
+import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
 import { useState } from 'react';
-import { labT, t } from '@airlab/content';
+import { labT } from '@airlab/content';
 import { ohmsLawT as T } from '@airlab/content/experiments/ohms-law';
 import type { Lang } from '@airlab/contracts';
 import type { Material } from '@airlab/physics/experiments/ohms-law';
-import { Band } from '../../components/Band';
-import { ExpIcon } from '../../components/exp/ExpIcon';
-import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
-import { LANGS } from '../../state/settings';
 import { Circuit } from './Circuit';
 import { MATERIALS, maxLcText, nudgeLc, readSetup, withUnit } from './wire';
 import type { Run, SetupText } from './wire';
@@ -16,7 +12,6 @@ import { Stepper } from './Stepper';
 
 type Props = {
   lang: Lang;
-  onLang(lang: Lang): void;
   setup: SetupText;
   onSetup(s: SetupText): void;
   /** Readings already typed, which Start goes on with. */
@@ -34,7 +29,7 @@ function nudge(text: string, start: number, step: number, min: number, max: numb
   return (Number.isFinite(now) ? Math.max(min, Math.min(max, now + by * step)) : start).toFixed(digits);
 }
 
-export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart, onDemo, onBack }: Props) {
+export function Setup({ lang, setup: s, onSetup, kept, onClear, onStart, onDemo, onBack }: Props) {
   // Errors wait until the student tries to start, then follow the typing.
   const [tried, setTried] = useState(false);
   const read = readSetup(s);
@@ -67,33 +62,12 @@ export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart,
   }
 
   return (
-    <main className="screen" lang="en">
-      <Band heightPx={300} />
-      <header className="topbar">
-        <button type="button" className="round" onClick={onBack} aria-label={labT('lab.back')}>
-          <Icon name="back" className="" />
-        </button>
-      </header>
-      <div className="exp-head">
-        <span className="exp-head-icon">
-          <ExpIcon id="ohms-law" />
-        </span>
-        <div>
-          <h1 className="lab-title ohm-title">{T('title')}</h1>
-          <p className="lab-sub">{T('line')}</p>
-        </div>
-      </div>
-
-      <ProfessorGuide id="ohms-law" lang={lang} />
-      <section className="gcard" aria-labelledby="ohm-need">
-        <h2 id="ohm-need" className="card-title">
-          {T('need.title')}
-        </h2>
-        <p className="text">{T('need.list')}</p>
-        <p className="text">{T('need.rheostat')}</p>
-        <p className="text">{T('need.home')}</p>
-      </section>
-
+    <ExperimentSetup id="ohms-law" lang={lang} aim={T('line')} onBack={onBack} onDemo={onDemo} onStart={start}
+      kit={(['source', 'current', 'meters', 'wire'] as const).map(k => ({
+        name: labT(`kit.${k}`), home: labT(`kit.${k}Home`),
+      }))}
+    >
+      <Notice kind="info">{T('need.rheostat')}</Notice>
       <section className="scard" aria-labelledby="ohm-circuit">
         <h2 id="ohm-circuit" className="card-title">
           {T('circuit.title')}
@@ -151,28 +125,6 @@ export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart,
         {row('lcI', T('lc.i'), T('lc.iHint', 'en', { unit: s.unit }), (by) => nudgeLc(s.lcI, by))}
         {row('lcV', T('lc.v'), T('lc.vHint'), (by) => nudgeLc(s.lcV, by))}
       </section>
-
-      <section className="scard" aria-labelledby="ohm-lang">
-        <h2 id="ohm-lang" className="card-title">
-          {T('langTitle')}
-        </h2>
-        <div className="seg ohm-seg ohm-langs" role="group" aria-labelledby="ohm-lang">
-          {LANGS.map((l) => (
-            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => onLang(l)}>
-              {t(`lang.${l}`, l)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <div className="dock">
-        <button type="button" className="btn btn-secondary" onClick={onDemo}>
-          {T('demo')}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={start}>
-          {T('start')}
-        </button>
-      </div>
-    </main>
+    </ExperimentSetup>
   );
 }

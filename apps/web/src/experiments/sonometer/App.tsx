@@ -8,7 +8,6 @@ import { analyseSonometer } from '@airlab/physics/experiments/sonometer';
 import type { SonometerReading, SonometerResult } from '@airlab/physics/experiments/sonometer';
 import { VivaRunner } from '../../components/exp/VivaRunner';
 import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
-import { loadSettings, saveSettings } from '../../state/settings';
 import type { ExperimentAppProps } from '../types';
 import { Capture } from './Capture';
 import { DEMO_WIRE } from './demo';
@@ -31,10 +30,9 @@ function reopen(run: ExpRun | undefined): Saved | null {
   return { id: run.id, readings, wire, result: run.result as SonometerResult, note: run.interpretation };
 }
 
-export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
+export function App({ lang, run, onExit }: ExperimentAppProps) {
   const [old] = useState(() => reopen(run));
   const [screen, setScreen] = useState<Screen>(old ? 'result' : 'setup');
-  const [lang, setLang] = useState<Lang>(run?.lang ?? appLang);
   const [demo, setDemo] = useState(run?.demo ?? false);
   const [wireText, setWireText] = useState(() => wireTextOf(old?.wire));
   const [wire, setWire] = useState<Wire | undefined>(old?.wire);
@@ -45,11 +43,6 @@ export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
-
-  function pickLang(l: Lang) {
-    setLang(l);
-    saveSettings({ lengthM: 1, ...loadSettings(), lang: l });
-  }
 
   function begin(asDemo: boolean, w: Wire | undefined) {
     // Going back to Setup in the middle of a measurement keeps its readings.
@@ -104,7 +97,7 @@ export function App({ lang: appLang, run, onExit }: ExperimentAppProps) {
       );
     }
     if (screen === 'setup' || !saved) {
-      return <Setup lang={lang} onLang={pickLang} wire={wireText} onWire={setWireText} kept={demo ? 0 : taken.readings.length} onClear={() => setTaken(startSession())} onStart={(w) => begin(false, w)} onDemo={() => begin(true, DEMO_WIRE)} onBack={onExit} />;
+      return <Setup lang={lang} wire={wireText} onWire={setWireText} kept={demo ? 0 : taken.readings.length} onClear={() => setTaken(startSession())} onStart={(w) => begin(false, w)} onDemo={() => begin(true, DEMO_WIRE)} onBack={onExit} />;
     }
     if (screen === 'viva') {
       return (
