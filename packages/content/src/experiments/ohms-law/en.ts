@@ -158,6 +158,8 @@ export const ui = {
 
   'demo.title': 'Slide, then take a reading',
   'demo.tag': 'Demo',
+  'demo.orbit': 'Drag the orange knob to change the current. Drag the board to turn it.',
+  'demo.reset': 'Reset view',
   'demo.slider': 'Rheostat, share of the largest current',
   'demo.less': 'Less current',
   'demo.more': 'More current',

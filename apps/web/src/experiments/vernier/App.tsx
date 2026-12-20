@@ -1,3 +1,4 @@
+import { ProfessorGuide } from '../../components/exp/ProfessorGuide';
 import { useCallback, useState } from 'react';
 import { experimentTitle, labT, t } from '@airlab/content';
 import { vernierAgent, vernierNarration, vernierPoses, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
@@ -79,6 +80,7 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
   if (screen === 'setup' || !saved) {
     return (
       <ExpScreen lang={lang} title={experimentTitle('vernier')} onBack={onExit}>
+        <ProfessorGuide id="vernier" lang={lang} />
         <section className="scard">
           <p className="text">{say('aim', lang)}</p>
           <button className="btn btn-primary" onClick={() => open('practice')}>{say('practice')}</button>

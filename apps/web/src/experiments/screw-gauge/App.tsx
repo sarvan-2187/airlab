@@ -1,3 +1,4 @@
+import { ProfessorGuide } from '../../components/exp/ProfessorGuide';
 // screw-gauge: Setup → Result → Viva → Record, built from the shared blocks.
 // Mode 2, "Check my readings": the student types the manual's table and AirLab
 // redoes every row with the physics (packages/physics screw-gauge).
@@ -200,6 +201,7 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
           </>
         }
       >
+        <ProfessorGuide id="screw-gauge" lang={lang} />
         {modeSwitch}
         <button type="button" className="btn btn-secondary btn-block" onClick={() => setScreen('model')}>{say('openModel')}</button>
         <section className="scard">

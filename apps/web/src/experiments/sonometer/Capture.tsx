@@ -1,3 +1,5 @@
+import { ViewSwitch } from '../../components/exp/ViewSwitch';
+import { Rig as FlatRig } from './Rig';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { speak, stopSpeaking } from '@airlab/ai';
 import { labT } from '@airlab/content';
@@ -32,6 +34,9 @@ type Props = {
   onDemo(): void;
 };
 
+// The 3D model ships separately. Keep the original flat demo usable in
+// builds without that module, without offering a duplicate view.
+const hasModel = Object.keys(import.meta.glob('./Model.tsx')).length > 0;
 const FAULTS = ['touched', 'misread', 'slipping', 'noisy'] as const;
 const NO_FAULTS: DemoFaults = { touched: false, misread: false, slipping: false, noisy: false };
 /** If the detector says nothing about a demo pluck by now, it heard nothing clear. */
@@ -58,6 +63,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
   const [plucking, setPlucking] = useState<{ cm: number } | null>(null);
   const [filling, setFilling] = useState(false);
   const fillTurn = useRef(0);
+  const [flat, setFlat] = useState(false);
   const offline = useOffline();
 
   const ear = useListen(
@@ -198,7 +204,13 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
 
       {offline && !demo && <Notice kind="info">{T('offline')}</Notice>}
 
-      {demo ? (
+      {demo && hasModel && <ViewSwitch flat={flat} onChange={setFlat} />}
+      {demo && flat ? (
+        <section className="lcard sono-card sono-demo">
+          <FlatRig cm={cm ?? 50} loops={faults.touched ? 2 : 1}
+            onCm={value => !busy && value !== cm && send({type:'length',cm:String(value)})} />
+        </section>
+      ) : demo ? (
         <section className="lcard sono-card sono-demo">
           <Rig cm={cm ?? 50} loops={faults.touched ? 2 : 1} onCm={(v) => !busy && v !== cm && send({ type: 'length', cm: String(v) })} />
         </section>
