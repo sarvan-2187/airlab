@@ -83,12 +83,15 @@ export function SpringResult({ session, labCoach, lang, run, result, onViva, onA
         ...(result.springMassKg > 0 ? [[say('spring.wNoMass'), `k = ${result.kNoSpringMass.toFixed(2)} N/m`]] : []),
       ]
     : [];
+  /** The columns of the manual's Table E 9.1 that AirLab measures; k is in the working and the result. */
   const cells: Array<[string, string]> = [
-    ['m', `${(result.massKg * 1000).toFixed(0)} g`],
-    ['mₛ', `${(result.springMassKg * 1000).toFixed(0)} g`],
-    ['T', ok ? `${result.periodS.toFixed(3)} s` : '–'],
-    ['k', ok ? `${result.k.toFixed(2)} N/m` : '–'],
+    ['m (kg)', result.massKg.toFixed(3)],
+    ['mₛ (kg)', result.springMassKg.toFixed(3)],
+    ['n', ok ? String(result.cycles) : '–'],
+    ['t (s)', ok ? total.toFixed(2) : '–'],
+    ['T = t/n (s)', ok ? result.periodS.toFixed(3) : '–'],
   ];
+  const precautions = ['spring.precaution1', 'spring.precaution2', 'spring.precaution3'] as const;
   const chartLabels = { summary: springT('spring.chartSummary'), time: say('spring.chartTime'), move: say('spring.chartMove') };
 
   return (
@@ -252,6 +255,9 @@ export function SpringResult({ session, labCoach, lang, run, result, onViva, onA
             </tbody>
           </table>
           {session && <><CoachSummary session={session} lang={lang} /><History session={session} lang={lang} /></>}
+          <p className="text-muted">
+            <strong>{say('spring.timingTitle')}.</strong> {say('spring.timingText')}
+          </p>
         </section>
         {working.length > 0 && (
           <section>
@@ -271,6 +277,14 @@ export function SpringResult({ session, labCoach, lang, run, result, onViva, onA
           <SpringChart samples={run.samples} pivot={run.calibration.pivot} labels={chartLabels} />
         </section>
         {!session && graph.fit && !graph.example && <SpringGraphCard graph={graph} say={say} print className="print-keep" />}
+        <section>
+          <h2>{say('spring.precautions')}</h2>
+          <ol>
+            {precautions.map((k) => (
+              <li key={k}>{say(k)}</li>
+            ))}
+          </ol>
+        </section>
         <section>
           <h2>{say('spring.result')}</h2>
           <p>

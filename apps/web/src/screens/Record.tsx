@@ -1,6 +1,8 @@
 import { labCoachBanner } from '@airlab/content';
 import { useEffect, useId, useRef, useState } from 'react';
 import { recordT, workingSteps } from '@airlab/content';
+import { PENDULUM_PRECAUTIONS, pendulumManualT } from '@airlab/content/experiments/pendulum';
+import type { PendulumManualKey } from '@airlab/content/experiments/pendulum';
 import type { Lang, RunResult, StringKey } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { StepStrip } from '../components/StepStrip';
@@ -9,6 +11,7 @@ import { LtCard, useTodayGraph } from '../components/LtCard';
 import { Notice } from '../components/Notice';
 import { SwingChart } from '../components/SwingChart';
 import { getRun, saveInterpretation } from '../state/db';
+import { LtCurveCard } from './GraphLT';
 import { plusMinus } from '../state/format';
 import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
@@ -35,6 +38,8 @@ export function Record({ session, lang, runId, run, result, onBack, onAgain, onS
   const graph = useTodayGraph({ id: runId, run, result });
   /** The record follows the student's language (record.ts); the rest of the UI stays English. */
   const say = (key: StringKey) => recordT(key, lang);
+  /** Aim, apparatus, precautions and result in the words of the NCERT kit manual, E6. */
+  const pm = (key: PendulumManualKey) => pendulumManualT(key, lang);
   const [note, setNote] = useState('');
   const edited = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -100,6 +105,8 @@ export function Record({ session, lang, runId, run, result, onBack, onAgain, onS
   ];
 
   const working = workingSteps(result, run.settings.lengthM, lang);
+  /** The manual's result: the second's pendulum from the L–T² graph, once 3 or more lengths are in. */
+  const seconds = graph.fit && !graph.example ? `${(graph.fit.secondsLengthM * 100).toFixed(1)} cm` : null;
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const canPrint = !isNativeApp(); // the Android WebView ignores window.print()
@@ -109,12 +116,13 @@ export function Record({ session, lang, runId, run, result, onBack, onAgain, onS
     const lines = [
       say('record.title'),
       run.settings.demo ? labCoachBanner(say('demo.banner'), run.settings.lengthM) : '',
-      `${say('record.aim')}: ${say('record.aimText')}`,
+      `${say('record.aim')}: ${pm('pm.aimText')}`,
       ...(session ? session.trials.filter(t => session.readings.includes(t.runId)).map(row =>
         `L = ${row.lengthM.toFixed(2)} m, T = ${row.periodS.toFixed(3)} s, g = ${row.value.toFixed(2)} m/s²`)
         : cells.map(([k, v]) => `${k}: ${v}`)),
       ...(working.length ? [say('working.title'), ...working.map((w) => `${w.label}: ${w.line}`)] : []),
-      `${say('record.result')}: g = ${gText}`,
+      seconds ? `${pm('pm.resultSeconds')}: ${seconds}` : '',
+      `${say('record.result')}: ${pm('pm.resultG')} = ${gText}`,
       note ? `${say('record.interpretation')}: ${note}` : '',
     ].filter(Boolean);
     navigator.share({ title: say('record.title'), text: lines.join('\n') }).catch(() => undefined);
@@ -159,11 +167,11 @@ export function Record({ session, lang, runId, run, result, onBack, onAgain, onS
       <article className="sheet-paper">
         <section>
           <h2>{say('record.aim')}</h2>
-          <p>{say('record.aimText')}</p>
+          <p>{pm('pm.aimText')}</p>
         </section>
         <section>
           <h2>{say('record.apparatus')}</h2>
-          <p>{say('record.apparatusText')}</p>
+          <p>{pm('pm.apparatusText')}</p>
         </section>
         <section>
           <h2>{say('record.observations')}</h2>
@@ -192,6 +200,12 @@ export function Record({ session, lang, runId, run, result, onBack, onAgain, onS
             </tbody>
           </table>
           {session && <><CoachSummary session={session} lang={lang} /><History session={session} lang={lang} /></>}
+          <p className="text-muted">
+            <strong>{pm('pm.lengthTitle')}.</strong> {pm('pm.lengthText')}
+          </p>
+          <p className="text-muted">
+            <strong>{pm('pm.timingTitle')}.</strong> {pm('pm.timingText')}
+          </p>
         </section>
         {working.length > 0 && (
           <section>
@@ -212,10 +226,32 @@ export function Record({ session, lang, runId, run, result, onBack, onAgain, onS
           <SwingChart run={run} say={say} />
         </section>
         {!session && graph.fit && !graph.example && <LtCard graph={graph} say={say} className="print-keep" />}
+        {!session && graph.fit && !graph.example && (
+          <LtCurveCard points={graph.points} fit={graph.fit} lang={lang} className="print-keep" />
+        )}
+        <section>
+          <h2>{pm('pm.precautions')}</h2>
+          <ol>
+            {PENDULUM_PRECAUTIONS.map((k) => (
+              <li key={k}>{pm(k)}</li>
+            ))}
+          </ol>
+        </section>
         <section>
           <h2>{say('record.result')}</h2>
+          {seconds ? (
+            <ol>
+              <li>{pm('pm.resultCurve')}</li>
+              <li>{pm('pm.resultLine')}</li>
+              <li>
+                {pm('pm.resultSeconds')}: <strong className="num">{seconds}</strong>
+              </li>
+            </ol>
+          ) : (
+            <p className="text-muted">{pm('pm.resultSecondsNeed')}</p>
+          )}
           <p>
-            g = <strong className="num">{gText}</strong>
+            {pm('pm.resultG')} = <strong className="num">{gText}</strong>
           </p>
         </section>
         <section>

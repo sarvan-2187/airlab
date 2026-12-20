@@ -56,7 +56,7 @@ export const EN: Record<StringKey, string> = {
 
   'setup.title': 'Set up your pendulum',
   'setup.lengthLabel': 'String length',
-  'setup.lengthHint': 'Pivot to bob centre.',
+  'setup.lengthHint': 'Pivot to bob centre: L = l + r + e (string, bob radius, hook).',
   'setup.lengthError': 'Enter a length from 0.2 m to 3.0 m.',
   'setup.languageLabel': 'Viva language',
   'setup.placementHint': 'Phone 1.5 m away, swing across the screen.',
@@ -378,7 +378,7 @@ export const EN_VIVA: VivaTexts = {
   'wide-best-angle': {
     question: 'Which release angle suits the formula T = 2π√(L/g) best?',
     options: ['5°', '30°', '60°'],
-    reason: 'The formula assumes a small angle. At 5°, g comes out only about 0.1% low.',
+    reason: 'The formula assumes a small angle. At 5°, g comes out only about 0.1% low. The manual allows up to 15° (about 0.9% low); AirLab asks for below 10° (about 0.4% low), as sin θ ≈ θ holds better.',
   },
   'wide-sine': {
     question: 'The simple formula uses something easier in place of sin θ. What is it?',
