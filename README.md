@@ -34,7 +34,7 @@
 
 - [Why AirLab](#why-airlab)
 - [Try it in one minute](#try-it-in-one-minute)
-- [The app](#the-app)
+- [Tour of the app](#tour-of-the-app)
 - [Experiments](#experiments)
 - [What every practical gets](#what-every-practical-gets)
 - [How it works](#how-it-works)
@@ -65,25 +65,159 @@ One teacher watches a whole physics lab. When a student's g comes out at 9.1 ins
 
 After the first visit the web app works in airplane mode. The camera and microphone are only used while an experiment runs.
 
-## The app
+## Tour of the app
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/screens-dark.png">
-  <img src="docs/media/screens-light.png" alt="Six AirLab screens: the Lab home, live tracking with the swing curve drawing, the result with corrected g and a wide-release mistake, Play the working, the viva, the practical record">
-</picture>
+Every clip below is the current app, recorded on an Android phone in dark mode and sped up. Click a clip to open it full size.
 
-**Lab → run the experiment → result with the main mistake → Play the working → viva on that mistake → practical record.**
-
-The **Lab** home follows the NCERT physics lab kit manual: the ready experiments first, then every Class 11 and Class 12 practical in the manual's order, then extra experiments the manual does not have. Practicals not built yet show as Coming soon. Three tabs sit at the bottom: **Lab**, **Runs** (every run, newest first) and **Graph** (L–T² for the pendulum, T²–m for the spring).
+### 1. Getting started
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/app-tour.gif" width="270" alt="A demo run from start to finish: pick the demo on the Lab screen, the simulated pendulum swings in 3D, the result shows corrected g 9.77 and a wide-release mistake, the step-by-step working scrolls past, a viva question is answered, then the practical record"></td>
-    <td align="center" width="50%"><img src="docs/media/play-working.gif" width="270" alt="Play the working as a 9:16 reel presented by Prof. Ira: she waves beside the student's own swing replay, then takes a new pose for each step of the sum, from the period to corrected g and the gap from 9.78 m/s², with a subtitle under each"></td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/onboarding.gif" width="280" alt="First open">
+      <br>
+      <b>First open</b>
+      <br>
+      <sub>Pick your language and meet your professor, choose System, Light or Dark and Simple or Detailed, then set the spoken coach, the swing click and vibration.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/lab-home.gif" width="280" alt="The Lab home">
+      <br>
+      <b>The Lab home</b>
+      <br>
+      <sub>The 9 ready experiments first, then every Class 11 and 12 practical in the NCERT kit manual's order. Three tabs: Lab, Runs and Graph.</sub>
+    </td>
+  </tr>
+</table>
+
+### 2. A full practical: the pendulum
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/pendulum-live.gif" width="280" alt="Run it with Lab Coach">
+      <br>
+      <b>Run it with Lab Coach</b>
+      <br>
+      <sub>Released at 30° on purpose. AirLab finds the pivot and bob and tracks 30 times a second, then Prof asks for a redo below 10°. The bad trial stays in the history.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/result-working.gif" width="280" alt="Result and Play the working">
+      <br>
+      <b>Result and Play the working</b>
+      <br>
+      <sub>Corrected g with its uncertainty, every step of the sum, then a reel where Prof reads each step aloud with the run's own numbers.</sub>
+    </td>
   </tr>
   <tr>
-    <td align="center"><sub>A demo run, from the Lab to the practical record.</sub></td>
-    <td align="center"><sub><b>Play the working</b>: a 9:16 reel of the student's own run, read aloud by a professor.</sub></td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/ideal-pendulum.gif" width="280" alt="You and the ideal pendulum">
+      <br>
+      <b>You and the ideal pendulum</b>
+      <br>
+      <sub>Your bob beside a perfect pendulum of the same length. On a wide swing, yours falls behind.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/viva-record.gif" width="280" alt="Viva and practical record">
+      <br>
+      <b>Viva and practical record</b>
+      <br>
+      <sub>The viva starts with your own mistake, with a reason after every answer. The record fills itself: aim, apparatus, readings, working and result.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/graph.gif" width="280" alt="The Graph tab">
+      <br>
+      <b>The Graph tab</b>
+      <br>
+      <sub>L–T² from your own runs at 3 or more lengths, or T² against mass for the spring. No runs yet? Tap Show an example.</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### 3. More experiments
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/sonometer.gif" width="280" alt="Sonometer">
+      <br>
+      <b>Sonometer</b>
+      <br>
+      <sub>The phone listens instead of a tuning fork. An overtone made on purpose is marked red and left out of the mean.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/resonance-viscosity.gif" width="280" alt="Resonance tube and viscosity">
+      <br>
+      <b>Resonance tube and viscosity</b>
+      <br>
+      <sub>The phone plays a tone and hears the loud points. Then a ball falls through glycerine and the camera times its steady speed.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/ohms-law.gif" width="280" alt="Ohm&#x27;s law">
+      <br>
+      <b>Ohm's law</b>
+      <br>
+      <sub>Type V and I as you read the meters. The graph draws itself, and a reading off the line is flagged while the circuit is still connected.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/tangent-galvanometer.gif" width="280" alt="Tangent galvanometer">
+      <br>
+      <b>Tangent galvanometer</b>
+      <br>
+      <sub>The camera follows the compass needle and finds the Earth's horizontal field, with the expected value for 17 Indian cities.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/instruments.gif" width="280" alt="Vernier calipers and screw gauge">
+      <br>
+      <b>Vernier calipers and screw gauge</b>
+      <br>
+      <sub>Practise on a drawn or 3D instrument. Check my answer marks the least count, each scale and the zero error sign.</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### 4. Ask, languages and offline
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/ask-airlab.gif" width="280" alt="Ask AirLab">
+      <br>
+      <b>Ask AirLab</b>
+      <br>
+      <sub>Why is my g low? The answer is built from your own run, in your language, and works offline with no AI model.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/language.gif" width="280" alt="Your language">
+      <br>
+      <b>Your language</b>
+      <br>
+      <sub>Switch the language and everything spoken follows: the viva, the coach, Play the working and the record. Each professor has their own voice.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/ai-levels.gif" width="280" alt="AI level">
+      <br>
+      <b>AI level</b>
+      <br>
+      <sub>Basic needs no download. Lite and Full are one-time downloads that only reword the explanation; the physics engine gives every number.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/media/tour/offline.gif" width="280" alt="Airplane mode">
+      <br>
+      <b>Airplane mode</b>
+      <br>
+      <sub>With airplane mode on, the demos still run. No server, no login, and camera frames never leave the phone.</sub>
+    </td>
   </tr>
 </table>
 
@@ -138,22 +272,12 @@ Nine practicals are ready on the Lab home. "Demo tested" means the experiment ha
 - A tick (sound and buzz) for every full swing. It stops on its own after 10 swings or 30 seconds.
 - An optional pushed-release check, off by default in Settings.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/live-assist-dark.png">
-  <img src="docs/media/live-assist-light.png" alt="Five AirLab screens from demo mode: setup checks before Start with the release angle flagged at 45 degrees, the live swing curve while recording, the 'You and the ideal pendulum' chart on the result, the replay of the real bob beside an ideal one, and the 'What if you let go lower?' slider with its error curve">
-</picture>
-
 </details>
 
 <details>
 <summary><b>Sonometer</b></summary>
 
 <br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/sonometer-dark.png">
-  <img src="docs/media/sonometer-light.png" width="800" alt="Sonometer screens: setup, a pluck being heard, a result with one overtone left out, and the graph of 1/ℓ against n">
-</picture>
 
 - **The phone listens instead of a tuning fork.** Pluck the wire at 5 or 6 lengths. The app finds each note from the microphone and checks that n × ℓ stays constant.
 - **Works at home** with a steel guitar string, two pencils, a box and a full water bottle.
@@ -168,11 +292,6 @@ Nine practicals are ready on the Lab home. "Demo tested" means the experiment ha
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/resonance-tube-dark.png">
-  <img src="docs/media/resonance-tube-light.png" width="800" alt="Resonance tube screens: the loudness at the loud point, the demo tube, the speed of sound, and the wave at each loud point">
-</picture>
-
 - **The phone replaces the tuning fork.** It plays one tone over the tube, follows how loud that tone is, and marks the loud point as the water moves. A real fork works too.
 - **Finds** the speed of sound from two loud points, with its uncertainty, next to the expected speed at the room's temperature, and the end correction.
 - **Mistakes it names:** tone too faint, only one loud point, a loud point skipped, a length misread, a speed that does not match.
@@ -183,11 +302,6 @@ Nine practicals are ready on the Lab home. "Demo tested" means the experiment ha
 <summary><b>Ohm's law and resistivity</b></summary>
 
 <br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/ohms-law-dark.png">
-  <img src="docs/media/ohms-law-light.png" width="800" alt="Ohm's law screens: the circuit diagram, a typed table with one reading marked, the demo meters and rheostat, and the result">
-</picture>
 
 - **The student reads the meters and types V and I.** The app draws V against I as the readings come in and checks each one.
 - **Finds** the resistance from the slope, the resistance per metre, and the resistivity with its uncertainty, next to the book value for nichrome, constantan, manganin or copper.
@@ -222,12 +336,6 @@ Nine practicals are ready on the Lab home. "Demo tested" means the experiment ha
 <summary><b>Lab Coach in detail</b></summary>
 
 <br>
-
-<p align="center">
-  <img src="docs/media/lab-coach.gif" width="330" alt="Pendulum demo with coaching on. A 30° release prompts a retry. Three accepted readings lead to a viva about the wide release and a record with three rows.">
-  <br>
-  <sub>Offline pendulum demo. The waits between trials and some viva questions are cut for time.</sub>
-</p>
 
 To see it: choose **Pendulum → Try the demo**, set **Release angle** to **30°** and tap **Start demo**. Lab Coach runs in every practical; there is no switch to find.
 
@@ -289,8 +397,6 @@ The result shows the whole sum with the run's own figures:
 <summary><b>Ask AirLab</b></summary>
 
 <br>
-
-<img src="docs/media/ask-light.png" width="320" alt="Ask AirLab answering a Hindi question about a low g: the 45° release explanation with the run's numbers, the same point in Hindi, Read aloud and Open the viva">
 
 - **The lab rules answer, not a model.** A rule-based router matches the question to one of eight intents. The answer is built from the run's own numbers and the experiment's facts, so it works the same on every phone, offline.
 - **It answers in the student's language** and Read aloud speaks it.
