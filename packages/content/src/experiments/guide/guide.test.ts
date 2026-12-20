@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { guideFor } from './index';
 
-for(const id of ['pendulum','spring','sonometer','ohms-law','vernier','screw-gauge','viscosity'] as const) {
+for(const id of ['pendulum','spring','sonometer','ohms-law','vernier','screw-gauge','tangent-galvanometer','viscosity'] as const) {
   it('opens three professor scenes without a saved run for '+id,()=>{
     const english=guideFor(id,'en');
     for(const lang of ['en','hi','te','ta','kn'] as const) {

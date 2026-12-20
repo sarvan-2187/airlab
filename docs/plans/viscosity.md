@@ -50,7 +50,7 @@ Each task: write the test, see it fail, make it pass, run `npm run typecheck`, `
 
 ## Verification and limits
 
-The viscosity suite had 50 tests before the 2D and 3D views, which add 7 more. The whole repo has 1,152. The Playwright check in docs/design/viscosity/smoke.py exercises light and dark demo, six poses, viva, record, camera fallback and three synthetic MediaStream drops. Run with the HTTPS dev server and CHROMIUM_PATH pointing to Chromium.
+The viscosity suite had 50 tests before the 2D and 3D views, which add 7 more. The whole repo has 1,227 with main merged in. The Playwright check in docs/design/viscosity/smoke.py exercises light and dark demo, six poses, viva, record, camera fallback and three synthetic MediaStream drops. Run with the HTTPS dev server and CHROMIUM_PATH pointing to Chromium.
 
 Task 5 and task 12 stay open. No real liquid or OPPO data yet. The slow stream warning and camera timing must be checked on the device. Sensor thresholds are untuned. The castor oil comparison is approximate and limited to 20 to 27 °C. Honey, other liquids and glycerine below 95% have no reference. The demo uses a painted steel ball for the 6 mm fast-fall example.
 
