@@ -41,4 +41,10 @@
     <!-- The camera watches the pendulum. Capacitor grants the WebView's getUserMedia request once Android grants this. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- The sonometer listens to the wire. Capacitor asks for both of these before it grants the microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Scale ticks on the vernier and the screw gauge. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

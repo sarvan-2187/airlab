@@ -1,5 +1,6 @@
+import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
 import { useCallback, useState } from 'react';
-import { experimentTitle, labT, t } from '@airlab/content';
+import { labT, t } from '@airlab/content';
 import { vernierAgent, vernierNarration, vernierPoses, vernierT as say, vernierVivaFor } from '@airlab/content/experiments/vernier';
 import type { ExpRun, Lang } from '@airlab/contracts';
 import type { Entry, VernierResult } from '@airlab/physics/experiments/vernier';
@@ -78,24 +79,15 @@ function Experiment({ lang, run, onExit }: ExperimentAppProps) {
   if (screen === 'manual') return <Readings lang={lang} back={back} finish={finish} />;
   if (screen === 'setup' || !saved) {
     return (
-      <ExpScreen lang={lang} title={experimentTitle('vernier')} onBack={onExit}>
-        <section className="scard">
-          <p className="text">{say('aim', lang)}</p>
-          <button className="btn btn-primary" onClick={() => open('practice')}>{say('practice')}</button>
-          <p className="text-muted">{say('practiceIntro')}</p>
-          <button className="btn btn-secondary" onClick={() => open('manual')}>{say('manual')}</button>
-          <p className="text-muted">{say('labIntro')}</p>
-        </section>
-        <section className="scard">
-          <h2 className="card-title">{say('kit')}</h2>
-          {vernierAgent.apparatus(lang).map(item => <div key={item.name}><strong>{item.name}</strong><p className="text-muted">{item.home}</p></div>)}
-        </section>
+      <ExperimentSetup id="vernier" lang={lang} aim={labT('kit.vernier')} kit={vernierAgent.apparatus('en')}
+        onBack={onExit} onDemo={() => open('practice')} onStart={() => open('manual')}>
         <section className="scard">
           <h2 className="card-title">{say('setup')}</h2>
           <p className="text">{say('intro')}</p>
           <p className="text-muted">{say('phone')}</p>
+          <p className="text-muted">{say('practiceIntro')}</p>
         </section>
-      </ExpScreen>
+      </ExperimentSetup>
     );
   }
 

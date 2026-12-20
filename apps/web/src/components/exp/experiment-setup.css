@@ -1,0 +1,18 @@
+.setup-kit { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.35; table-layout: fixed; }
+.setup-kit th, .setup-kit td { padding: 10px 4px; text-align: left; vertical-align: top; border-top: 1px solid var(--track); }
+.setup-kit thead th { padding-top: 0; border-top: 0; font-size: 13px; font-weight: 600; color: var(--muted-2); }
+.setup-kit tbody th { font-weight: 600; }
+.setup-kit td { color: var(--ink-soft); }
+
+.setup-kit { overflow-wrap: anywhere; }
+.experiment-setup .dock .btn { white-space: normal; line-height: 1.24; padding: 8px; }
+.experiment-setup .topbar .round { width: 48px; height: 48px; }
+.experiment-setup .stepper button { width: 48px; height: 48px; }
+.experiment-setup .row { flex-wrap: wrap; }
+.experiment-setup .row-label { flex: 1 1 112px; }
+.experiment-setup .stepper { margin-inline-start: auto; }
+.experiment-setup .lab-card { color: var(--ink); }
+@media (max-width: 365px) {
+  .experiment-setup .exp-head .lab-title { font-size: 23px; }
+  .experiment-setup .row-label { flex-basis: 100%; }
+}

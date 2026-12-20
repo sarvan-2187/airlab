@@ -37,7 +37,7 @@ def viva(page, count):
 
 
 def practice(page, theme):
-    start(page, 'Practise on a drawn vernier')
+    start(page, 'Try the demo')
     page.locator('#v-zero').wait_for()
     main, match = scale(page)
     assert match >= 0
@@ -124,7 +124,7 @@ def practice(page, theme):
 
 
 def manual(page):
-    start(page, 'Check my readings')
+    start(page, 'Start readings')
     page.locator('#v-zero').fill('-0,2')
     assert page.locator('.dock button').is_disabled()
     for i, line in enumerate([3, 4, 5], start=1):
@@ -142,7 +142,7 @@ def manual(page):
     page.locator('.run-row').first.click()
     page.locator('.step-strip button').last.click()
     assert page.locator('textarea').input_value() == 'Reading in three directions'
-    start(page, 'Check my readings')
+    start(page, 'Start readings')
     page.locator('#v-zero').fill('0.2')
     page.locator('input[type=checkbox]').check()
     for label, value in [('MSR', '12'), ('VSC', '4'), ('VSC × LC', '0.4'),

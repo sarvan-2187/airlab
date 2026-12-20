@@ -30,9 +30,11 @@ def inspect(page, theme):
         page.context.set_offline(True)
         page.reload()
     tile.click()
+    page.get_by_text('Start readings', exact=True).click()
     pitch = page.get_by_label('Pitch 1', exact=True)
     pitch.fill('0.5')
-    page.get_by_text('Explore the 3D screw gauge', exact=True).click()
+    page.locator('.topbar button').click()
+    page.get_by_text('Try the demo', exact=True).click()
     canvas = page.locator('.sg-stage canvas')
     canvas.wait_for()
     result = page.locator('.sg-result strong')
@@ -80,6 +82,7 @@ def inspect(page, theme):
     page.get_by_label('Open the screw by one division').click()
     assert result.inner_text() == '0.01 mm'
     page.locator('.topbar button').click()
+    page.get_by_text('Start readings', exact=True).click()
     assert pitch.input_value() == '0.5'
     page.get_by_text('Practise on a drawn screw gauge', exact=True).click()
     assert not switch.is_checked()

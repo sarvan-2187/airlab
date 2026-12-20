@@ -39,8 +39,39 @@ export function shownReading(openDiv: number, zeroDiv: number): { psrMm: number;
   return { psrMm: turns * PITCH_MM, csrDiv: shownDiv - turns * DIVISIONS, shownDiv };
 }
 
-/** The gauge drawing. viewBox picks the whole gauge or a close-up of the reference line. */
-function GaugeSvg({ shownDiv, openDiv, wireDiv, viewBox, label, interactive }: {
+/** Pointer and keyboard controls shared by practice and the instrument viewer. */
+export function useGaugeControls(openDiv: number, turn: (value: number) => void,
+  min = 0, max = MAX_OPEN_DIV) {
+  const drag = useRef<{ x: number; start: number } | null>(null);
+  return {
+    onPointerDown(e: PointerEvent<SVGSVGElement>) {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { x: e.clientX, start: openDiv };
+    },
+    onPointerMove(e: PointerEvent<SVGSVGElement>) {
+      // 1 screen pixel of drag turns the thimble by 1 circular division.
+      if (drag.current) turn(drag.current.start + (e.clientX - drag.current.x));
+    },
+    onPointerUp() {
+      drag.current = null;
+    },
+    onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
+      const step = e.shiftKey ? 10 : 1;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') turn(openDiv - step);
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') turn(openDiv + step);
+      else if (e.key === 'PageDown') turn(openDiv - DIVISIONS);
+      else if (e.key === 'PageUp') turn(openDiv + DIVISIONS);
+      else if (e.key === 'Home') turn(min);
+      else if (e.key === 'End') turn(max);
+      else return;
+      e.preventDefault();
+    },
+  };
+}
+
+export function GaugeSvg({ shownDiv, openDiv, wireDiv, viewBox, label, interactive, min = 0, max = MAX_OPEN_DIV, sheet = false }: {
+  min?: number; max?: number; sheet?: boolean;
   shownDiv: number;
   openDiv: number;
   wireDiv: number | null;
@@ -59,21 +90,22 @@ function GaugeSvg({ shownDiv, openDiv, wireDiv, viewBox, label, interactive }: {
       viewBox={viewBox}
       role={interactive ? 'slider' : 'img'}
       aria-label={label}
-      aria-valuemin={interactive ? 0 : undefined}
-      aria-valuemax={interactive ? MAX_OPEN_DIV : undefined}
+      aria-valuemin={interactive ? min : undefined}
+      aria-valuemax={interactive ? max : undefined}
       aria-valuenow={interactive ? openDiv : undefined}
       tabIndex={interactive ? 0 : undefined}
       onPointerDown={interactive?.onPointerDown}
       onPointerMove={interactive?.onPointerMove}
       onPointerUp={interactive?.onPointerUp}
       onPointerCancel={interactive?.onPointerUp}
+      onLostPointerCapture={interactive?.onPointerUp}
       onKeyDown={interactive?.onKeyDown}
     >
       {/* U-frame, anvil and spindle, with the wire between them */}
       <path className="sg-frame" d={`M20 70 V160 Q20 180 40 180 H96 V150 H44 V70 Z`} />
       <rect className="sg-spindle" x={anvil} y={REF_Y - 6} width={4} height={12} />
       <rect className="sg-spindle" x={anvil + 4 + gapPx} y={REF_Y - 6} width={Math.max(0, X0 - anvil - 4 - gapPx)} height={12} />
-      {wireDiv !== null && <rect className="sg-wire" x={anvil + 4} y={REF_Y - 14} width={Math.max(2, wireDiv * LC_MM * 14)} height={28} rx={2} />}
+      {wireDiv !== null && <rect className="sg-wire" x={anvil + 4} y={REF_Y - (sheet ? 24 : 14)} width={Math.max(2, wireDiv * LC_MM * 14)} height={sheet ? 48 : 28} rx={sheet ? 0 : 2} />}
       {/* sleeve with the linear scale: mm above the line, half mm below */}
       <rect className="sg-sleeve" x={X0 - 14} y={REF_Y - 14} width={230} height={28} />
       <line className="sg-ref" x1={X0} x2={X0 + 200} y1={REF_Y} y2={REF_Y} />
@@ -123,7 +155,6 @@ export function Practice({ lang, onMistake }: { lang: Lang; onMistake?(id: strin
   const [openDiv, setOpenDiv] = useState(() => round.wireDiv + 120);
   const [entries, setEntries] = useState<Record<string, string>[]>([{}]);
   const [check, setCheck] = useState<TrialCheck | null>(null);
-  const drag = useRef<{ x: number; start: number } | null>(null);
 
   const feedback = useGaugeFeedback();
   const contact = openDiv === round.wireDiv;
@@ -160,28 +191,7 @@ export function Practice({ lang, onMistake }: { lang: Lang; onMistake?(id: strin
     onMistake?.(result.first);
   }
 
-  const interactive = {
-    onPointerDown(e: PointerEvent<SVGSVGElement>) {
-      e.currentTarget.setPointerCapture(e.pointerId);
-      drag.current = { x: e.clientX, start: openDiv };
-    },
-    onPointerMove(e: PointerEvent<SVGSVGElement>) {
-      // 1 screen pixel of drag turns the thimble by 1 circular division.
-      if (drag.current) turn(drag.current.start + (e.clientX - drag.current.x));
-    },
-    onPointerUp() {
-      drag.current = null;
-    },
-    onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
-      const step = e.shiftKey ? 10 : 1;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') turn(openDiv - step);
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') turn(openDiv + step);
-      else if (e.key === 'PageDown') turn(openDiv - DIVISIONS);
-      else if (e.key === 'PageUp') turn(openDiv + DIVISIONS);
-      else return;
-      e.preventDefault();
-    },
-  };
+  const interactive = useGaugeControls(openDiv, turn);
 
   const parts = check
     ? ([

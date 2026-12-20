@@ -9,7 +9,6 @@ import { analyseOhms, expectedOhms } from '@airlab/physics/experiments/ohms-law'
 import type { OhmsResult } from '@airlab/physics/experiments/ohms-law';
 import { VivaRunner } from '../../components/exp/VivaRunner';
 import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
-import { loadSettings, saveSettings } from '../../state/settings';
 import type { ExperimentAppProps } from '../types';
 import { Capture } from './Capture';
 import { NO_FAULTS, demoSetup } from './demo';
@@ -64,10 +63,9 @@ function Viva({ mistake, ...rest }: VivaProps) {
   return <VivaRunner {...rest} questionsFor={questionsFor} />;
 }
 
-export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) {
+export function App({ lang, run: oldRun, onExit }: ExperimentAppProps) {
   const [old] = useState(() => reopen(oldRun));
   const [screen, setScreen] = useState<Screen>(old ? 'result' : 'setup');
-  const [lang, setLang] = useState<Lang>(oldRun?.lang ?? appLang);
   const [demo, setDemo] = useState(old !== null && oldRun?.demo === true);
   const [start] = useState<Draft>(() => (old && !oldRun?.demo ? old.draft : null) ?? loadDraft() ?? { setup: blankSetup(), rows: [] });
   const [setup, setSetup] = useState(start.setup);
@@ -93,11 +91,6 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
 
   const now: Draft = demo ? { setup: demoSetup(faults), rows: demoRows } : { setup, rows: typed.rows };
   const read = readSetup(now.setup);
-
-  function pickLang(l: Lang) {
-    setLang(l);
-    saveSettings({ lengthM: 1, ...loadSettings(), lang: l });
-  }
 
   function onTable(t: Table) {
     setTyped(t);
@@ -237,7 +230,6 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
     return (
       <Setup
         lang={lang}
-        onLang={pickLang}
         setup={setup}
         onSetup={setSetup}
         kept={readingsOf(typed.rows, setup.unit).readings.length}
