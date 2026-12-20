@@ -61,7 +61,117 @@ const words: Record<Lang, typeof en> = {
   },
 };
 
-export const labCoachText = (lang: Lang) => words[lang];
+/** The coach speaking in the first person. {n}: a trial number, {a} and {b}: counts, {L}: a length from the engine. */
+const voiceEn = {
+  name: 'Lab Coach',
+  introSay: 'I will watch every trial and tell you what to do next.',
+  introMore: 'Three readings that agree make a good result. You can always do it your way.',
+  method: 'How will you find g?', oneLength: 'One length', oneHint: 'Repeat at the same length',
+  manyLengths: 'L–T² graph', manyHint: 'Three or more lengths',
+  sayRedo: 'I am asking you to repeat trial {n}.',
+  sayCheck: 'Trial {n} gives an odd g for this length. Measure the string again, then repeat.',
+  sayLog: 'Trial {n} looks clean, so I added it to your table.',
+  sayMore: 'I need one more reading.',
+  sayLength: 'For the next reading, set the string to {L}.',
+  sayViva: 'Your readings agree, so you are ready for the viva.',
+  sayLimit: 'That was trial {n}, the last one. We will use the readings you have.',
+  why: 'Why', spanWhy: 'The graph needs lengths at least {L} apart.',
+  decided: 'What I decided', tip: 'Coach tip',
+  trialOf: 'Trial {a} of {b}', readingsOf: '{a} of {b} readings',
+  liveStart: 'Start your first trial. I will check it when you stop.',
+  vivaIntro: 'I picked these questions from your trials.',
+  didRedo: 'Asked for a redo', didLog: 'Logged the reading', didMore: 'Asked for another reading', didViva: 'Moved to the viva',
+};
+const voice: Record<Lang, typeof voiceEn> = {
+  en: voiceEn,
+  hi: {
+    name: 'लैब कोच',
+    introSay: 'मैं हर प्रयास देखूँगा और बताऊँगा कि आगे क्या करना है।',
+    introMore: 'आपस में मिलते तीन माप अच्छा नतीजा देते हैं। आप चाहें तो अपने तरीके से भी कर सकते हैं।',
+    method: 'g कैसे निकालेंगे?', oneLength: 'एक लंबाई', oneHint: 'एक ही लंबाई पर दोहराएँ',
+    manyLengths: 'L–T² ग्राफ', manyHint: 'तीन या ज़्यादा लंबाइयाँ',
+    sayRedo: 'मैं आपसे प्रयास {n} दोहराने को कह रहा हूँ।',
+    sayCheck: 'प्रयास {n} में इस लंबाई के लिए g अजीब आया। धागा फिर से नापें, फिर दोहराएँ।',
+    sayLog: 'प्रयास {n} ठीक है, इसलिए मैंने इसे आपकी तालिका में जोड़ दिया।',
+    sayMore: 'मुझे एक और माप चाहिए।',
+    sayLength: 'अगले माप के लिए धागे की लंबाई {L} रखें।',
+    sayViva: 'आपके माप आपस में मिलते हैं, अब आप मौखिक परीक्षा के लिए तैयार हैं।',
+    sayLimit: 'यह प्रयास {n} था, आखिरी। जो माप मिले हैं, उन्हीं से आगे बढ़ेंगे।',
+    why: 'क्यों', spanWhy: 'ग्राफ के लिए लंबाइयों में कम से कम {L} का अंतर चाहिए।',
+    decided: 'मैंने क्या तय किया', tip: 'कोच की सलाह',
+    trialOf: 'प्रयास {a} / {b}', readingsOf: '{a} / {b} माप',
+    liveStart: 'पहला प्रयास शुरू करें। रुकने पर मैं उसे जाँचूँगा।',
+    vivaIntro: 'ये सवाल मैंने आपके प्रयासों से चुने हैं।',
+    didRedo: 'दोहराने को कहा', didLog: 'माप दर्ज किया', didMore: 'एक और माप माँगा', didViva: 'मौखिक परीक्षा पर गए',
+  },
+  te: {
+    name: 'ల్యాబ్ కోచ్',
+    introSay: 'ప్రతి ప్రయత్నాన్ని నేను చూసి, తర్వాత ఏం చేయాలో చెబుతాను.',
+    introMore: 'దగ్గరగా ఉన్న మూడు కొలతలు మంచి ఫలితం ఇస్తాయి. మీరు ఎప్పుడైనా మీ పద్ధతిలో చేయవచ్చు.',
+    method: 'g ని ఎలా కనుగొంటారు?', oneLength: 'ఒకే పొడవు', oneHint: 'అదే పొడవుతో మళ్లీ చేయండి',
+    manyLengths: 'L–T² గ్రాఫ్', manyHint: 'మూడు లేదా ఎక్కువ పొడవులు',
+    sayRedo: 'ప్రయత్నం {n} ని మళ్లీ చేయమని అడుగుతున్నాను.',
+    sayCheck: 'ప్రయత్నం {n} లో ఈ పొడవుకు g వింతగా వచ్చింది. దారాన్ని మళ్లీ కొలిచి, మళ్లీ చేయండి.',
+    sayLog: 'ప్రయత్నం {n} సరిగా ఉంది, అందుకే మీ పట్టికలో చేర్చాను.',
+    sayMore: 'నాకు ఇంకో కొలత కావాలి.',
+    sayLength: 'తర్వాతి కొలతకు దారం పొడవు {L} పెట్టండి.',
+    sayViva: 'మీ కొలతలు దగ్గరగా ఉన్నాయి, మౌఖిక పరీక్షకు సిద్ధంగా ఉన్నారు.',
+    sayLimit: 'ఇది ప్రయత్నం {n}, చివరిది. ఉన్న కొలతలతో కొనసాగుదాం.',
+    why: 'ఎందుకు', spanWhy: 'గ్రాఫ్‌కు పొడవుల మధ్య కనీసం {L} తేడా కావాలి.',
+    decided: 'నేను ఏం నిర్ణయించాను', tip: 'కోచ్ సూచన',
+    trialOf: 'ప్రయత్నం {a} / {b}', readingsOf: '{a} / {b} కొలతలు',
+    liveStart: 'మొదటి ప్రయత్నం మొదలుపెట్టండి. ఆపినప్పుడు నేను చూస్తాను.',
+    vivaIntro: 'ఈ ప్రశ్నలు మీ ప్రయత్నాల నుండి ఎంచుకున్నాను.',
+    didRedo: 'మళ్లీ చేయమన్నాను', didLog: 'కొలత నమోదు చేశాను', didMore: 'ఇంకో కొలత అడిగాను', didViva: 'మౌఖిక పరీక్షకు వెళ్లాం',
+  },
+  ta: {
+    name: 'லேப் கோச்',
+    introSay: 'ஒவ்வொரு முயற்சியையும் பார்த்து, அடுத்து என்ன செய்ய வேண்டும் என்று சொல்வேன்.',
+    introMore: 'ஒத்துப்போகும் மூன்று அளவுகள் நல்ல முடிவைத் தரும். நீங்கள் எப்போதும் உங்கள் வழியில் செய்யலாம்.',
+    method: 'g ஐ எப்படிக் கண்டுபிடிப்பீர்கள்?', oneLength: 'ஒரே நீளம்', oneHint: 'அதே நீளத்தில் மீண்டும் செய்யவும்',
+    manyLengths: 'L–T² வரைபடம்', manyHint: 'மூன்று அல்லது அதிக நீளங்கள்',
+    sayRedo: 'முயற்சி {n} ஐ மீண்டும் செய்யச் சொல்கிறேன்.',
+    sayCheck: 'முயற்சி {n} இல் இந்த நீளத்திற்கு g வித்தியாசமாக வந்தது. நூலை மீண்டும் அளந்து, மீண்டும் செய்யவும்.',
+    sayLog: 'முயற்சி {n} சரியாக உள்ளது, அதனால் உங்கள் அட்டவணையில் சேர்த்தேன்.',
+    sayMore: 'எனக்கு இன்னொரு அளவு வேண்டும்.',
+    sayLength: 'அடுத்த அளவிற்கு நூலின் நீளத்தை {L} ஆக அமைக்கவும்.',
+    sayViva: 'உங்கள் அளவுகள் ஒத்துப்போகின்றன, வாய்மொழித் தேர்வுக்குத் தயார்.',
+    sayLimit: 'இது முயற்சி {n}, கடைசி. கிடைத்த அளவுகளுடன் தொடர்வோம்.',
+    why: 'ஏன்', spanWhy: 'வரைபடத்திற்கு நீளங்களுக்கு இடையே குறைந்தது {L} இடைவெளி வேண்டும்.',
+    decided: 'நான் என்ன முடிவு செய்தேன்', tip: 'கோச் குறிப்பு',
+    trialOf: 'முயற்சி {a} / {b}', readingsOf: '{a} / {b} அளவுகள்',
+    liveStart: 'முதல் முயற்சியைத் தொடங்கவும். நிறுத்தியதும் சரிபார்ப்பேன்.',
+    vivaIntro: 'இந்தக் கேள்விகளை உங்கள் முயற்சிகளிலிருந்து தேர்ந்தெடுத்தேன்.',
+    didRedo: 'மீண்டும் செய்யச் சொன்னேன்', didLog: 'அளவைப் பதிந்தேன்', didMore: 'இன்னொரு அளவு கேட்டேன்', didViva: 'வாய்மொழித் தேர்வுக்குச் சென்றோம்',
+  },
+  kn: {
+    name: 'ಲ್ಯಾಬ್ ಕೋಚ್',
+    introSay: 'ಪ್ರತಿ ಪ್ರಯತ್ನವನ್ನು ನೋಡಿ, ಮುಂದೆ ಏನು ಮಾಡಬೇಕು ಎಂದು ಹೇಳುತ್ತೇನೆ.',
+    introMore: 'ಹೊಂದಿಕೆಯಾಗುವ ಮೂರು ಅಳತೆಗಳು ಒಳ್ಳೆಯ ಫಲಿತಾಂಶ ನೀಡುತ್ತವೆ. ನೀವು ಯಾವಾಗಲೂ ನಿಮ್ಮ ರೀತಿಯಲ್ಲಿ ಮಾಡಬಹುದು.',
+    method: 'g ಅನ್ನು ಹೇಗೆ ಕಂಡುಹಿಡಿಯುತ್ತೀರಿ?', oneLength: 'ಒಂದೇ ಉದ್ದ', oneHint: 'ಅದೇ ಉದ್ದದಲ್ಲಿ ಮತ್ತೆ ಮಾಡಿ',
+    manyLengths: 'L–T² ನಕ್ಷೆ', manyHint: 'ಮೂರು ಅಥವಾ ಹೆಚ್ಚು ಉದ್ದಗಳು',
+    sayRedo: 'ಪ್ರಯತ್ನ {n} ಅನ್ನು ಮತ್ತೆ ಮಾಡಲು ಕೇಳುತ್ತಿದ್ದೇನೆ.',
+    sayCheck: 'ಪ್ರಯತ್ನ {n} ರಲ್ಲಿ ಈ ಉದ್ದಕ್ಕೆ g ವಿಚಿತ್ರವಾಗಿ ಬಂದಿದೆ. ದಾರವನ್ನು ಮತ್ತೆ ಅಳೆದು, ಮತ್ತೆ ಮಾಡಿ.',
+    sayLog: 'ಪ್ರಯತ್ನ {n} ಸರಿಯಾಗಿದೆ, ಹಾಗಾಗಿ ನಿಮ್ಮ ಕೋಷ್ಟಕಕ್ಕೆ ಸೇರಿಸಿದೆ.',
+    sayMore: 'ನನಗೆ ಇನ್ನೊಂದು ಅಳತೆ ಬೇಕು.',
+    sayLength: 'ಮುಂದಿನ ಅಳತೆಗೆ ದಾರದ ಉದ್ದವನ್ನು {L} ಮಾಡಿ.',
+    sayViva: 'ನಿಮ್ಮ ಅಳತೆಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ, ಮೌಖಿಕ ಪರೀಕ್ಷೆಗೆ ಸಿದ್ಧರಿದ್ದೀರಿ.',
+    sayLimit: 'ಇದು ಪ್ರಯತ್ನ {n}, ಕೊನೆಯದು. ಸಿಕ್ಕ ಅಳತೆಗಳೊಂದಿಗೆ ಮುಂದುವರಿಯೋಣ.',
+    why: 'ಏಕೆ', spanWhy: 'ನಕ್ಷೆಗೆ ಉದ್ದಗಳ ನಡುವೆ ಕನಿಷ್ಠ {L} ಅಂತರ ಬೇಕು.',
+    decided: 'ನಾನು ಏನು ನಿರ್ಧರಿಸಿದೆ', tip: 'ಕೋಚ್ ಸಲಹೆ',
+    trialOf: 'ಪ್ರಯತ್ನ {a} / {b}', readingsOf: '{a} / {b} ಅಳತೆಗಳು',
+    liveStart: 'ಮೊದಲ ಪ್ರಯತ್ನ ಆರಂಭಿಸಿ. ನಿಲ್ಲಿಸಿದಾಗ ನಾನು ಪರಿಶೀಲಿಸುತ್ತೇನೆ.',
+    vivaIntro: 'ಈ ಪ್ರಶ್ನೆಗಳನ್ನು ನಿಮ್ಮ ಪ್ರಯತ್ನಗಳಿಂದ ಆರಿಸಿದ್ದೇನೆ.',
+    didRedo: 'ಮತ್ತೆ ಮಾಡಲು ಹೇಳಿದೆ', didLog: 'ಅಳತೆ ದಾಖಲಿಸಿದೆ', didMore: 'ಇನ್ನೊಂದು ಅಳತೆ ಕೇಳಿದೆ', didViva: 'ಮೌಖಿಕ ಪರೀಕ್ಷೆಗೆ ಹೋದೆವು',
+  },
+};
+
+export const labCoachText = (lang: Lang) => ({ ...words[lang], ...voice[lang] });
+
+/** Fills {n}, {a}, {b} and {L} in a coach line. The values come from the engine, never from a model. */
+export function fillCoach(text: string, vars: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (all, key: string) => (key in vars ? String(vars[key]) : all));
+}
 
 /** Older translated demo banners include a fixed length. */
 export const labCoachBanner = (text: string, lengthM: number) => text.replace('1.00 m', lengthM.toFixed(2) + ' m');
