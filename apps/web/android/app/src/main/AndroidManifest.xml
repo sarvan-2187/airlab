@@ -47,4 +47,12 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Scale ticks on the vernier and the screw gauge. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- The professors speak through the phone's text-to-speech engine (AirlabSpeechPlugin).
+         From Android 11 an app must declare this to see the engine at all. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>

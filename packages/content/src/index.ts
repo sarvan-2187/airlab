@@ -7,7 +7,8 @@ export { vivaFor } from './viva';
 export { workingSteps } from './working';
 export { idealLagLine } from './lag';
 export { narrationIntro, springNarration, workingNarration } from './narration';
-export { professorName } from './professors';
+export { professorName, professorVoice } from './professors';
+export type { VoiceSex } from './professors';
 export type { WorkingStep } from './working';
 
 /** UI text. English for every language: the UI stays in English (CONTEXT.md section 10). */
