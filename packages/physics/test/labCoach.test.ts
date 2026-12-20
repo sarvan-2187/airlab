@@ -86,3 +86,30 @@ it('suggests lengths that widen the span and fill the gap', () => {
   const second = judgeTrial(first.session, { ...clean(), lengthM: 0.6 });
   expect(nextCoachStep(second.session).reason.value).toBe(0.8);
 });
+
+it('replays the saved tracker outputs and all IRIS windows', () => {
+  const csv = (name: string) => {
+    const [header, ...rows] = readFileSync(__dirname + '/../../../analysis/' + name, 'utf8').trim().split(/\r?\n/);
+    return rows.map(line => {
+      const values = line.split(',');
+      return Object.fromEntries(header!.split(',').map((key,i) => [key, values[i]!]));
+    });
+  };
+  const iris = csv('iris/results.csv');
+  expect(iris.length).toBe(80);
+  const all: Record<string,string>[] = [...csv('results.csv').filter(r => r.source !== 'coach_session'),
+    ...iris.map(r => ({ ...r, source:'iris', length_m:'0.5', detected:r.main_mistake! }))];
+  const reference = JSON.parse(readFileSync(__dirname + '/../../../analysis/lab_coach.json','utf8')) as Record<string,string>;
+  const sessions = new Map<string,CoachSession>();
+  for (const r of all) {
+    const key = r.source! + Number(r.length_m);
+    const trial = { ...clean(Number(r.g_corrected)), lengthM:Number(r.length_m), periodS:Number(r.period_s),
+      mistakes:r.detected === 'none' ? [] : [{ id:r.detected as import('@airlab/contracts').MistakeId, value: Number(r.release_deg) }] };
+    const {session,steps} = judgeTrial(sessions.get(key) ?? empty,trial);
+    const first = steps[0]!;
+    expect(steps.map(step => step.default).join(' ')).toBe(reference[r.run!]);
+    if (session.trials.length < 6) expect(first.default).toBe(r.detected === 'none' ? 'log_reading' : 'ask_redo');
+    if (first.default === 'ask_redo') expect(first.reason.id).toBe(r.detected);
+    sessions.set(key,steps.at(-1)?.default === 'start_viva' ? empty : session);
+  }
+});

@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple, Optional
 
+from lab_coach import coach_sessions
+
 import cv2
 import numpy as np
 
@@ -290,6 +292,7 @@ COLUMNS = [
     "run", "source", "label", "detected", "match", "all_mistakes", "length_m", "period_s", "cycles",
     "release_deg", "theta0_deg", "g_measured", "g_corrected", "radius_variation", "lost_fraction",
     "true_period_s", "true_release_deg", "period_error_pct", "release_error_pct",
+    "coach_actions", "coach_trial", "coach_readings", "coach_source",
 ]
 
 
@@ -371,6 +374,8 @@ def main() -> None:
         w.writeheader()
         for row in rows:
             w.writerow({k: f"{v:.4f}" if isinstance(v, float) else v for k, v in row.items()})
+
+        w.writerows(coach_sessions(rows))
 
     def num(v, spec):
         return "-" if v is None else format(v, spec)
