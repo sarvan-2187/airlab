@@ -87,8 +87,12 @@ describe('the pivot, found from the circle the tip moves on', () => {
   const arc = (from: number, to: number) => Array.from({ length: 12 }, (_, k) => tipAt(real, 50, from + ((to - from) * k) / 11));
 
   it('mends a tap that missed', () => {
-    const p = fitPivot(arc(-45, 45), tapped);
-    expect(Math.hypot(p.x - real.x, p.y - real.y)).toBeLessThan(0.1);
+    const p = fitPivot(arc(-45, 45), tapped); // the tap was 4.2 px out, and keeps a little of its pull
+    expect(Math.hypot(p.x - real.x, p.y - real.y)).toBeLessThan(0.6);
+  });
+  it('is not dragged away by a short arc with half a pixel of wobble', () => {
+    const p = fitPivot([0, 34, 41, 47, 54, -34, -41, -47, -54].map((d) => tipAt(real, d === 0 ? 50.5 : 50, d)), real);
+    expect(Math.hypot(p.x - real.x, p.y - real.y)).toBeLessThan(0.9);
   });
   it('keeps the tap when the needle has hardly turned, or the points make no circle near it', () => {
     expect(fitPivot(arc(0, 20), tapped)).toEqual(tapped);

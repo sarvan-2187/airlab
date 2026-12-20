@@ -121,7 +121,8 @@ const COLUMNS: ReadingColumn[] = [{ key: 'v', label: 'V', unit: 'V', min: 0, max
   fitPivot(tips, pivot);                     // the true pivot, from tips seen over at least 50° of turning
   ```
 
-  Keep the tip points, not only the angles: a thumb misses the pivot by a few pixels, which is a few degrees on a compass. After the needle has swung both ways, `fitPivot` finds the pivot and every reading can be worked out again. On synthetic frames with taps 2 px out, readings were within 0.75° (median 0.2° to 0.4°) after the fit and up to 3° without it. In dim light it can be 5° out, so check the light first. Not yet tried on a real compass.
+  Keep the tip points, not only the angles: a thumb misses the pivot by a few pixels, which is a few degrees on a compass. After the needle has swung both ways, `fitPivot` finds the pivot and every reading can be worked out again. On synthetic frames with taps 2 px out, readings were within 1.2° (median 0.2° to 0.6°) after the fit and up to 8° without it. In dim light it can be 3° out, so check the light first.
+  `startNeedleFrames(video, stream, zoom, onFrame)` gives square frames from the middle of the camera picture. Do not use `startFrames` for angles: it squeezes an upright phone's picture and bends them. Not yet tried on a real compass.
 
 ## Copy and languages
 

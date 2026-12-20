@@ -1,6 +1,7 @@
 // Needle reader: the angle of a compass or meter needle in a camera frame, from
 // the pivot and the needle's coloured tip, each tapped once. Pure functions over
 // raw RGBA bytes, like the bob tracker. Angles in degrees, clockwise as seen on screen.
+import { keepScreenOn } from '../camera/wakeLock';
 import { MATCH, MIN_TARGET_SAT, rgbToHsv, sampleHsv } from './tracker';
 import type { Frame, Hsv, Point } from './tracker';
 
@@ -17,6 +18,8 @@ const MIN_RADIUS_PX = 24;
 const RING = { from: 0.25, to: 1.35 };
 /** Longer than this many times its width, a patch shows its own direction. */
 const LONG = 2.2;
+/** How far along that direction to go, as a share of the tapped distance. Fixed, so the point stays on one circle. */
+const REACH = 0.5;
 const MIN_PIXELS = 6;
 
 export type NeedleReader = {
@@ -103,9 +106,9 @@ export function createNeedleReader(width: number, height: number): NeedleReader 
           const long = Math.sqrt(mid + half);
           if (long < LONG * Math.sqrt(Math.max(0.1, mid - half))) continue;
           const tilt = Math.atan2(2 * b, a - c) / 2;
-          const out = Math.cos(tilt) * mx + Math.sin(tilt) * my < 0 ? -long : long;
-          best.x += 1.7 * out * Math.cos(tilt);
-          best.y += 1.7 * out * Math.sin(tilt);
+          const out = (Math.cos(tilt) * mx + Math.sin(tilt) * my < 0 ? -1 : 1) * radius * REACH;
+          best.x += out * Math.cos(tilt);
+          best.y += out * Math.sin(tilt);
         }
       }
       return best;
@@ -113,40 +116,55 @@ export function createNeedleReader(width: number, height: number): NeedleReader 
   };
 }
 
-/** Below this much turning, a short arc says little about its centre. */
-const FIT = { minTurnDeg: 50, maxMovePx: 12, maxMissPx: 1.5 } as const; // tune
+const FIT = {
+  /** Below this much turning, a short arc says little about its centre. */
+  minTurnDeg: 50,
+  /** How far a thumb misses, and how far the reader's point strays from its circle. */
+  tapPx: 3,
+  tipPx: 0.5,
+  /** Further off than this, the points are not one needle turning. */
+  maxMissPx: 1.5,
+} as const; // tune
 
 /**
  * The true pivot, from tips seen at several angles: they lie on a circle around it. A thumb
- * misses by a few pixels, and on a compass a few pixels is a few degrees. Gives back the tap
- * when the needle has not turned far enough, or the points do not make a circle near it.
+ * misses by a few pixels, and on a compass a few pixels is a few degrees. The tap still
+ * counts, as one uncertain measurement, so a short arc cannot drag the pivot away. Gives
+ * back the tap when the needle has not turned far enough, or the points make no circle.
  */
 export function fitPivot(tips: readonly Point[], tapped: Point): Point {
   if (tips.length < 3) return tapped;
   const turns = tips.map((p) => angleFrom(tapped, p, angleFrom(tapped, tips[0]!, 0)));
   if (Math.max(...turns) - Math.min(...turns) < FIT.minTurnDeg) return tapped;
-  // Least squares for x² + y² = a x + b y + c, measured from the mean so c drops out.
   const n = tips.length;
-  const cx = tips.reduce((a, p) => a + p.x, 0) / n;
-  const cy = tips.reduce((a, p) => a + p.y, 0) / n;
-  let [xx, yy, xy, xz, yz] = [0, 0, 0, 0, 0];
-  for (const p of tips) {
-    const x = p.x - cx;
-    const y = p.y - cy;
-    const z = x * x + y * y;
-    xx += x * x;
-    yy += y * y;
-    xy += x * y;
-    xz += x * z;
-    yz += y * z;
+  const pull = (FIT.tipPx / FIT.tapPx) ** 2;
+  let x = tapped.x;
+  let y = tapped.y;
+  let miss = 0;
+  // Least squares on (distance from the pivot − mean distance), plus the pull of the tap. Newton steps settle in a few rounds.
+  for (let round = 0; round < 8; round++) {
+    const r = tips.map((p) => Math.hypot(p.x - x, p.y - y));
+    const mean = r.reduce((a, b) => a + b, 0) / n;
+    const ux = tips.map((p, k) => (x - p.x) / r[k]!);
+    const uy = tips.map((p, k) => (y - p.y) / r[k]!);
+    const mx = ux.reduce((a, b) => a + b, 0) / n;
+    const my = uy.reduce((a, b) => a + b, 0) / n;
+    let [a, b, c, gx, gy] = [pull, 0, pull, pull * (x - tapped.x), pull * (y - tapped.y)];
+    miss = 0;
+    for (let k = 0; k < n; k++) {
+      const [jx, jy, e] = [ux[k]! - mx, uy[k]! - my, r[k]! - mean];
+      a += jx * jx;
+      b += jx * jy;
+      c += jy * jy;
+      gx += jx * e;
+      gy += jy * e;
+      miss = Math.max(miss, Math.abs(e));
+    }
+    const det = a * c - b * b;
+    x -= (c * gx - b * gy) / det;
+    y -= (a * gy - b * gx) / det;
   }
-  const det = 2 * (xx * yy - xy * xy);
-  if (Math.abs(det) < 1e-6) return tapped;
-  const fit = { x: cx + (xz * yy - yz * xy) / det, y: cy + (yz * xx - xz * xy) / det };
-  const radii = tips.map((p) => Math.hypot(p.x - fit.x, p.y - fit.y));
-  const mean = radii.reduce((a, b) => a + b, 0) / n;
-  const miss = Math.max(...radii.map((r) => Math.abs(r - mean)));
-  return miss <= FIT.maxMissPx && Math.hypot(fit.x - tapped.x, fit.y - tapped.y) <= FIT.maxMovePx ? fit : tapped;
+  return miss <= FIT.maxMissPx && Math.hypot(x - tapped.x, y - tapped.y) <= 4 * FIT.tapPx ? { x, y } : tapped;
 }
 
 /** One frame: its media time in seconds and the needle's angle, null if it was not seen. */
@@ -173,4 +191,63 @@ export function peak(samples: readonly NeedleSample[], fromS: number, toS: numbe
     if (deg !== null && t >= fromS && t <= toS && (!best || Math.abs(deg) > Math.abs(best.deg))) best = { deg, t };
   }
   return best;
+}
+
+/** The needle's frames are square, so a picture from a phone held either way is never squashed: that would bend every angle. */
+export const NEEDLE_FRAME_PX = 240;
+
+/**
+ * Square frames from the middle of the camera picture, timed by the video's own clock.
+ * `zoom` 2 uses the middle half, where a compass 25 cm away is big enough to read. Show the
+ * video in a square box with object-fit: cover, scaled by the same zoom. Returns stop().
+ */
+export async function startNeedleFrames(video: HTMLVideoElement, stream: MediaStream, zoom: number, onFrame: (t: number, frame: Frame) => void): Promise<() => void> {
+  video.srcObject = stream;
+  video.muted = true;
+  video.playsInline = true;
+  let stopped = false;
+  let handle = 0;
+  const stop = () => {
+    stopped = true;
+    cancelAnimationFrame(handle);
+    stream.getTracks().forEach((track) => track.stop());
+    video.srcObject = null;
+  };
+  await video.play();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = NEEDLE_FRAME_PX;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) {
+    stop();
+    throw new Error('no 2d canvas');
+  }
+  const release = await keepScreenOn();
+  const grab = (t: number) => {
+    const side = Math.min(video.videoWidth, video.videoHeight) / zoom;
+    if (side === 0) return;
+    ctx.drawImage(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2, side, side, 0, 0, NEEDLE_FRAME_PX, NEEDLE_FRAME_PX);
+    onFrame(t, ctx.getImageData(0, 0, NEEDLE_FRAME_PX, NEEDLE_FRAME_PX));
+  };
+  if ('requestVideoFrameCallback' in video) {
+    const tick = (_now: number, meta: VideoFrameCallbackMetadata) => {
+      if (stopped) return;
+      grab(meta.mediaTime);
+      video.requestVideoFrameCallback(tick);
+    };
+    video.requestVideoFrameCallback(tick);
+  } else {
+    // Old browsers: currentTime still comes from the video, not the wall clock.
+    const old = video as HTMLVideoElement;
+    let last = -1;
+    const tick = () => {
+      if (stopped) return;
+      if (old.currentTime !== last) grab((last = old.currentTime));
+      handle = requestAnimationFrame(tick);
+    };
+    handle = requestAnimationFrame(tick);
+  }
+  return () => {
+    stop();
+    release();
+  };
 }
