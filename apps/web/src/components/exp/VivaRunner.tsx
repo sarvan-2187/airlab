@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { t } from '@airlab/content';
+import { labCoachText, professorName, t } from '@airlab/content';
+import { ProfFace } from '../../labCoach/Coach';
 import { speak } from '@airlab/ai';
 import type { Lang, VivaQuestion } from '@airlab/contracts';
 import { Band } from '../Band';
@@ -69,6 +70,10 @@ export function VivaRunner({ lang, questionsFor, subtitle, onDone, onBack, onSte
       <StepStrip lang={lang} step="viva" onPick={onStep} />
 
       <section className="gcard" lang={lang} aria-labelledby="viva-q">
+        <p className="viva-prof" lang={lang}>
+          <ProfFace lang={lang} size={44} />
+          <span><b>{professorName(lang)}</b>{labCoachText(lang).vivaAsk}</span>
+        </p>
         <div className="card-head">
           <p id="viva-q" className="viva-q">
             {q.question}

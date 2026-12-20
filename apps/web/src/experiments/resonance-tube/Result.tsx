@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { tubeCoach } from '@airlab/physics/expCoach';
 import { labT } from '@airlab/content';
 import { tubeT as T } from '@airlab/content/experiments/resonance-tube';
 import type { ExpRun, Lang } from '@airlab/contracts';
@@ -132,6 +134,8 @@ export function Result({ id, lang, setup, readings, result: r, demo, onStep, onB
       onStep={onStep}
       onBack={onBack}
       demoNote={demo ? labT('lab.demo') : undefined}
+      coach={<ExpCoach id="resonance-tube" lang={lang} summary={tubeCoach(r, readings.marks.filter(Boolean).length)} point={mainPoint(r, lang)}
+        onRedo={onMeasure} onCheck={(m) => (m === 'v_off' ? onSetup() : onMeasure())} onMore={(why) => (why === 'one_resonance' ? onSecond() : onMeasure())} onViva={() => onStep('viva')} />}
       dock={
         <>
           <button type="button" className="btn btn-secondary" onClick={onMend}>

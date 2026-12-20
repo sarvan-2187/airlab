@@ -1,14 +1,15 @@
-/* Lab Coach: the lab-coat robot guides each trial. Shared by Setup, Live, Result and the record. */
+/* The professor guides each trial (Lab Coach). Shared by Setup, Live, Result and the record. */
 .mascot { display: block; flex: none; line-height: 0; }
 .mascot img { display: block; width: 100%; height: auto; }
+.prof-face { display: block; flex: none; border-radius: 50%; overflow: hidden; background: var(--accent-tint); box-shadow: 0 0 0 2px var(--sheet), 0 4px 12px rgba(17, 34, 85, 0.16); }
+.prof-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .coach-head { display: flex; align-items: flex-start; gap: 12px; }
-.coach-face { width: 72px; }
-.coach-intro .coach-face { width: 84px; }
+.coach-face { width: 72px; height: 72px; }
 .coach-bubble { position: relative; flex: 1; min-width: 0; padding: 12px 14px; border-radius: 6px 20px 20px 20px; background: var(--accent-tint); color: var(--ink); display: grid; gap: 6px; }
 .coach-name { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--accent-ink); }
 .coach-say { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 650; color: var(--ink); }
-.coach-intro .coach-say { font-size: 17px; }
+.prof-card .coach-say { font-size: 17px; }
 .coach-more, .coach-advice { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .coach-why { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
 .coach-why strong { font-weight: 700; }
@@ -52,7 +53,7 @@
 
 /* Live: a slim strip on the dark camera screen. */
 .coach-strip { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 18px; background: var(--panel-raised); color: var(--panel-ink); }
-.coach-strip .coach-face { width: 44px; }
+.coach-strip .coach-face { width: 44px; height: 44px; box-shadow: none; }
 .coach-strip-body { min-width: 0; display: grid; gap: 2px; }
 .coach-strip .coach-progress { color: var(--panel-muted); font-size: 13px; }
 .coach-strip .coach-dots i { border-color: var(--live-ok); }
@@ -65,10 +66,13 @@
 .live.lab-coach-live { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
 
 @media (max-width: 360px) {
-  .coach-face { width: 56px; }
-  .coach-intro .coach-face { width: 64px; }
+  .coach-face { width: 56px; height: 56px; }
   .coach-say { font-size: 17px; }
 }
 @media print {
   .coach-log-row > i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+.coach-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.coach-actions .btn { height: auto; min-height: 52px; padding: 10px; white-space: normal; overflow-wrap: anywhere; }
+.viva-prof { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; }
+.viva-prof b { display: block; font-size: 13px; color: var(--accent-ink); }

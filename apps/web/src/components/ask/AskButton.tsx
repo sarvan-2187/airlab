@@ -5,7 +5,7 @@ import { Mascot } from '../../labCoach/Coach';
 export function AskButton({ onAsk }: { onAsk(): void }) {
   return (
     <button type="button" className="round ask-round" onClick={onAsk} aria-label={askT('ask.open')}>
-      <Mascot kind="ask" size={30} />
+      <Mascot size={30} />
     </button>
   );
 }

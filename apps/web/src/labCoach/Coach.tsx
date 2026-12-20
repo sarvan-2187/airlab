@@ -1,24 +1,33 @@
 import { useEffect, useId, useState } from 'react';
-import type { ReactNode } from 'react';
 import type { Lang } from '@airlab/contracts';
-import { labCoachText } from '@airlab/content';
+import { labCoachText, professorName } from '@airlab/content';
 import { speak, stopSpeaking } from '@airlab/ai';
 import { listSessions, reasonLine, coachResult, coachLines, decidedLine, liveTip, progress } from './session';
 import type { Session } from './session';
 import './labCoach.css';
 
-const MASCOTS = { coach: { file: 'lab-coach', sizes: [96, 192, 320] }, ask: { file: 'ask-airlab', sizes: [64, 128, 192] } };
+const ASK = [64, 128, 192];
 const fit = (sizes: number[], px: number) => sizes.find(s => s >= px) ?? sizes.at(-1)!;
 
-/** The two robots: the lab-coat one is the Lab Coach, the headset one answers in Ask AirLab. WebP with a PNG fallback. */
-export function Mascot({ kind = 'coach', size, className = '' }: { kind?: 'coach' | 'ask'; size: number; className?: string }) {
-  const { file, sizes } = MASCOTS[kind];
-  const src = (px: number, ext: string) => `${import.meta.env.BASE_URL}mascots/${file}-${fit(sizes, px)}.${ext}`;
+/** The headset robot. It only answers in Ask AirLab; the guide in the practical is the professor. */
+export function Mascot({ size, className = '' }: { kind?: 'ask'; size: number; className?: string }) {
+  const src = (px: number, ext: string) => `${import.meta.env.BASE_URL}mascots/ask-airlab-${fit(ASK, px)}.${ext}`;
   return (
     <picture className={`mascot ${className}`}>
       <source type="image/webp" srcSet={`${src(size, 'webp')} 1x, ${src(size * 2, 'webp')} 2x`} />
       <img src={src(size * 2, 'png')} alt="" width={size} height={size} decoding="async" draggable={false} />
     </picture>
+  );
+}
+
+/** The professor for the student's language, cropped to the face from the lesson art (professors/<lang>/pose-1.webp). */
+export function ProfFace({ lang, size, className = '' }: { lang: Lang; size: number; className?: string }) {
+  const src = (px: number) => `${import.meta.env.BASE_URL}professors/${lang}/face-${px > 96 ? 192 : 96}.webp`;
+  return (
+    <span className={`prof-face ${className}`} style={{ width: size, height: size }}>
+      <img src={src(size)} srcSet={`${src(size)} 1x, ${src(size * 2)} 2x`} alt="" width={size} height={size} decoding="async" draggable={false}
+        onError={e => { e.currentTarget.hidden = true; }} />
+    </span>
   );
 }
 
@@ -93,30 +102,12 @@ export function Sessions({ lang }: { lang: Lang }) {
   ) : null;
 }
 
-/** Setup: the coach introduces itself. It is part of the practical, not a setting. */
-export function CoachIntro({ lang, children }: { lang: Lang; children?: ReactNode }) {
-  const w = labCoachText(lang);
-  return (
-    <section className="scard coach-intro" lang={lang} aria-label={w.name}>
-      <div className="coach-head">
-        <Mascot size={84} className="coach-face" />
-        <div className="coach-bubble">
-          <p className="coach-name">{w.name}</p>
-          <p className="coach-say">{w.introSay}</p>
-          <p className="coach-more">{w.introMore}</p>
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** Live screen: a slim strip with the coach, the counts and the tip for this trial. */
 export function CoachStrip({ session: s }: { session: Session }) {
   const w = labCoachText(s.lang);
   return (
     <div className="coach-strip" lang={s.lang}>
-      <Mascot size={44} className="coach-face" />
+      <ProfFace lang={s.lang} size={44} className="coach-face" />
       <div className="coach-strip-body">
         <Dots session={s} />
         <p className="coach-strip-tip"><span className="visually-hidden">{w.tip}: </span>{liveTip(s)}</p>
@@ -144,10 +135,10 @@ export function DecisionCard({ session: s, failed, skip, proceed }: CoachControl
     <>
       <section className={`scard coach-card no-print is-${d.action}`} lang={s.lang} aria-labelledby={titleId}>
         <div className="coach-head">
-          <Mascot size={72} className="coach-face coach-pop" key={s.decisions.length} />
+          <ProfFace lang={s.lang} size={72} className="coach-face coach-pop" key={s.decisions.length} />
           <div className="coach-bubble" aria-live="polite">
             <p className="coach-name">
-              {w.name}
+              {professorName(s.lang)}
               <b className={`coach-src is-${say.source}`}>{w[say.source]}</b>
             </p>
             <h2 id={titleId} className="coach-say">{say.lines.join(' ')}</h2>

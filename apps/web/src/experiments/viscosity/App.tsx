@@ -1,11 +1,13 @@
 import {useEffect,useState,useCallback,type CSSProperties} from 'react';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { dropsCoach } from '@airlab/physics/expCoach';
 import {PlayWorking} from '../../components/PlayWorking';
 import {VivaRunner} from '../../components/exp/VivaRunner';
 import {RecordPage} from '../../components/exp/RecordPage';
 import type {Step} from '../../components/StepStrip';
 import {lesson} from './lesson';
 import {labT,t as common} from '@airlab/content';
-import {viscosityT as t,viscosityVivaFor} from '@airlab/content/experiments/viscosity';
+import {viscosityT as t,viscosityVivaFor,advice} from '@airlab/content/experiments/viscosity';
 import {defaults,type Measurement} from '@airlab/physics/experiments/viscosity';
 import {ExpScreen} from '../../components/exp/ExpScreen';
 import {Result} from './Result';
@@ -59,7 +61,10 @@ export function App({lang:initial,onExit,onSettings,run}:ExperimentAppProps){
         void saveExpInterpretation(saved.id,interpretation).catch(()=>warn(true));
       }}/>
   </ExpScreen>;
+  const main=r.mistakes[0];
   return <ExpScreen lang={lang} title={t('eta')} step="result" onStep={open} onBack={back} demoNote={demoNote}
+    coach={<ExpCoach id="viscosity" lang={lang} summary={dropsCoach(r)} thing="ball" point={main?{title:t(main.id,lang),advice:advice(main.id,lang)}:null}
+      onRedo={back} onMore={back} onViva={()=>open('viva')}/>}
     dock={<><button className="btn btn-secondary" onClick={back}>{labT('lab.again')}</button><button className="btn btn-primary" onClick={()=>open('viva')}>{common('result.toViva')}</button></>}>
     {failed && <p className="field-error" role="alert">{t('saveError')}</p>}
     <Result r={r} lang={lang} play={()=>play(true)}/>

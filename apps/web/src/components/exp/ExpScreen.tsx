@@ -18,13 +18,15 @@ type Props = {
   onBack(): void;
   /** A demo run says so on every screen, so a simulated run never passes for a real one. */
   demoNote?: string;
+  /** The professor's coaching card, under the step strip. */
+  coach?: ReactNode;
   /** Buttons for the bottom dock. */
   dock?: ReactNode;
   children: ReactNode;
 };
 
 /** The frame every experiment screen sits in: band, top bar, title, step strip, dock. */
-export function ExpScreen({ lang, title, topLine, step, onStep, onBack, demoNote, dock, children }: Props) {
+export function ExpScreen({ lang, title, topLine, step, onStep, onBack, demoNote, coach, dock, children }: Props) {
   return (
     <main className="screen" lang={lang}>
       <Band heightPx={300} />
@@ -38,6 +40,7 @@ export function ExpScreen({ lang, title, topLine, step, onStep, onBack, demoNote
       <h1 className="screen-title no-print">{title}</h1>
       {step && onStep && <StepStrip lang={lang} step={step} onPick={onStep} />}
       {demoNote && <Notice kind="info">{demoNote}</Notice>}
+      {coach}
       {children}
       {dock && <div className="dock no-print">{dock}</div>}
     </main>

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ExpCoach } from '../../components/exp/ExpCoach';
+import { ohmsCoach } from '@airlab/physics/expCoach';
 import { labT } from '@airlab/content';
 import { ohmsLawT as T } from '@airlab/content/experiments/ohms-law';
 import type { ExpRun, Lang } from '@airlab/contracts';
@@ -170,6 +172,8 @@ export function Result({ id, lang, run, result: r, demo, onStep, onBack, onFix, 
       onStep={onStep}
       onBack={onBack}
       demoNote={demo ? labT('lab.demo') : undefined}
+      coach={<ExpCoach id="ohms-law" lang={lang} summary={ohmsCoach(r)} point={main ? mainPoint(r, run.wire, lang) : null}
+        onRedo={(i) => (i !== undefined ? onFix(i) : onNew())} onCheck={(m) => (m === 'rho_suspect' ? onCheckWire() : onNew())} onMore={onAdd} onViva={() => onStep('viva')} />}
       dock={
         <>
           <button type="button" className="btn btn-secondary" onClick={onMend}>

@@ -10,3 +10,7 @@
 .lesson-start:focus-visible { outline:3px solid var(--accent-ink); outline-offset:2px }
 .lesson-portrait { display:block; width:48px; height:48px; overflow:hidden; border-radius:50%; background:var(--accent-tint) }
 .lesson-portrait img { width:100%; height:100%; object-fit:cover; object-position:center top }
+
+/* The professor card on Setup: the same guide who coaches each trial. */
+.prof-card .lesson-start { grid-template-columns:48px minmax(0,1fr); }
+.lesson-play { display:grid; place-items:center; color:var(--accent-ink); }

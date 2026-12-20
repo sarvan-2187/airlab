@@ -1,5 +1,4 @@
 import { ExperimentSetup } from '../components/exp/ExperimentSetup';
-import { CoachIntro } from '../labCoach/Coach';
 import { pendulumAgent } from '@airlab/content/experiments/pendulum';
 import { springAgent } from '@airlab/content/experiments/spring';
 import { useId, useRef, useState } from 'react';
@@ -132,15 +131,7 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
       aim={labT(spring ? 'exp.spring.setup' : 'exp.pendulum.setup')}
       kit={(spring ? springAgent : pendulumAgent).apparatus('en')}
       configuringDemo={demo}
-      onDemo={() => {
-        setDemo(!demo);
-        setShowError(false);
-        window.scrollTo(0, 0);
-      }}
-      onStart={submit}
-    >
-      {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
-      <CoachIntro lang={lang}>
+      guide={<>
         {!spring && (
           <fieldset className="coach-method" lang={lang}>
             <legend>{w.method}</legend>
@@ -156,7 +147,15 @@ export function Setup({ experiment, initial, onContinue, onSettings, onOpenRun, 
             </div>
           </fieldset>
         )}
-      </CoachIntro>
+      </>}
+      onDemo={() => {
+        setDemo(!demo);
+        setShowError(false);
+        window.scrollTo(0, 0);
+      }}
+      onStart={submit}
+    >
+      {touring && <Tour lang={lang} onClose={() => setTouring(false)} />}
       <form className="scard lab-card" onSubmit={event => { event.preventDefault(); submit(); }} noValidate>
         <h2 className="card-title">{demo ? labT('lab.demo') : labT('kit.before')}</h2>
           {spring ? (

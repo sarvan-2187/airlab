@@ -65,7 +65,7 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
   return (
     <dialog ref={ref} className="ask-sheet" aria-labelledby={titleId} onCancel={close} onClose={close}>
       <header className="ask-head">
-        <Mascot kind="ask" size={36} className="ask-mascot" />
+        <Mascot size={36} className="ask-mascot" />
         <h2 id={titleId}>{askT('ask.title')}</h2>
         <span className="ask-tier">{askT('ask.source')}</span>
         {messages.length > 0 && (
@@ -83,7 +83,7 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
       <div className="ask-list" ref={list} aria-live="polite">
         {messages.length === 0 && (
           <div className="ask-hello">
-            <Mascot kind="ask" size={64} />
+            <Mascot size={64} />
             <p className="ask-intro">{askT('ask.intro')}</p>
           </div>
         )}
