@@ -1,6 +1,6 @@
 # Viscosity (E11) plan
 
-Spec: `docs/design/viscosity/spec.md`. Branch `exp/viscosity`, `ready: false`.
+Spec: `docs/design/viscosity/spec.md`. Branch `exp/viscosity`, now `ready: true`.
 
 ## Finish checklist, 20 December 2026
 
@@ -19,7 +19,7 @@ Branch `exp/viscosity-final`. Items are those of `docs/prompts/exp-finish-checkl
 | 9 | Agent hooks | Done | `viscosityAgent` in content |
 | 10 | Offline, loaded on demand | Done, 24.9 KB gzipped | `def.ts`, `index.ts` |
 
-Not done: real drops filmed on a phone, thresholds tuned on them (`// tune`), and native checks of hi, te, ta and kn. `ready` stays `false`.
+Not done: real drops filmed on a phone, thresholds tuned on them (`// tune`), and native checks of hi, te, ta and kn. Made live on 20 December at Santhosh's request, before a real test.
 
 Demo tested; not yet tried with real apparatus.
 
