@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { modelT, t } from '@airlab/content';
+import { labT, modelT, t } from '@airlab/content';
 import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
 import type { DeviceInfo } from '@airlab/ai';
 import type { Lang, StringKey, TierReport } from '@airlab/contracts';
@@ -25,6 +25,7 @@ type Props = {
   /** A recorded swing to analyse instead of the camera. */
   onVideo(file: File): void;
   onBack(): void;
+  onWelcome(): void;
 };
 
 const PREF_LABEL: Record<AiPref, StringKey> = { auto: 'settings.aiAuto', lite: 'ai.chipLite', basic: 'ai.chipBasic' };
@@ -103,7 +104,7 @@ function YourPhone({ lang }: { lang: Lang }) {
 }
 
 /** Settings: the AI level. Automatic uses what the phone check found; the student can force Lite or Basic. */
-export function Settings({ lang, pref, onChange, onLang, onVideo, onBack }: Props) {
+export function Settings({ lang, pref, onChange, onLang, onVideo, onBack, onWelcome }: Props) {
   const [report, setReport] = useState<TierReport | null>(null);
   const videoHintId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -137,6 +138,10 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack }: Prop
 
       <Choices lang={lang} onLang={onLang} pref={pref} onChange={onChange} report={report} />
 
+      <button type="button" className="btn btn-secondary btn-block" onClick={onWelcome}>
+        {labT('welcome.replay')}
+      </button>
+
       <DetailCard lang={lang} detail={detail} onDetail={pickDetail} />
 
       <Toggles lang={lang} />
@@ -169,7 +174,7 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack }: Prop
             onBack();
           }}
         >
-          {t('tour.replay', lang)}
+          {labT('welcome.pendulum')}
         </button>
       </section>
     </main>

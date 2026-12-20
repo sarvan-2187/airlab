@@ -4,6 +4,8 @@ import type { SpringResult as SpringRun } from '@airlab/physics';
 import { detectTier } from '@airlab/ai';
 import type { AskAction, AskContext } from '@airlab/ai';
 import type { ExperimentId, ExpRun, RunResult } from '@airlab/contracts';
+import { Welcome } from './screens/Welcome';
+import { finishWelcome, showWelcome } from './state/welcome';
 import { CameraTest } from './screens/CameraTest';
 import { Live } from './screens/Live';
 import { Record } from './screens/Record';
@@ -68,6 +70,7 @@ function firstScreen(saved: Partial<Settings>): MainScreen {
 export function App() {
   const [saved, setSaved] = useState<Partial<Settings>>(loadSettings);
   const [screen, setScreen] = useState<Screen>(() => firstScreen(saved));
+  const [welcoming, setWelcoming] = useState(() => showWelcome(window.location.search));
   const [aiPref, setAiPref] = useState<AiPref>(loadAiPref);
   /** Spring runs are not stored as full runs, so the Runs list keeps this visit's ones here. */
   const [springRuns, setSpringRuns] = useState<SpringRunRow[]>([]);
@@ -91,12 +94,12 @@ export function App() {
     const dark = window.matchMedia('(prefers-color-scheme: dark)');
     dark.addEventListener('change', matchBrowserBars);
     return () => dark.removeEventListener('change', matchBrowserBars);
-  }, [screen.name]);
+  }, [screen.name, welcoming]);
 
   // Each screen opens at its top, not where the last one was scrolled to.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [screen.name]);
+  }, [screen.name, welcoming]);
 
   // Set by Swing again; cleared when the student goes back to Setup.
   const againFrom = useRef<Previous | null>(null);
@@ -159,6 +162,32 @@ export function App() {
   const main = screen.name === 'settings' ? screen.from : screen;
   const lang =
     main.name === 'live' ? main.settings.lang : 'run' in main ? main.run.settings.lang : (saved.lang ?? 'en');
+  function changeLanguage(language: Settings['lang']) {
+    const next = { lengthM: 1, ...saved, lang: language };
+    saveSettings(next);
+    setSaved(next);
+    if (screen.name !== 'settings') return;
+    // Apply it to the run on screen as well, so its viva and record switch too.
+    const from = screen.from;
+    if (from.name === 'live') {
+      setScreen({ name: 'settings', from: { ...from, settings: { ...from.settings, lang: language } } });
+    } else if ('run' in from) {
+      setScreen({ name: 'settings', from: { ...from, run: { ...from.run, settings: { ...from.run.settings, lang: language } } } });
+    }
+  }
+
+  if (welcoming) {
+    return <Welcome lang={lang} replay={screen.name === 'settings'} onExit={language => {
+      if (language) changeLanguage(language);
+      if (screen.name === 'home') finishWelcome();
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('welcome') === '1') {
+        url.searchParams.delete('welcome');
+        window.history.replaceState(window.history.state, '', url);
+      }
+      setWelcoming(false);
+    }} />;
+  }
   const active: Tab =
     main.name === 'home' || main.name === 'setup' || main.name === 'live' || main.name === 'exp' ? 'lab' : main.name === 'graph' ? 'graph' : 'runs';
   const pickTab = (tab: Tab) => {
@@ -248,20 +277,8 @@ export function App() {
             if (p !== 'basic') clearDecline();
             setAiPref(p);
           }}
-          onLang={(l) => {
-            // Saved as the default, and applied to the run on screen, so its viva and record switch too.
-            const next = { lengthM: 1, ...saved, lang: l };
-            saveSettings(next);
-            setSaved(next);
-            const from = screen.from;
-            const moved: MainScreen =
-              from.name === 'live'
-                ? { ...from, settings: { ...from.settings, lang: l } }
-                : 'run' in from
-                  ? { ...from, run: { ...from.run, settings: { ...from.run.settings, lang: l } } }
-                  : from;
-            setScreen({ name: 'settings', from: moved });
-          }}
+          onLang={changeLanguage}
+          onWelcome={() => setWelcoming(true)}
           onVideo={(video) => {
             const s = loadSettings();
             setScreen({ name: 'live', settings: { lengthM: 1, ...s, lang: s.lang ?? saved.lang ?? 'en', demo: undefined }, video });
