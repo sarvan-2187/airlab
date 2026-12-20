@@ -62,3 +62,6 @@ const words: Record<Lang, typeof en> = {
 };
 
 export const labCoachText = (lang: Lang) => words[lang];
+
+/** Older translated demo banners include a fixed length. */
+export const labCoachBanner = (text: string, lengthM: number) => text.replace('1.00 m', lengthM.toFixed(2) + ' m');

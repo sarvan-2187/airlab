@@ -17,7 +17,16 @@ import { isNativeApp } from '../state/platform';
 import { AskButton } from '../components/ask/AskButton';
 import type { RecordedRun } from '../state/run';
 
+import { DecisionCard } from '../labCoach/Coach';
+import type { CoachControls } from '../labCoach/Coach';
+
+import { CoachSummary, History } from '../labCoach/Coach';
+import { coachResult } from '../labCoach/session';
+import type { Session } from '../labCoach/session';
+
 type Props = {
+  session?: Session;
+  labCoach?: CoachControls;
   lang: Lang;
   run: RecordedRun;
   result: Result;
@@ -43,7 +52,7 @@ function figure(m: SpringMistake): string {
 }
 
 /** The spring run: k, what to fix, the working, the bob chart, and the practical record that prints. */
-export function SpringResult({ lang, run, result, onViva, onAgain, onSetup, onStep, toRecord, onAsk }: Props) {
+export function SpringResult({ session, labCoach, lang, run, result, onViva, onAgain, onSetup, onStep, toRecord, onAsk }: Props) {
   const recordRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (toRecord) recordRef.current?.scrollIntoView({ block: 'start' });
@@ -94,6 +103,7 @@ export function SpringResult({ lang, run, result, onViva, onAgain, onSetup, onSt
       </header>
       <h1 className="screen-title no-print">{springT('spring.title')}</h1>
       <StepStrip lang={lang} step={toRecord ? 'record' : 'result'} onPick={onStep} />
+      {labCoach && <DecisionCard {...labCoach} />}
       {run.settings.demo && <Notice kind="info">{springT('spring.demoBanner')}</Notice>}
 
       <section className="gcard no-print" aria-label={springT('spring.k')}>
@@ -228,13 +238,20 @@ export function SpringResult({ lang, run, result, onViva, onAgain, onSetup, onSt
               </tr>
             </thead>
             <tbody>
-              <tr>
+              {session ? session.trials.filter(row => session.readings.includes(row.runId)).map(row =>
+                <tr key={row.runId}>
+                  <td>{cells[0]![1]}</td><td>{cells[1]![1]}</td>
+                  <td>{row.periodS.toFixed(3)} s</td>
+
+                  <td>{row.value.toFixed(2)} N/m</td>
+                </tr>) : <tr>
                 {cells.map(([k, v]) => (
                   <td key={k}>{v}</td>
                 ))}
-              </tr>
+              </tr>}
             </tbody>
           </table>
+          {session && <><CoachSummary session={session} lang={lang} /><History session={session} lang={lang} /></>}
         </section>
         {working.length > 0 && (
           <section>
@@ -253,11 +270,11 @@ export function SpringResult({ lang, run, result, onViva, onAgain, onSetup, onSt
           <h2>{say('spring.chartTitle')}</h2>
           <SpringChart samples={run.samples} pivot={run.calibration.pivot} labels={chartLabels} />
         </section>
-        {graph.fit && !graph.example && <SpringGraphCard graph={graph} say={say} print className="print-keep" />}
+        {!session && graph.fit && !graph.example && <SpringGraphCard graph={graph} say={say} print className="print-keep" />}
         <section>
           <h2>{say('spring.result')}</h2>
           <p>
-            k = <strong className="num">{ok ? `${result.k.toFixed(2)} ± ${result.kError.toFixed(2)} N/m` : '–'}</strong>
+            k = <strong className="num">{session ? coachResult(session) : ok ? `${result.k.toFixed(2)} ± ${result.kError.toFixed(2)} N/m` : '–'}</strong>
           </p>
         </section>
       </article>
@@ -268,14 +285,14 @@ export function SpringResult({ lang, run, result, onViva, onAgain, onSetup, onSt
         </button>
       )}
 
-      <div className="dock">
+      {!labCoach && <div className="dock">
         <button type="button" className="btn btn-secondary" onClick={onViva}>
           {springT('spring.viva')}
         </button>
         <button type="button" className="btn btn-primary" onClick={onAgain}>
           {springT('spring.again')}
         </button>
-      </div>
+      </div>}
     </main>
   );
 }

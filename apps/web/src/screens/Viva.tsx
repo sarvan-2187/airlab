@@ -5,7 +5,11 @@ import type { Lang, MistakeId } from '@airlab/contracts';
 import { VivaRunner } from '../components/exp/VivaRunner';
 import type { Step } from '../components/StepStrip';
 
+import { sessionViva } from '../labCoach/session';
+import type { Session } from '../labCoach/session';
+
 type Props = {
+  session?: Session;
   lang: Lang;
   mistake: MistakeId | 'none';
   /** A spring run: its own question bank, keyed by the spring's main mistake. */
@@ -17,13 +21,13 @@ type Props = {
 };
 
 /** The pendulum's and spring's viva, on the shared runner every experiment uses. */
-export function Viva({ lang, mistake, spring, onDone, onBack, onStep }: Props) {
-  const questionsFor = useCallback((l: Lang) => (spring ? springVivaFor(spring, l) : vivaFor(mistake, l)), [mistake, spring]);
+export function Viva({ session, lang, mistake, spring, onDone, onBack, onStep }: Props) {
+  const questionsFor = useCallback((l: Lang) => (session ? sessionViva(session, l) : spring ? springVivaFor(spring, l) : vivaFor(mistake, l)), [mistake, spring, session]);
   return (
     <VivaRunner
       lang={lang}
       questionsFor={questionsFor}
-      subtitle={mistake !== 'none' ? t(`mistake.${mistake}.title`, lang) : undefined}
+      subtitle={!session && mistake !== 'none' ? t(`mistake.${mistake}.title`, lang) : undefined}
       onDone={onDone}
       onBack={onBack}
       onStep={onStep}

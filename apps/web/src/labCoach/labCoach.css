@@ -1,0 +1,10 @@
+.lab-coach { display: grid; gap: 10px; }
+.lab-coach .card-head { justify-content: space-between; }
+.lab-coach .card-head strong { color: var(--accent-ink); font-size: 14px; }
+.lab-coach-history summary { min-height: 48px; padding: 12px 0; cursor: pointer; font-weight: 600; }
+.lab-coach-row { padding: 10px 0; border-top: 1px solid var(--track); }
+.lab-coach-row small { display: block; margin-top: 4px; }
+.dock.lab-coach-actions .btn { height: auto; min-height: 52px; padding: 10px; white-space: normal; overflow-wrap: anywhere; }
+.live.lab-coach-live { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
+.lab-coach-strip { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+.lab-coach-strip button { border:0; padding:0 6px; font:inherit; color:inherit; background:transparent; text-decoration:underline; min-height:48px; min-width:48px; }

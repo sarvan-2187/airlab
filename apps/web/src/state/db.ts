@@ -11,21 +11,24 @@ export type SavedRun = {
 };
 
 const DB_NAME = 'airlab';
-// Version 2 (Dec 19) adds expRuns for the other experiments; the pendulum's runs store is unchanged.
-const DB_VERSION = 2;
+// Version 3 adds session metadata without rewriting runs or expRuns.
+const DB_VERSION = 3;
+export const COACH_STORE = 'coachSessions';
 const STORE = 'runs';
 export const EXP_STORE = 'expRuns';
+
+export function upgradeStores(db: IDBDatabase) {
+  if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('savedAt', 'savedAt');
+  if (!db.objectStoreNames.contains(EXP_STORE)) db.createObjectStore(EXP_STORE, { keyPath: 'id' }).createIndex('experiment', 'experiment');
+  if (!db.objectStoreNames.contains(COACH_STORE)) db.createObjectStore(COACH_STORE, { keyPath: 'id' });
+}
 
 let opening: Promise<IDBDatabase> | undefined;
 
 function open(): Promise<IDBDatabase> {
   opening ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('savedAt', 'savedAt');
-      if (!db.objectStoreNames.contains(EXP_STORE)) db.createObjectStore(EXP_STORE, { keyPath: 'id' }).createIndex('experiment', 'experiment');
-    };
+    req.onupgradeneeded = () => upgradeStores(req.result);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error('IndexedDB open failed'));
     req.onblocked = () => reject(new Error('IndexedDB blocked by another tab'));

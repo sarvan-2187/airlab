@@ -1,0 +1,98 @@
+import type { AgentHooks, Lang, RunResult } from '@airlab/contracts';
+import { labCoachText, spokenFeedback, springRecordT, springVivaFor, vivaFor } from '@airlab/content';
+import { pendulumAgent } from '@airlab/content/experiments/pendulum';
+import { springAgent } from '@airlab/content/experiments/spring';
+import { coachStats, judgeTrial, pendulumCoachTrial, springCoachTrial, COACH_MAX_TRIALS, COACH_MIN_READINGS, COACH_TARGET_REL } from '@airlab/physics';
+import type { CoachAction, CoachReason, CoachSession, CoachTrial, SpringResult } from '@airlab/physics';
+import { newRunId, requestIn, COACH_STORE } from '../state/db';
+
+type CoachingHooks<R> = AgentHooks<R> & {
+  judge(result: R, lengthM: number, rechecked: boolean): CoachTrial;
+};
+const pendulum: CoachingHooks<RunResult> = { ...pendulumAgent, judge: pendulumCoachTrial };
+const spring: CoachingHooks<SpringResult> = { ...springAgent, judge: springCoachTrial };
+
+export type Decision = {
+  afterRun: string; action: CoachAction; reason: CoachReason; source: 'rules' | 'model'; text: string;
+};
+export type Session = {
+  id: string; startedAt: string; lang: Lang; mode: CoachSession['mode'];
+  trials: (CoachTrial & { runId: string; mainMistake?: string; measured?: number; angle?: number })[];
+  readings: string[];
+  decisions: Decision[];
+  state: 'setup' | 'recording' | 'judging' | 'deciding' | 'redo' | 'reading' | 'viva' | 'record' | 'skipped';
+};
+
+export function beginSession(mode: Session['mode'], lang: Lang): Session {
+  return { id: newRunId(), startedAt: new Date().toISOString(), lang, mode, trials: [], readings: [], decisions: [], state: 'setup' };
+}
+
+function engine(s: Session): CoachSession {
+  return { mode: s.mode, trials: s.trials, readings: s.readings.map(id => s.trials.findIndex(t => t.runId === id)) };
+}
+export const stats = (s: Session) => coachStats(engine(s));
+export function progress(s: Session) {
+  const w = labCoachText(s.lang);
+  return w.trial + ' ' + (s.trials.length + 1) + '/' + COACH_MAX_TRIALS + ' · ' + w.count + ' ' + s.readings.length + '/' + COACH_MIN_READINGS;
+}
+
+export function reasonLine(reason: CoachReason, lang: Lang) {
+  const w = labCoachText(lang);
+  switch (reason.id) {
+    case 'count': return w.count + ' ' + reason.value + '/' + COACH_MIN_READINGS;
+    case 'new_length': return w.length + ' ' + reason.value.toFixed(2) + ' m';
+    case 'max_trials': return w.trial + ' ' + reason.value + '/' + COACH_MAX_TRIALS;
+    case 'spread':
+    case 'ready': return w.spread + ' ' + (reason.value * 100).toFixed(2) + '% ' +
+      (reason.id === 'spread' ? '>' : '≤') + ' ' + COACH_TARGET_REL * 100 + '%';
+    case 'wide_release': return reason.value.toFixed(1) + '°';
+    case 'length_suspect': return reason.value.toFixed(2) + ' m/s²';
+    case 'too_fast': return reason.value.toFixed(3) + ' s';
+    case 'too_few': return String(reason.value);
+    case 'clean': return w.log_reading;
+    default: return (reason.value * 100).toFixed(1) + '%';
+  }
+}
+
+export function finishTrial(s: Session, runId: string, result: RunResult | SpringResult, lengthM: number, rechecked = false): Session {
+  if (s.trials.some(t => t.runId === runId) || s.trials.length >= COACH_MAX_TRIALS) return s;
+  const trial = 'k' in result ? spring.judge(result, lengthM, false) : pendulum.judge(result, lengthM, rechecked);
+  const row = { ...trial, runId, mainMistake: trial.mistakes[0]?.id,
+    ...('k' in result ? {} : { measured: result.gMeasured, angle: result.theta0Deg }) };
+  const { session, steps } = judgeTrial(engine(s), trial);
+  const trials = [...s.trials, row];
+  const w = labCoachText(s.lang);
+  const decisions = steps.map(({ default: action, reason }): Decision => {
+    let text = w.repeat;
+    if (action === 'ask_redo') {
+      text = 'k' in result ? springRecordT(`spring.${result.mistakes[0]!.id}.advice`, s.lang) : spokenFeedback(result, s.lang);
+    } else if (action === 'log_reading') text = w.log_reading;
+    else if (reason.id === 'max_trials') text = w.limit;
+    else if (reason.id === 'new_length') text = reasonLine(reason, s.lang);
+    else if (action === 'start_viva') text = w.enough;
+    return { afterRun: runId, action, reason, source: 'rules', text };
+  });
+  return { ...s, trials, readings: session.readings.map(i => trials[i]!.runId),
+    decisions: [...s.decisions, ...decisions], state: decisions.at(-1)?.action === 'ask_redo' ? 'redo' : 'reading' };
+}
+
+export function sessionViva(s: Session, lang: Lang) {
+  const mistakes = new Set(s.trials.flatMap(t => t.mistakes.map(m => m.id)));
+  const items = [...mistakes, 'none' as const];
+  return items.flatMap(id => {
+    if (s.mode === 'spring') {
+      return id === 'wide_release' || id === 'length_suspect' || id === 'out_of_plane' ? [] : springVivaFor(id, lang);
+    }
+    return id === 'too_fast' || id === 'sideways' ? [] : vivaFor(id, lang);
+  });
+}
+
+export const saveSession = (s: Session) => requestIn(COACH_STORE, 'readwrite', store => store.put(s));
+export const listSessions = () => requestIn<Session[]>(COACH_STORE, 'readonly', store => store.getAll());
+
+export function coachResult(s: Session) {
+  const { graph, readings, mean, sem } = stats(s);
+  if (!readings.length) return '–';
+  if (s.mode === 'lt2') return graph ? graph.g.toFixed(2) + ' ± ' + graph.gError.toFixed(2) + ' m/s²' : '–';
+  return mean.toFixed(2) + (sem !== null ? ' ± ' + sem.toFixed(2) : '') + (s.mode === 'spring' ? ' N/m' : ' m/s²');
+}

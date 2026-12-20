@@ -1,3 +1,4 @@
+import { labCoachBanner } from '@airlab/content';
 import { useEffect, useId, useRef, useState } from 'react';
 import { recordT, workingSteps } from '@airlab/content';
 import type { Lang, RunResult, StringKey } from '@airlab/contracts';
@@ -12,7 +13,12 @@ import { plusMinus } from '../state/format';
 import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
 
+import { CoachSummary, History } from '../labCoach/Coach';
+import { coachResult } from '../labCoach/session';
+import type { Session } from '../labCoach/session';
+
 type Props = {
+  session?: Session;
   lang: Lang;
   runId: string;
   run: RecordedRun;
@@ -25,7 +31,7 @@ type Props = {
 const SAVE_DELAY_MS = 400;
 
 /** The practical record page, built from this run. The student writes the interpretation, saved with the run. */
-export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Props) {
+export function Record({ session, lang, runId, run, result, onBack, onAgain, onStep }: Props) {
   const graph = useTodayGraph({ id: runId, run, result });
   /** The record follows the student's language (record.ts); the rest of the UI stays English. */
   const say = (key: StringKey) => recordT(key, lang);
@@ -36,7 +42,7 @@ export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Pr
   const noteId = useId();
   const hintId = useId();
   const ok = result.cycles > 0;
-  const gText = ok ? `${result.gCorrected.toFixed(2)} ± ${plusMinus(result.gUncertainty)} m/s²` : '–';
+  const gText = session ? coachResult(session) : ok ? `${result.gCorrected.toFixed(2)} ± ${plusMinus(result.gUncertainty)} m/s²` : '–';
 
   // Bring back a note written earlier for this run.
   useEffect(() => {
@@ -102,9 +108,11 @@ export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Pr
     flush();
     const lines = [
       say('record.title'),
-      run.settings.demo ? say('demo.banner') : '',
+      run.settings.demo ? labCoachBanner(say('demo.banner'), run.settings.lengthM) : '',
       `${say('record.aim')}: ${say('record.aimText')}`,
-      ...cells.map(([k, v]) => `${k}: ${v}`),
+      ...(session ? session.trials.filter(t => session.readings.includes(t.runId)).map(row =>
+        `L = ${row.lengthM.toFixed(2)} m, T = ${row.periodS.toFixed(3)} s, g = ${row.value.toFixed(2)} m/s²`)
+        : cells.map(([k, v]) => `${k}: ${v}`)),
       ...(working.length ? [say('working.title'), ...working.map((w) => `${w.label}: ${w.line}`)] : []),
       `${say('record.result')}: g = ${gText}`,
       note ? `${say('record.interpretation')}: ${note}` : '',
@@ -138,7 +146,7 @@ export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Pr
         }}
       />
       {/* Printed and shared too: a simulated run must not pass for a real practical. */}
-      {run.settings.demo && <Notice kind="info">{say('demo.banner')}</Notice>}
+      {run.settings.demo && <Notice kind="info">{labCoachBanner(say('demo.banner'), run.settings.lengthM)}</Notice>}
 
       {/* Only on paper: a line for the student's name and the date of the run. */}
       <p className="print-only print-meta">
@@ -170,13 +178,20 @@ export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Pr
               </tr>
             </thead>
             <tbody>
-              <tr>
+              {session ? session.trials.filter(row => session.readings.includes(row.runId)).map(row =>
+                <tr key={row.runId}>
+                  <td>{row.lengthM.toFixed(2)} m</td>
+                  <td>{row.periodS.toFixed(3)} s</td>
+                  <td>{row.angle?.toFixed(1)}°</td><td>{row.measured?.toFixed(2)}</td>
+                  <td>{row.value.toFixed(2)} m/s²</td>
+                </tr>) : <tr>
                 {cells.map(([k, v]) => (
                   <td key={k}>{v}</td>
                 ))}
-              </tr>
+              </tr>}
             </tbody>
           </table>
+          {session && <><CoachSummary session={session} lang={lang} /><History session={session} lang={lang} /></>}
         </section>
         {working.length > 0 && (
           <section>
@@ -196,7 +211,7 @@ export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Pr
           <p className="text-muted">{say('chart.swingSummary')}</p>
           <SwingChart run={run} say={say} />
         </section>
-        {graph.fit && !graph.example && <LtCard graph={graph} say={say} className="print-keep" />}
+        {!session && graph.fit && !graph.example && <LtCard graph={graph} say={say} className="print-keep" />}
         <section>
           <h2>{say('record.result')}</h2>
           <p>

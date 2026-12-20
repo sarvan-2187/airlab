@@ -1,3 +1,4 @@
+import { labCoachBanner } from '@airlab/content';
 import { useEffect, useMemo, useState } from 'react';
 import { explanationTemplate, idealLagLine, spokenFeedback, t, workingNarration, workingSteps } from '@airlab/content';
 import { createExplainer, speak } from '@airlab/ai';
@@ -25,7 +26,11 @@ import { plusMinus } from '../state/format';
 import { AskButton } from '../components/ask/AskButton';
 import type { RecordedRun } from '../state/run';
 
+import { DecisionCard } from '../labCoach/Coach';
+import type { CoachControls } from '../labCoach/Coach';
+
 type Props = {
+  labCoach?: CoachControls;
   lang: Lang;
   runId: string;
   run: RecordedRun;
@@ -146,7 +151,7 @@ function MistakeBlock({ result, lang, explanation }: { result: RunResult; lang: 
 }
 
 
-export function Result({ lang, runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref, onAsk }: Props) {
+export function Result({ labCoach, lang, runId, run, result, previous, onViva, onRecord, onAgain, onSetup, onGraph, aiPref, onAsk }: Props) {
   const explanation = useExplanation(result, lang, aiPref);
   const graph = useTodayGraph({ id: runId, run, result });
 
@@ -197,7 +202,8 @@ export function Result({ lang, runId, run, result, previous, onViva, onRecord, o
       </header>
       <h1 className="screen-title">{t('result.title', lang)}</h1>
       <StepStrip lang={lang} step="result" onPick={(s) => (s === 'viva' ? onViva() : onRecord())} />
-      {run.settings.demo && <Notice kind="info">{t('demo.banner', lang)}</Notice>}
+      {labCoach && <DecisionCard {...labCoach} />}
+      {run.settings.demo && <Notice kind="info">{labCoachBanner(t('demo.banner', lang), run.settings.lengthM)}</Notice>}
       {push?.pushed && (
         <Notice kind="warn">
           {t('push.warn', lang)}
@@ -325,14 +331,14 @@ export function Result({ lang, runId, run, result, previous, onViva, onRecord, o
         </button>
       </details>
 
-      <div className="dock">
+      {!labCoach && <div className="dock">
         <button type="button" className="btn btn-secondary" onClick={onViva}>
           {t('result.toViva', lang)}
         </button>
         <button type="button" className="btn btn-primary" onClick={onAgain}>
           {t('result.tryAgain', lang)}
         </button>
-      </div>
+      </div>}
     </main>
   );
 }

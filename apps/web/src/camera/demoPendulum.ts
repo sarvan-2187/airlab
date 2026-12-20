@@ -77,7 +77,7 @@ export function releaseDemoBob(): void {
  * A canvas stream of a pendulum on a plain wall. The bob is held still at the
  * release angle, so it can be tapped, until releaseDemoBob() lets it go.
  */
-export function openDemoPendulum(kind: DemoKind, releaseDeg = DEMO_RELEASE_DEG[kind]): MediaStream {
+export function openDemoPendulum(kind: DemoKind, releaseDeg = DEMO_RELEASE_DEG[kind], lengthM = DEMO_LENGTH_M): MediaStream {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -89,11 +89,11 @@ export function openDemoPendulum(kind: DemoKind, releaseDeg = DEMO_RELEASE_DEG[k
   letGo = () => {
     held = false;
   };
-  const r = DEMO_LENGTH_M * PX_PER_M;
+  const r = lengthM * PX_PER_M;
 
   const draw = (now: number) => {
     // Catch up after a short stall, so the swing keeps real time. A hidden tab pauses drawing: do not jump by minutes.
-    if (!held) state = advance(state, Math.min((now - last) / 1000, MAX_CATCH_UP_S));
+    if (!held) state = advance(state, Math.min((now - last) / 1000, MAX_CATCH_UP_S), lengthM);
     shared = state;
     last = now;
     const bx = PIVOT.x + r * Math.sin(state.theta);
