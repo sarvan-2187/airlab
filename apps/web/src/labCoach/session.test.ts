@@ -46,3 +46,46 @@ it('uses only permitted model choices and keeps the rule on invalid output', asy
   expect(changed.decisions.at(-1)).toMatchObject({ source:'model', action:'ask_reading' });
   expect(s.decisions.at(-1)?.action).toBe('start_viva');
 });
+
+describe('what the coach says', () => {
+  it('explains a redo in the first person with the engine figure, then logs clean trials', async () => {
+    const { coachLines, liveTip, progress } = await import('./session');
+    let s = beginSession('one_length', 'en');
+    expect(liveTip(s)).toBe('Start your first trial. I will check it when you stop.');
+    const wide = mockRunResult();
+    s = finishTrial(s, 'w', wide, 1);
+    const redo = coachLines(s)!;
+    expect(redo.lines).toEqual(['I am asking you to repeat trial 1.']);
+    expect(redo.why).toBe('Wide release · ' + wide.mistakes[0]!.value.toFixed(1) + '°');
+    expect(redo.advice).toBeTruthy();
+    expect(liveTip(s)).toBe(redo.advice);
+    expect(progress(s)).toMatchObject({ trial: 'Trial 2 of 6', readings: '0 of 3 readings', logged: 0, needed: 3 });
+
+    const clean = { ...mockRunResult(), mistakes: [] };
+    s = finishTrial(s, 'c1', clean, 1);
+    expect(coachLines(s)!.lines).toEqual(['Trial 2 looks clean, so I added it to your table.', 'I need one more reading.']);
+    expect(coachLines(s)!.why).toBe('Readings logged 1/3');
+    s = finishTrial(s, 'c2', clean, 1);
+    s = finishTrial(s, 'c3', clean, 1);
+    const done = coachLines(s)!;
+    expect(done.lines.at(-1)).toBe('Your readings agree, so you are ready for the viva.');
+    expect(done.button.action).toBe('start_viva');
+    expect(done.source).toBe('rules');
+  });
+
+  it('names the next length for the L–T² graph and says why', async () => {
+    const { coachLines, liveTip } = await import('./session');
+    let s = beginSession('lt2', 'en');
+    s = finishTrial(s, 'a', { ...mockRunResult(), mistakes: [] }, 1);
+    const said = coachLines(s)!;
+    expect(said.lines[1]).toBe('For the next reading, set the string to 0.60 m.');
+    expect(said.why).toBe('The graph needs lengths at least 0.40 m apart.');
+    expect(liveTip(s)).toBe('For the next reading, set the string to 0.60 m.');
+  });
+
+  it('speaks the student\'s language', async () => {
+    const { coachLines } = await import('./session');
+    const s = finishTrial(beginSession('one_length', 'te'), 'w', mockRunResult(), 1);
+    expect(coachLines(s)!.lines[0]).toBe('ప్రయత్నం 1 ని మళ్లీ చేయమని అడుగుతున్నాను.');
+  });
+});

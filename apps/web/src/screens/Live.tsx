@@ -1,6 +1,6 @@
 import { labCoachBanner } from '@airlab/content';
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { speak, stopSpeaking } from "@airlab/ai";
 import { coachLine, springT, t } from "@airlab/content";
 import type { StringKey } from "@airlab/contracts";
@@ -91,7 +91,8 @@ type Props = {
   settings: Settings;
   /** A recorded swing picked on the Lab screen: tracked in place of the camera. */
   video?: File;
-  labCoach?: { progress: string; label: string; leave(): void };
+  /** The Lab Coach strip: counts and the tip for this trial. */
+  labCoach?: ReactNode;
   onRecorded(run: RecordedRun): void;
   onBack(): void;
 };
@@ -849,10 +850,7 @@ export function Live({ settings, video, onRecorded, onBack, labCoach }: Props) {
         )}
       </div>
 
-      {labCoach && <div className="lab-coach-strip">
-        <span>{labCoach.progress}</span>
-        <button type="button" onClick={labCoach.leave}>{labCoach.label}</button>
-      </div>}
+      {labCoach}
       <div aria-live="polite">
         {coach ? (
           <p className={`pill status-pill${coach === "lower" ? " is-error" : ""}`}>

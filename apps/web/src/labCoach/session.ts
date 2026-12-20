@@ -1,10 +1,10 @@
 import type { AgentHooks, Lang, RunResult } from '@airlab/contracts';
-import { labCoachText, spokenFeedback, springRecordT, springVivaFor, vivaFor } from '@airlab/content';
+import { fillCoach, labCoachText, recordT, spokenFeedback, springRecordT, springVivaFor, vivaFor } from '@airlab/content';
 import { pendulumAgent } from '@airlab/content/experiments/pendulum';
 import { springAgent } from '@airlab/content/experiments/spring';
 import { pickLabCoach } from '@airlab/ai';
 import type { ModelId } from '@airlab/ai';
-import { nextCoachStep, coachStats, judgeTrial, pendulumCoachTrial, springCoachTrial, COACH_MAX_TRIALS, COACH_MIN_READINGS, COACH_TARGET_REL } from '@airlab/physics';
+import { nextCoachStep, coachStats, judgeTrial, pendulumCoachTrial, springCoachTrial, COACH_MAX_TRIALS, COACH_MIN_READINGS, COACH_MIN_SPAN_M, COACH_TARGET_REL } from '@airlab/physics';
 import type { CoachAction, CoachReason, CoachSession, CoachTrial, SpringResult } from '@airlab/physics';
 import { newRunId, requestIn, COACH_STORE } from '../state/db';
 
@@ -35,7 +35,65 @@ function engine(s: Session): CoachSession {
 export const stats = (s: Session) => coachStats(engine(s));
 export function progress(s: Session) {
   const w = labCoachText(s.lang);
-  return w.trial + ' ' + (s.trials.length + 1) + '/' + COACH_MAX_TRIALS + ' · ' + w.count + ' ' + s.readings.length + '/' + COACH_MIN_READINGS;
+  return {
+    trial: fillCoach(w.trialOf, { a: Math.min(s.trials.length + 1, COACH_MAX_TRIALS), b: COACH_MAX_TRIALS }),
+    readings: fillCoach(w.readingsOf, { a: s.readings.length, b: COACH_MIN_READINGS }),
+    logged: s.readings.length, needed: COACH_MIN_READINGS,
+  };
+}
+
+/** The mistake's name in the student's language, for the "why" line. */
+function mistakeName(s: Session, id: CoachReason['id']) {
+  if (s.mode === 'spring') return springRecordT(`spring.${id}.title` as Parameters<typeof springRecordT>[0], s.lang);
+  return recordT(`mistake.${id}.title` as Parameters<typeof recordT>[0], s.lang);
+}
+
+export type CoachSays = { lines: string[]; why: string; advice?: string; source: Decision['source']; button: Decision };
+
+/**
+ * What the coach says after the latest trial, in the first person.
+ * Every number in it comes from the engine's reason; the model may only reword the advice.
+ */
+export function coachLines(s: Session): CoachSays | null {
+  const last = s.decisions.at(-1);
+  if (!last) return null;
+  const w = labCoachText(s.lang);
+  const mine = s.decisions.filter(d => d.afterRun === last.afterRun);
+  const n = s.trials.findIndex(tr => tr.runId === last.afterRun) + 1;
+  const lines: string[] = [];
+  let advice: string | undefined;
+  for (const d of mine) {
+    const id = d.reason.id;
+    if (d.action === 'log_reading') lines.push(fillCoach(w.sayLog, { n }));
+    else if (id === 'max_trials') lines.push(fillCoach(w.sayLimit, { n: d.reason.value }));
+    else if (d.action === 'start_viva') lines.push(w.sayViva);
+    else if (id === 'new_length') lines.push(fillCoach(w.sayLength, { L: d.reason.value.toFixed(2) + ' m' }));
+    else if (d.action === 'ask_reading') lines.push(w.sayMore);
+    else if (id === 'length_suspect') { lines.push(fillCoach(w.sayCheck, { n })); advice = d.text; }
+    else { lines.push(fillCoach(w.sayRedo, { n })); advice = d.text; }
+    if (d.source === 'model' && d.action !== 'ask_redo') advice = d.text;
+  }
+  const id = last.reason.id;
+  const why = id === 'new_length' ? fillCoach(w.spanWhy, { L: COACH_MIN_SPAN_M.toFixed(2) + ' m' })
+    : last.action === 'ask_redo' && id !== 'length_suspect' ? mistakeName(s, id) + ' · ' + reasonLine(last.reason, s.lang)
+    : reasonLine(last.reason, s.lang);
+  return { lines, why, advice, source: mine.some(d => d.source === 'model') ? 'model' : 'rules', button: last };
+}
+
+/** Past tense for the decision log. */
+export function decidedLine(d: Decision, lang: Lang) {
+  const w = labCoachText(lang);
+  return d.action === 'ask_redo' ? w.didRedo : d.action === 'log_reading' ? w.didLog : d.action === 'start_viva' ? w.didViva : w.didMore;
+}
+
+/** A short tip for the next capture: the fix for a redo, or the new length. */
+export function liveTip(s: Session): string {
+  const w = labCoachText(s.lang);
+  const last = s.decisions.at(-1);
+  if (!last) return w.liveStart;
+  if (last.reason.id === 'new_length') return fillCoach(w.sayLength, { L: last.reason.value.toFixed(2) + ' m' });
+  if (last.action === 'ask_redo') return last.text;
+  return w.sayMore;
 }
 
 export function reasonLine(reason: CoachReason, lang: Lang) {

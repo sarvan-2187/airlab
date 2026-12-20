@@ -3,6 +3,7 @@ import { askAirLab, speak } from '@airlab/ai';
 import type { AskAction, AskChip, AskContext, AskReply } from '@airlab/ai';
 import { askT, modelT, t } from '@airlab/content';
 import { Icon } from '../Icon';
+import { Mascot } from '../../labCoach/Coach';
 import { useVoice } from './useVoice';
 
 type Message = { id: number; from: 'me'; text: string } | { id: number; from: 'airlab'; reply: AskReply };
@@ -64,6 +65,7 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
   return (
     <dialog ref={ref} className="ask-sheet" aria-labelledby={titleId} onCancel={close} onClose={close}>
       <header className="ask-head">
+        <Mascot kind="ask" size={36} className="ask-mascot" />
         <h2 id={titleId}>{askT('ask.title')}</h2>
         <span className="ask-tier">{askT('ask.source')}</span>
         {messages.length > 0 && (
@@ -79,7 +81,12 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
       </header>
 
       <div className="ask-list" ref={list} aria-live="polite">
-        {messages.length === 0 && <p className="ask-intro">{askT('ask.intro')}</p>}
+        {messages.length === 0 && (
+          <div className="ask-hello">
+            <Mascot kind="ask" size={64} />
+            <p className="ask-intro">{askT('ask.intro')}</p>
+          </div>
+        )}
         {messages.map((m) =>
           m.from === 'me' ? (
             <p key={m.id} className="ask-me">

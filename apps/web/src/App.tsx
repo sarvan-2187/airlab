@@ -1,6 +1,6 @@
-import { labCoachText } from '@airlab/content';
 import { tierFor } from './state/ai';
-import { approvedCoachModel, refineDecision, beginSession, finishTrial, progress, saveSession } from './labCoach/session';
+import { approvedCoachModel, refineDecision, beginSession, finishTrial, saveSession } from './labCoach/session';
+import { CoachStrip } from './labCoach/Coach';
 import type { Session } from './labCoach/session';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WIDE_RELEASE_DEG, analyseRun, analyseSpring } from '@airlab/physics';
@@ -365,9 +365,7 @@ export function App() {
         />
       );
     case 'live':
-      return <Live settings={screen.settings} video={screen.video} labCoach={screen.session && {
-        progress: progress(screen.session), label: labCoachText(lang).leave, leave: skipCoach,
-      }} onRecorded={run => onRecorded(run, screen.session, screen.rechecked)} onBack={() => toSetup(screen.settings.experiment)} />;
+      return <Live settings={screen.settings} video={screen.video} labCoach={screen.session && <CoachStrip session={screen.session} />} onRecorded={run => onRecorded(run, screen.session, screen.rechecked)} onBack={() => toSetup(screen.settings.experiment)} />;
     case 'result': {
       const { name: _name, ...a } = screen;
       return (

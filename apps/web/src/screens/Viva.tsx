@@ -5,6 +5,7 @@ import type { Lang, MistakeId } from '@airlab/contracts';
 import { VivaRunner } from '../components/exp/VivaRunner';
 import type { Step } from '../components/StepStrip';
 
+import { labCoachText } from '@airlab/content';
 import { sessionViva } from '../labCoach/session';
 import type { Session } from '../labCoach/session';
 
@@ -27,7 +28,7 @@ export function Viva({ session, lang, mistake, spring, onDone, onBack, onStep }:
     <VivaRunner
       lang={lang}
       questionsFor={questionsFor}
-      subtitle={!session && mistake !== 'none' ? t(`mistake.${mistake}.title`, lang) : undefined}
+      subtitle={session ? labCoachText(session.lang).vivaIntro : mistake !== 'none' ? t(`mistake.${mistake}.title`, lang) : undefined}
       onDone={onDone}
       onBack={onBack}
       onStep={onStep}
