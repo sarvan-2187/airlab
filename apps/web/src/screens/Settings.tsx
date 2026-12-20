@@ -8,6 +8,7 @@ import { THEME_PREFS, loadTheme, matchBrowserBars, saveTheme } from '../state/th
 import type { ThemePref } from '../state/theme';
 import { Band } from '../components/Band';
 import { Icon } from '../components/Icon';
+import { ProfessorVoices } from '../components/ProfessorVoices';
 import { AI_PREFS, CHIP } from '../state/ai';
 import type { AiPref } from '../state/ai';
 import { LANGS } from '../state/settings';
@@ -145,6 +146,7 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack, onWelc
       <DetailCard lang={lang} detail={detail} onDetail={pickDetail} />
 
       <Toggles lang={lang} />
+      <ProfessorVoices />
 
       {detail === 'detailed' && <YourPhone lang={lang} />}
 
