@@ -47,7 +47,7 @@ Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id
 | S-2 | `ohms-law` | Santhosh | [x] live Dec 19; typing test passed on the phone, not yet tried with a real circuit |
 | S-3 | `resonance-tube` | Santhosh | [ ] |
 | R-1 | `viscosity` | Rohith | [ ] |
-| R-2 | `tangent-galvanometer` | Rohith | [ ] |
+| R-2 | `tangent-galvanometer` | Rohith (built by Santhosh) | [x] live Dec 20; demo tested, not yet tried with a real compass and coil |
 | R-3 | `emi` | Rohith | [ ] |
 | last | `vernier` | Sarvan | [ ] merged, hidden; phone check passed Dec 19, ship gate next |
 | last | `screw-gauge` | Sarvan | [ ] merged, hidden; phone check next |

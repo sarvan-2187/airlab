@@ -62,7 +62,7 @@ The **Lab** home follows the NCERT physics lab kit manual: the ready experiments
 
 ## Features
 
-Four experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer** and **Ohm's law**. The vernier and the screw gauge are built and wait for their ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Five experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, **Ohm's law** and the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass). The vernier and the screw gauge are built and wait for their ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
 ### Pendulum and spring
 
@@ -301,7 +301,7 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Costs nothing to serve.** Static files and a one-time model download. One more school adds no server cost.
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
-- **One engine, more practicals.** Track, model, check, teach. The pendulum, spring, sonometer and Ohm's law are live; the vernier and the screw gauge are next, and the Lab home already lists every practical in the NCERT kit manual.
+- **One engine, more practicals.** Track, model, check, teach. The pendulum, spring, sonometer, Ohm's law and tangent galvanometer are live; the vernier and the screw gauge are next, and the Lab home already lists every practical in the NCERT kit manual.
 
 ## Try it
 

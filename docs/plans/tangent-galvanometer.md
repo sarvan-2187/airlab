@@ -1,6 +1,6 @@
 # Tangent galvanometer: status
 
-Status: demo tested, not tried with real apparatus. `ready` is still `false`.
+Status: demo tested, not tried with real apparatus. Live on the Lab home since Dec 20, by the team's choice, before the real apparatus test.
 
 ## Done
 - [x] 2D and 3D views of the coil and compass, with the two fields and their sum
@@ -33,4 +33,3 @@ The app asks for more light when the picture is dark. The camera screen was also
 - [ ] Try it with a real compass, coil and phone. Check one angle by eye, and tune `SETTLE`, `DARK_LUMA` and the 2× zoom
 - [ ] Native speakers check hi, te, ta and kn
 - [ ] A teacher checks the record against the state manual
-- [ ] Then set `ready: true` in `def.ts`
