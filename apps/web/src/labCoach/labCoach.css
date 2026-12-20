@@ -51,14 +51,12 @@
 .coach-method .seg label { min-height: 52px; display: grid; align-content: center; gap: 1px; line-height: 1.2; }
 .coach-method .seg small { font-size: 12px; font-weight: 500; opacity: 0.85; }
 
-/* Live: a slim strip on the dark camera screen. */
-.coach-strip { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 18px; background: var(--panel-raised); color: var(--panel-ink); }
+/* Live: a slim card above the camera or the demo. The live screen can be light or dark, so it carries its own surface. */
+.coach-strip { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 18px; background: var(--card-solid, var(--sheet)); color: var(--ink); border: 1px solid var(--card-solid-edge, var(--rule)); box-shadow: 0 4px 14px rgba(17, 34, 85, 0.1); }
 .coach-strip .coach-face { width: 44px; height: 44px; box-shadow: none; }
 .coach-strip-body { min-width: 0; display: grid; gap: 2px; }
-.coach-strip .coach-progress { color: var(--panel-muted); font-size: 13px; }
-.coach-strip .coach-dots i { border-color: var(--live-ok); }
-.coach-strip .coach-dots i.on { background: var(--live-ok); }
-.coach-strip-tip { margin: 0; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.coach-strip .coach-progress { font-size: 13px; }
+.coach-strip-tip { margin: 0; font-size: 14px; line-height: 1.35; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .lab-coach-history summary { min-height: 48px; padding: 12px 0; cursor: pointer; font-weight: 600; }
 .lab-coach-row { padding: 10px 0; border-top: 1px solid var(--track); }

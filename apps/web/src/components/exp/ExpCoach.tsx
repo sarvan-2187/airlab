@@ -109,7 +109,7 @@ export function ExpCoach(props: Props) {
         <span className="coach-dots" aria-hidden="true">
           {Array.from({ length: Math.max(min, Math.min(summary.readings, 12)) }, (_, i) => <i key={i} className={i < summary.readings ? 'on' : ''} />)}
         </span>
-        <span>{fillCoach(w.readingsOf, { a: summary.readings, b: min })}</span>
+        <span>{fillCoach(summary.readings >= min ? w.readingsEnough : w.readingsOf, { a: summary.readings, b: min })}</span>
       </p>
       {log.length > 0 && (
         <section className="coach-log-wrap" aria-label={w.decided}>

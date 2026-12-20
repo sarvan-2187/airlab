@@ -92,6 +92,7 @@ const voiceEn = {
   thingReading: 'reading',
   thingLength: 'length',
   thingBall: 'ball',
+  readingsEnough: '{a} readings, enough',
   vivaAsk: 'I will start with questions about your own mistakes.',
 };
 const voice: Record<Lang, typeof voiceEn> = {
@@ -126,6 +127,7 @@ const voice: Record<Lang, typeof voiceEn> = {
     thingReading: 'माप',
     thingLength: 'लंबाई',
     thingBall: 'गेंद',
+    readingsEnough: '{a} माप, पर्याप्त',
     vivaAsk: 'मैं पहले आपकी अपनी गलतियों पर सवाल पूछूँगा।',
   },
   te: {
@@ -158,6 +160,7 @@ const voice: Record<Lang, typeof voiceEn> = {
     thingReading: 'కొలత',
     thingLength: 'పొడవు',
     thingBall: 'గోళీ',
+    readingsEnough: '{a} కొలతలు, సరిపోతాయి',
     vivaAsk: 'ముందు మీ సొంత తప్పులపై ప్రశ్నలు అడుగుతాను.',
   },
   ta: {
@@ -190,6 +193,7 @@ const voice: Record<Lang, typeof voiceEn> = {
     thingReading: 'அளவு',
     thingLength: 'நீளம்',
     thingBall: 'குண்டு',
+    readingsEnough: '{a} அளவுகள், போதும்',
     vivaAsk: 'முதலில் உங்கள் சொந்தத் தவறுகள் பற்றிக் கேட்பேன்.',
   },
   kn: {
@@ -222,6 +226,7 @@ const voice: Record<Lang, typeof voiceEn> = {
     thingReading: 'ಅಳತೆ',
     thingLength: 'ಉದ್ದ',
     thingBall: 'ಗೋಲಿ',
+    readingsEnough: '{a} ಅಳತೆಗಳು, ಸಾಕು',
     vivaAsk: 'ಮೊದಲು ನಿಮ್ಮದೇ ತಪ್ಪುಗಳ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳುತ್ತೇನೆ.',
   },
 };

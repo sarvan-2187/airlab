@@ -37,7 +37,7 @@ export function progress(s: Session) {
   const w = labCoachText(s.lang);
   return {
     trial: fillCoach(w.trialOf, { a: Math.min(s.trials.length + 1, COACH_MAX_TRIALS), b: COACH_MAX_TRIALS }),
-    readings: fillCoach(w.readingsOf, { a: s.readings.length, b: COACH_MIN_READINGS }),
+    readings: fillCoach(s.readings.length >= COACH_MIN_READINGS ? w.readingsEnough : w.readingsOf, { a: s.readings.length, b: COACH_MIN_READINGS }),
     logged: s.readings.length, needed: COACH_MIN_READINGS,
   };
 }
