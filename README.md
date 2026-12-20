@@ -25,6 +25,8 @@ A physics practical instructor that runs fully on the phone.</p>
   <br><sub>AirLab's tracker on real lab footage (IRIS dataset). Every number is computed from this video.</sub>
 </p>
 
+<p align="center"><a href="#lab-coach">Watch Lab Coach guide a practical</a></p>
+
 ## Why
 
 One teacher watches a whole physics lab. When a student's g comes out at 9.1 instead of 9.8, nobody tells them why, so many copy a friend's value. The CBSE practical is worth 30 marks.
@@ -72,6 +74,43 @@ Seven experiments are live on the Lab home: the **pendulum**, the **spring**, th
 | Correction | Exact large-angle correction (AGM) | The spring's own mass counted |
 | Mistakes it names | Bob lost, too few swings, out of plane, wide release, length suspect | Bob lost, too few cycles, too fast, swinging sideways |
 | Graph | L–T²: g from the slope, the second's pendulum length, a check on the typed lengths | T²–m: k from the slope |
+
+### Lab Coach
+
+Why did four trials give only three rows in the record? The first swing started at 30°. AirLab kept the trial in the history, asked the student to release the bob below 10°, then used the three careful trials for the result. The first mistake came back as a viva question.
+
+<p align="center">
+  <img src="docs/media/lab-coach.gif" width="330" alt="Pendulum demo with coaching on. A 30° release prompts a retry. Three accepted readings lead to a viva about the wide release and a record with three rows.">
+  <br><sub>Offline pendulum demo in a mobile browser layout. The waits between trials and some viva questions are cut for time.</sub>
+</p>
+
+**Try it on this branch.** Open the web preview or [run the app locally](#repository). Choose **Pendulum → Try the demo**, turn on **Coached practical**, set **Release angle** to **30°** and tap **Start demo**. Confirm the pivot and bob, then tap **Start**. Coaching is off by default. The v0.1.0 APK predates Lab Coach.
+
+#### What happens after each trial
+
+A **trial** is one attempt. A **reading** is a trial that counts towards the result. The live screen shows both counts. The coach uses five actions, in this order for the demo above.
+
+| Action | What the student sees |
+| --- | --- |
+| `judge_trial` | After every attempt, the physics engine checks the motion, calculates the result and identifies mistakes. The decision card shows the next step and the figure behind it. |
+| `ask_redo` | **Repeat this trial** explains the first problem and how to fix it. The wide release stays in **Trial history**. The demo switches to a smaller swing for the retry. |
+| `log_reading` | A clean trial goes straight into the observation table. The student does not have to copy the numbers. |
+| `ask_reading` | **Take another reading** returns to the experiment. Keep the setup the same unless the coach suggests a new string length for the graph. |
+| `start_viva` | **Start the viva** opens questions about mistakes from the whole session, followed by general questions. **Record** shows the accepted readings and result. The student writes the interpretation. |
+
+**When are there enough readings?** After three accepted readings, AirLab divides the standard error of the mean by the mean and expresses it as a percentage. At 1% or less it recommends the viva. Above 1% it asks for another reading. This checks how closely the measurements agree. A consistently mismeasured string can still give the wrong result.
+
+The **sixth trial** ends the loop before another reading can be logged, even if the target was missed. Choose **Skip coach** during capture or **Do it my way** on a decision card to leave early. Saved trials remain on the phone.
+
+#### What changes with the experiment
+
+- **Pendulum, one length.** The record shows the mean corrected acceleration due to gravity, *g*, in m/s².
+- **Pendulum, L–T² graph.** Turn on **Use different lengths for the L–T² graph**. The coach suggests at least three distinct lengths spanning 0.40 m or more. Starting at 1.00 m, try 0.60 m and then 0.80 m. The record uses the same slope calculation as the Graph tab to find *g*.
+- **Spring.** Keep the mass fixed. The coach checks for problems such as sideways motion and uses the accepted trials to find the mean spring constant, *k*, in N/m.
+
+**What does AI decide?** This build uses offline rules and shows **Rules** on the card. The optional on-device model is disabled pending phone tests. If enabled, it can choose only an action the physics engine allows and phrase the advice. The app checks the reply and falls back to the rule if the JSON is invalid, the action is disallowed, a number is unsupported, the reply is too long or it takes over 4 seconds. The engine always judges the trial and calculates the result.
+
+[Decision rules](packages/physics/src/labCoach.ts) · [Session history and viva](apps/web/src/labCoach/session.ts) · [Model checks](packages/ai/src/agent/labCoach.ts) · [Test plan](docs/plans/lab-coach.md)
 
 ### Sonometer
 
