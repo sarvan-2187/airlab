@@ -1,7 +1,6 @@
 .visc label {display:block; margin-block:8px; font-weight:600}
-.visc input[type=range] {display:block; width:100%; min-height:48px; margin:0}
-.visc .choice {display:flex; align-items:center; gap:12px; min-height:48px; margin:0}
-.visc input[type=checkbox] {width:21px; height:21px; flex-shrink:0}
+.visc input[type=range] {accent-color:var(--accent-ink); cursor:pointer; display:block; width:100%; min-height:48px; margin:0}
+.visc .vis-toggle {display:flex; align-items:center; gap:12px; min-height:48px; margin:0}
 .vis-pair {display:grid;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vis-pair .input, .vis-pair label {min-width:0; width:100%}
 .visc-table {overflow-x:auto}
@@ -17,3 +16,17 @@
 @keyframes vis-fall {to {background-position:center bottom}}
 @media(prefers-reduced-motion:reduce){.vis-reel .reel-stage .reel-scene::after{animation:none!important}}
 .vis-reel .reel.is-paused .reel-stage .reel-scene::after {animation-play-state:paused}
+
+/* The jar, flat or turning */
+.vis-bench {display:grid; gap:10px; grid-template-columns:minmax(0,1fr)}
+.vis-bench p {margin:0}
+.vis-bench canvas {display:block; width:100%; max-width:420px; height:auto; margin:0 auto; border-radius:16px}
+.vis-bench canvas.is-model {touch-action:none; cursor:grab}
+.vis-bench canvas.is-model:active {cursor:grabbing}
+.vis-bench canvas:focus-visible {outline:3px solid var(--accent-ink)}
+.vis-figures {display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center}
+.vis-figures b {display:block; font-size:22px; line-height:1.2}
+.vis-figures small {font-size:13px; font-weight:600; color:var(--muted-2)}
+.vis-orbit {display:flex; align-items:center; justify-content:space-between; gap:10px}
+.vis-orbit .btn {flex:none; min-height:48px; padding:0 8px}
+.visc .vis-toggle {justify-content:space-between; border-bottom:1px solid var(--track); cursor:pointer}

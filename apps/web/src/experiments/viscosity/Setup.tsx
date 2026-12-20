@@ -1,16 +1,19 @@
 import {useState} from 'react';
-import {experimentTitle} from '@airlab/content';
-import {viscosityT as t,type ViscosityKey} from '@airlab/content/experiments/viscosity';
+import {viscosityAgent,viscosityT as t,type ViscosityKey} from '@airlab/content/experiments/viscosity';
 import {liquids,materials,preflight,type Setup as Settings} from '@airlab/physics/experiments/viscosity';
 import type {Lang} from '@airlab/contracts';
-import {ExpScreen} from '../../components/exp/ExpScreen';
-import {LANGS} from '../../state/settings';
+import {ExperimentSetup} from '../../components/exp/ExperimentSetup';
 
-type Props={offline:boolean;lang:Lang;value:Settings;change:(s:Settings)=>void;pick:(l:Lang)=>void;demo:()=>void;back:()=>void;start:()=>void};
+type Props={offline:boolean;lang:Lang;value:Settings;change:(s:Settings)=>void;demo:()=>void;back:()=>void;start:()=>void};
 
-export function Setup({offline,lang,value:s,change,pick,demo,back,start}:Props){
+export function Setup({offline,lang,value:s,change,demo,back,start}:Props){
   const [material,choose]=useState<keyof typeof materials|'custom'>(s.ballDensity===materials.glass?'glass':s.ballDensity===materials.steel?'steel':'custom');
   const p=preflight(s);
+  // The button stays live: with a number out of range it takes the student to the message.
+  function begin(){
+    if(p.valid) start();
+    else document.getElementById('vis-invalid')?.focus();
+  }
   function field(key:Exclude<keyof Settings,'liquid'>,label:ViscosityKey,unit?:ViscosityKey,scale=1){
     return <label key={key} className="field">{t(label)} {unit && '('+t(unit)+')'}
       <input type="number" step="any" inputMode="decimal" className="input num"
@@ -18,18 +21,9 @@ export function Setup({offline,lang,value:s,change,pick,demo,back,start}:Props){
         onChange={e=>change({...s,[key]:e.target.valueAsNumber/scale})}/>
     </label>;
   }
-  return <ExpScreen title={experimentTitle('viscosity')} lang={lang} onBack={back}
-    dock={<><button className="btn btn-secondary" onClick={demo}>{t('demo')}</button>
-      <button className="btn btn-primary" disabled={!p.valid} onClick={start}>{t('start')}</button></>}>
-    <section className="scard">
-      {offline && <p role="status">{t('offline')}</p>}
-      <p className="text">{t('aim',lang)}</p>
-      <label className="field">{t('lang')}
-        <select className="input" value={lang} onChange={e=>pick(e.target.value as Lang)}>
-          {LANGS.map((l,i)=><option key={l} value={l}>{t('languageNames').split('|')[i]}</option>)}
-        </select>
-      </label>
-    </section>
+  return <ExperimentSetup id="viscosity" lang={lang} aim={t('aim')} kit={viscosityAgent.apparatus('en')}
+    onBack={back} onDemo={demo} onStart={begin}>
+    {offline && <p role="status" className="text">{t('offline')}</p>}
     <section className="scard">
       <label className="field">{t('material')}
         <select className="input" value={material} onChange={e=>{
@@ -48,7 +42,7 @@ export function Setup({offline,lang,value:s,change,pick,demo,back,start}:Props){
       </label>
       {s.liquid==='custom'?field('liquidDensity','liquid','densityUnit'):<p>σ = {s.liquidDensity} {t('densityUnit')}</p>}
       <div className="vis-pair">{field('tempC','temp','degrees')}{s.liquid==='glycerine' && field('purityPct','purity')}</div>
-      {!p.valid && <p className="field-error" role="alert">{t('invalid')} {t('ranges')}</p>}
+      {!p.valid && <p id="vis-invalid" tabIndex={-1} className="field-error" role="alert">{t('invalid')} {t('ranges')}</p>}
     </section>
     {p.valid && <section className="scard" aria-live="polite">
       <h2 className="card-title">{t('check')}</h2>
@@ -69,5 +63,5 @@ export function Setup({offline,lang,value:s,change,pick,demo,back,start}:Props){
       </svg>
       <p className="text">{t('phone')}</p>
     </section>
-  </ExpScreen>;
+  </ExperimentSetup>;
 }

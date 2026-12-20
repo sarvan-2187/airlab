@@ -17,7 +17,6 @@ import {Demo} from './DemoPanel';
 import {connection} from './errors';
 import {Capture} from './Capture';
 import {Setup} from './Setup';
-import {saveSettings,loadSettings} from '../../state/settings';
 import './viscosity.css';
 
 export function App({lang:initial,onExit,run}:ExperimentAppProps){
@@ -30,7 +29,7 @@ export function App({lang:initial,onExit,run}:ExperimentAppProps){
   },[]);
   const [failed,warn]=useState(false);
   const r=saved?.result;
-  const [lang,setLang]=useState(run?.lang??initial);
+  const lang=run?.lang??initial;
   const [settings,change]=useState(defaults);
   const [mode,go]=useState<'setup'|'demo'|'capture'>('setup');
   const [step,setStep]=useState<Step>('result');
@@ -45,7 +44,7 @@ export function App({lang:initial,onExit,run}:ExperimentAppProps){
   }
   if(!r && mode==='demo') return <Demo lang={lang} back={back} finish={finish}/>;
   if(!r && mode==='capture') return <Capture lang={lang} settings={settings} demo={()=>go('demo')} back={back} finish={finish}/>;
-  if(!r) return <Setup offline={!!connection(online)} lang={lang} value={settings} change={change} pick={l=>{setLang(l);saveSettings({lengthM:1,...loadSettings(),lang:l});}}
+  if(!r) return <Setup offline={!!connection(online)} lang={lang} value={settings} change={change}
     start={()=>go('capture')} demo={()=>go('demo')} back={onExit}/>;
   const b=lesson(r,lang);
   const demoNote=saved?.demo?labT('lab.demo'):undefined;
