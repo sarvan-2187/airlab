@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { askAirLab, speak } from '@airlab/ai';
+import { askAirLab, speak, stopSpeaking } from '@airlab/ai';
 import type { AskAction, AskChip, AskContext, AskReply } from '@airlab/ai';
 import { askT, modelT, t } from '@airlab/content';
 import { Icon } from '../Icon';
 import { Mascot } from '../../labCoach/Coach';
 import { useVoice } from './useVoice';
+import { readLabel } from './readLabel';
 
 type Message = { id: number; from: 'me'; text: string } | { id: number; from: 'airlab'; reply: AskReply };
 
@@ -24,13 +25,21 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [speaking, setSpeaking] = useState<number | null>(null);
+  /** Answers the phone had no voice for; each shows a note instead. */
+  const [silent, setSilent] = useState<ReadonlySet<number>>(new Set());
   const titleId = useId();
   const inputId = useId();
   const voice = useVoice(context.lang, (text) => ask(text));
 
   function close() {
     voice.cancel();
+    hush();
     onClose();
+  }
+
+  function hush() {
+    stopSpeaking();
+    setSpeaking(null);
   }
 
   useEffect(() => {
@@ -53,10 +62,13 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
     if (reply.navigate) onAction(reply.navigate);
   }
 
+  /** Read aloud and Stop. Nothing plays until the student taps; a new tap stops the line before it. */
   async function listen(id: number, reply: AskReply) {
+    if (speaking === id) return hush();
     setSpeaking(id);
-    await speak(reply.speech.text, reply.speech.lang);
-    setSpeaking(null);
+    const spoke = await speak(reply.speech.text, reply.speech.lang);
+    if (!spoke) setSilent((s) => new Set(s).add(id));
+    setSpeaking((now) => (now === id ? null : now));
   }
 
   const last = [...messages].reverse().find((m) => m.from === 'airlab');
@@ -69,7 +81,14 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
         <h2 id={titleId}>{askT('ask.title')}</h2>
         <span className="ask-tier">{askT('ask.source')}</span>
         {messages.length > 0 && (
-          <button type="button" className="link-btn" onClick={() => setMessages([])}>
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => {
+              hush();
+              setMessages([]);
+            }}
+          >
             {askT('ask.clear')}
           </button>
         )}
@@ -102,6 +121,11 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
                   ))}
                 </ul>
               )}
+              {silent.has(m.id) && (
+                <p className="ask-voice-note" role="status">
+                  {askT('ask.noVoice', { lang: t(`lang.${m.reply.speech.lang}`) })}
+                </p>
+              )}
               {m.reply.local && (
                 <p className="ask-local" lang={context.lang}>
                   <span>{askT('ask.local')}</span>
@@ -109,9 +133,9 @@ export function AskSheet({ open, context, onClose, onAction }: Props) {
                 </p>
               )}
               <div className="ask-tools">
-                <button type="button" className="listen" onClick={() => void listen(m.id, m.reply)} disabled={speaking !== null} aria-busy={speaking === m.id}>
+                <button type="button" className="listen" onClick={() => void listen(m.id, m.reply)}>
                   <Icon name="speaker" className="" />
-                  {t('viva.speak')}
+                  {speaking === m.id ? askT('ask.stop') : readLabel(m.reply, context.lang)}
                 </button>
                 {m.reply.actions.map((a) => (
                   <button key={a.kind} type="button" className="btn btn-secondary ask-action" onClick={() => onAction(a)}>

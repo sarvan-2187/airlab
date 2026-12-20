@@ -140,3 +140,17 @@ describe('explanationTemplate', () => {
     expect(explanationTemplate(both, 'en')).toBe(explanationTemplate(resultWith(MISTAKES.out_of_plane), 'en'));
   });
 });
+
+describe('professor voices', () => {
+  it('matches each professor to the voice in the character art', async () => {
+    const { professorVoice, professorName } = await import('../src/index');
+    const all = (['en', 'hi', 'te', 'ta', 'kn'] as const).map((l) => [professorName(l), professorVoice(l)]);
+    expect(all).toEqual([
+      ['Prof. Ira', 'female'],
+      ['Prof. Arjun', 'male'],
+      ['Prof. Lasya', 'female'],
+      ['Prof. Kathir', 'male'],
+      ['Prof. Nila', 'female'],
+    ]);
+  });
+});

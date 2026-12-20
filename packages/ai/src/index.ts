@@ -1,5 +1,18 @@
 export { detectTier } from './detectTier';
-export { speak, stopSpeaking } from './speech';
+export {
+  allVoices,
+  chooseVoice,
+  labelVoice,
+  MALE_FALLBACK_PITCH,
+  previewVoice,
+  professorPick,
+  setNativeSpeech,
+  speak,
+  stopSpeaking,
+  voiceLabels,
+  voiceSex,
+} from './speech';
+export type { NativeSpeech, VoiceInfo, VoicePick } from './speech';
 export { createExplainer } from './explainer';
 export { downloadLite, downloadModel, downloadOffer, liteDownloadOffered } from './download';
 export { describeDevice, MODEL_SIZE_MB, suggestModel } from './device';

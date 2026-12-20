@@ -20,6 +20,23 @@ const EN = {
   'voice.nothing': 'I did not catch that. Try again closer to the phone, or type it.',
   'voice.noMic': 'The microphone is blocked. Allow it in the browser, or type your question.',
   'voice.failed': 'Voice did not work on this phone. Type your question instead.',
+  'voices.title': 'Professor voices',
+  'voices.hint': 'Each language speaks as its professor. Phones do not say which voices are male, so play each voice and mark it. Only voices stored on this phone are used.',
+  'voices.uses': '{prof} speaks with {voice}, a {sex}.',
+  'voices.usesUnknown': '{prof} speaks with {voice}.',
+  'voices.deeper': 'No male voice is marked for this language, so this one plays a little deeper.',
+  'voices.none': 'This phone has no {lang} voice, so answers show as text. Add one in Android settings, under Text-to-speech.',
+  'voices.male': 'Male',
+  'voices.female': 'Female',
+  'voices.unsure': 'Not sure',
+  'voices.sex.male': 'male voice',
+  'voices.sex.female': 'female voice',
+  'voices.play': 'Play',
+  'voices.playProf': 'Hear {prof}',
+  'voices.mark': 'Mark the voices on this phone',
+  'voices.copy': 'Copy the marks',
+  'voices.copied': 'Copied. Send them to the team so every phone gets them.',
+  'voices.loading': 'Looking for voices',
 } as const;
 
 export type ModelKey = keyof typeof EN;
