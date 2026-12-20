@@ -92,7 +92,7 @@ Signature: `nextCoachStep(session: CoachSession): { allowed: CoachAction[]; defa
 | `viva` | `start_viva` | `record` |
 | `record` | Viva done | end; table and interpretation box filled from the session |
 
-The student can always leave the loop: "Skip coach" keeps the trials as normal runs.
+The student can always leave the loop: "Do it my way" on any decision card keeps the trials as normal runs.
 
 ## 8. Offline, on-device and fallback
 
@@ -135,9 +135,10 @@ TRIALS SO FAR: {trial_count}, clean readings: {reading_count}
 
 ## 10. UI changes
 
-- **Setup:** a "Coached practical" switch (off by default). With it on, one line says what happens: "The coach will tell you when to redo a trial and when you have enough readings."
-- **Live:** a small session strip at the top: trial number, clean readings out of 3. The release coach keeps working as it is.
-- **Decision card** after each trial, on the Result screen: the action as a heading ("Repeat this trial"), the reason with the engine figure ("Release 31°, above 10°"), the coach's sentence, and one primary button that does the action. A secondary "Do it my way" button skips the advice. Shows a small "AI" or "Rules" tag from the decision log.
+- **Setup:** no switch. Lab Coach is part of every pendulum and spring practical. The lab-coat mascot introduces itself in a speech bubble ("I will watch every trial and tell you what to do next.") and, for the pendulum, asks "How will you find g?" with **One length** or **L–T² graph**. (Changed on 20 December 2026 at Sarvan's request: a toggle hid the coach.)
+- **Mascots:** the lab-coat robot is Lab Coach; the headset robot is Ask AirLab. WebP with PNG fallback in `apps/web/public/mascots/`, precached for offline use.
+- **Live:** a small strip with the mascot, reading dots (logged out of 3), the trial number out of 6 and the tip for this trial (the fix after a redo, or the next length). The release coach keeps working as it is.
+- **Decision card** after each trial, on the Result screen: the mascot with a speech bubble that says the decision in the first person ("I am asking you to repeat trial 3."), **Why** with the engine figure ("Wide release · 31.0°"), the advice, the reading dots, the always-open decision log ("What I decided"), and one primary button that does the action. A secondary "Do it my way" button skips the advice. Shows a small "AI" or "Rules" tag from the decision log.
 - **Session view:** the trial list with each decision, so the judge sees "AI chose to repeat trial 3".
 - **Observation table:** filled from logged readings in `Record.tsx`; the interpretation box stays empty for the student.
 - **Viva:** `Viva.tsx` gets questions from `vivaFor` for every mistake in the session, main mistake first, then `none`.
@@ -209,3 +210,11 @@ Phase 0 is the one to demo if time is short: it is safe, fully offline and shows
 - **Scope.** It touches Setup, Live, Result, Viva, Record, DB and contracts. Phase 0 avoids contracts and DB by keeping the session in memory.
 - **Ownership.** Pendulum screens and the platform are Sarvan's; `packages/ai` and `packages/content` are Account C's; contracts need all three. Agree the split before phase 1.
 - **Translations.** New lines in hi, te, ta and kn need native review, as with every other string.
+
+## 15. Future work
+
+**Institutional compliance: teachers add students, assign experiments and monitor each student's runs.** Not built. Requested by Sarvan on 20 December 2026.
+
+- **What it would do:** a teacher creates a class, adds students, assigns experiments with a due date, and sees each student's runs, Lab Coach decisions, viva score and record. The decision log is the evidence a teacher needs: which trials were redone and why.
+- **The hard part:** AirLab has no server (AGENTS.md rule 2). A teacher view needs results to leave the phone. Options, cheapest first: a signed export file or QR code the student hands in; local sync over the teacher's phone hotspot; a small sync service that stores only results, never frames or audio. Each changes the privacy promise, so it needs a decision before any code.
+- **Risks:** student data of minors (consent, retention, who can see it); copying (a shared export can be edited unless signed); teachers' time (a dashboard nobody opens adds nothing). Pilot with one class before building accounts.

@@ -84,7 +84,9 @@ Why did four trials give only three rows in the record? The first swing started 
   <br><sub>Offline pendulum demo in a mobile browser layout. The waits between trials and some viva questions are cut for time.</sub>
 </p>
 
-**Try it on this branch.** Open the web preview or [run the app locally](#repository). Choose **Pendulum → Try the demo**, turn on **Coached practical**, set **Release angle** to **30°** and tap **Start demo**. Confirm the pivot and bob, then tap **Start**. Coaching is off by default. The v0.1.0 APK predates Lab Coach.
+**Try it on this branch.** Open the web preview or [run the app locally](#repository). Choose **Pendulum → Try the demo**, set **Release angle** to **30°** and tap **Start demo**. Confirm the pivot and bob, then tap **Start**. Lab Coach runs every pendulum and spring practical: there is no switch to find. The v0.1.0 APK predates Lab Coach.
+
+**Meet the coach.** The robot in the lab coat is Lab Coach. It greets the student on Setup, rides along on the live screen with the reading count and a tip for the trial, and after each trial says what it decided in the first person: "I am asking you to repeat trial 1." Under that sits **Why** with the engine's figure, and **What I decided**, the log of every decision in the session. The robot with the headset answers in **Ask AirLab**.
 
 #### What happens after each trial
 
@@ -100,12 +102,12 @@ A **trial** is one attempt. A **reading** is a trial that counts towards the res
 
 **When are there enough readings?** After three accepted readings, AirLab divides the standard error of the mean by the mean and expresses it as a percentage. At 1% or less it recommends the viva. Above 1% it asks for another reading. This checks how closely the measurements agree. A consistently mismeasured string can still give the wrong result.
 
-The **sixth trial** ends the loop before another reading can be logged, even if the target was missed. Choose **Skip coach** during capture or **Do it my way** on a decision card to leave early. Saved trials remain on the phone.
+The **sixth trial** ends the loop before another reading can be logged, even if the target was missed. Choose **Do it my way** on a decision card to leave early. Saved trials remain on the phone.
 
 #### What changes with the experiment
 
 - **Pendulum, one length.** The record shows the mean corrected acceleration due to gravity, *g*, in m/s².
-- **Pendulum, L–T² graph.** Turn on **Use different lengths for the L–T² graph**. The coach suggests at least three distinct lengths spanning 0.40 m or more. Starting at 1.00 m, try 0.60 m and then 0.80 m. The record uses the same slope calculation as the Graph tab to find *g*.
+- **Pendulum, L–T² graph.** Pick **L–T² graph** under **How will you find g?** on the coach card in Setup. The coach suggests at least three distinct lengths spanning 0.40 m or more. Starting at 1.00 m, try 0.60 m and then 0.80 m. The record uses the same slope calculation as the Graph tab to find *g*.
 - **Spring.** Keep the mass fixed. The coach checks for problems such as sideways motion and uses the accepted trials to find the mean spring constant, *k*, in N/m.
 
 **What does AI decide?** This build uses offline rules and shows **Rules** on the card. The optional on-device model is disabled pending phone tests. If enabled, it can choose only an action the physics engine allows and phrase the advice. The app checks the reply and falls back to the rule if the JSON is invalid, the action is disallowed, a number is unsupported, the reply is too long or it takes over 4 seconds. The engine always judges the trial and calculates the result.
@@ -367,6 +369,11 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
 - **One engine, more practicals.** Track, model, check, teach. Seven experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
+
+## Roadmap
+
+- **Institutional compliance.** Teachers add students, assign experiments and monitor each student's runs and Lab Coach decisions. Planned, not built: it needs a way to share results that keeps camera frames on the phone. See [the Lab Coach plan](docs/plans/lab-coach.md#15-future-work).
+- **Lab Coach on the on-device model.** The model picker stays off until it passes the phone tests in the plan.
 
 ## Try it
 

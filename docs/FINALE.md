@@ -26,3 +26,4 @@ Order if shortlisted: pushed release, spring oscillation, period against release
 - Lab agent (Prompt 2): practical planner, run coach card, adaptive viva tutor, record helper. Builds on Ask AirLab's tools
 - Ohm's law, reading the ammeter and voltmeter with the camera: the needle reader would remove the typing. Typing is quick and always works, and two meters with glare need real lab footage to test first
 - Lab Coach: an agent that runs the pendulum practical in a loop; plan in docs/plans/lab-coach.md
+- Institutional compliance: teachers add students, assign experiments and monitor each student's runs and Lab Coach decisions. Needs results to leave the phone, so it waits for a privacy decision; see docs/plans/lab-coach.md section 15
