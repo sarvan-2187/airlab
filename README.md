@@ -17,12 +17,12 @@
 </p>
 
 <p align="center">
-  <img alt="9 NCERT practicals" src="https://img.shields.io/badge/NCERT%20practicals-9-555">
-  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-555">
-  <img alt="No server" src="https://img.shields.io/badge/server-none-555">
-  <img alt="On-device AI" src="https://img.shields.io/badge/AI-on%20device-555">
-  <img alt="Languages: en, hi, te, ta, kn" src="https://img.shields.io/badge/languages-en%20%7C%20hi%20%7C%20te%20%7C%20ta%20%7C%20kn-555">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-555"></a>
+  <img alt="9 NCERT practicals" src="https://img.shields.io/badge/NCERT%20practicals-9-f97316?labelColor=30363d&style=for-the-badge">
+  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-16a34a?labelColor=30363d&style=for-the-badge">
+  <img alt="No server" src="https://img.shields.io/badge/server-none-0d9488?labelColor=30363d&style=for-the-badge">
+  <img alt="On-device AI" src="https://img.shields.io/badge/AI-on%20device-7c3aed?labelColor=30363d&style=for-the-badge">
+  <img alt="Languages: en, hi, te, ta, kn" src="https://img.shields.io/badge/languages-en%20%7C%20hi%20%7C%20te%20%7C%20ta%20%7C%20kn-2563eb?labelColor=30363d&style=for-the-badge">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-eab308?labelColor=30363d&style=for-the-badge"></a>
 </p>
 
 <p align="center">
