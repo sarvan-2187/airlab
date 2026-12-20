@@ -102,3 +102,82 @@ async function cached(id: ModelId): Promise<boolean> {
     return false; // no Cache Storage (not HTTPS): nothing can be downloaded either
   }
 }
+
+// ---------------------------------------------------------------------------
+// The AI speed test screen: every model on the phone, timed one after another,
+// so the student sees the numbers behind the tier. It reuses the same prompt,
+// the same 8 tok/s bar and the same tier order as probe() above.
+
+export const SPEED_MIN_TOKENS_PER_SEC = MIN_TOKENS_PER_SEC;
+
+export type ModelSpeed = {
+  id: ModelId;
+  downloaded: boolean;
+  /** Set when the model loaded and answered. */
+  firstTokenMs?: number;
+  tokensPerSec?: number;
+  passes?: boolean;
+  /** Why the model could not be timed. */
+  error?: string;
+};
+
+export type SpeedCheck = { webgpu: boolean; memoryGb?: number; models: ModelSpeed[]; report: TierReport };
+
+const ORDER: readonly ModelId[] = ['full', 'lite', 'mini'];
+
+/** The tier the timed models give: the first that clears the bar, in the order Full, Lite, Mini. Pure, for tests. */
+export function pickTierFromSpeeds(webgpu: boolean, models: ModelSpeed[], memory: string): TierReport {
+  if (!webgpu) return { tier: 'basic', reason: 'WebGPU missing' };
+  if (!models.some((m) => m.downloaded)) return { tier: 'basic', reason: NO_MODEL_DOWNLOADED };
+  for (const id of ORDER) {
+    const m = models.find((x) => x.id === id);
+    if (m?.passes && m.tokensPerSec !== undefined) {
+      return { tier: id === 'full' ? 'full' : 'lite', reason: `speed test ${m.tokensPerSec} tok/s, ${memory}`, tokensPerSec: m.tokensPerSec };
+    }
+  }
+  const best = Math.max(0, ...models.map((m) => m.tokensPerSec ?? 0));
+  return { tier: 'basic', reason: `speed test ${best} tok/s, below ${MIN_TOKENS_PER_SEC}`, tokensPerSec: best };
+}
+
+/**
+ * Times every downloaded model, saves the tier it gives (so the app uses it
+ * from now on) and returns the numbers. Downloads nothing.
+ */
+export async function runSpeedCheck(onModel?: (id: ModelId) => void): Promise<SpeedCheck> {
+  const nav = globalThis.navigator as GpuNavigator | undefined;
+  const memoryGb = nav?.deviceMemory;
+  const memory = memoryGb ? `${memoryGb} GB` : 'memory unknown';
+  const adapter = nav?.gpu ? await nav.gpu.requestAdapter().catch(() => null) : null;
+  const webgpu = Boolean(adapter);
+  const models: ModelSpeed[] = [];
+  for (const id of ORDER) {
+    const downloaded = webgpu && (await cached(id));
+    if (!downloaded) {
+      models.push({ id, downloaded: false });
+      continue;
+    }
+    onModel?.(id);
+    let llm;
+    try {
+      llm = await loadLlm(modelUrl(id));
+    } catch (e) {
+      models.push({ id, downloaded, error: `failed to load: ${(e as Error).message}` });
+      continue;
+    }
+    try {
+      const r = await measureSpeed(llm, SPEED_PROMPT);
+      const tokensPerSec = Math.round(r.tokensPerSec * 10) / 10;
+      models.push({ id, downloaded, firstTokenMs: Math.round(r.firstTokenMs), tokensPerSec, passes: r.tokensPerSec >= MIN_TOKENS_PER_SEC });
+    } catch (e) {
+      models.push({ id, downloaded, error: (e as Error).message });
+    } finally {
+      llm.close();
+    }
+  }
+  const report = pickTierFromSpeeds(webgpu, models, memory);
+  if (report.reason !== NO_MODEL_DOWNLOADED) {
+    globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(report));
+    pending = Promise.resolve(report);
+  }
+  return { webgpu, memoryGb, models, report };
+}

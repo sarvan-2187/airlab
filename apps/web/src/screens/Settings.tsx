@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { labT, modelT, t } from '@airlab/content';
+import { labT, modelT, speedT, t } from '@airlab/content';
 import { describeDevice, detectTier, suggestModel } from '@airlab/ai';
 import type { DeviceInfo } from '@airlab/ai';
 import type { Lang, StringKey, TierReport } from '@airlab/contracts';
 import { resetTour } from '../components/Tour';
+import { SpeedTest } from './SpeedTest';
 import { THEME_PREFS, loadTheme, matchBrowserBars, saveTheme } from '../state/theme';
 import type { ThemePref } from '../state/theme';
 import { Band } from '../components/Band';
@@ -125,6 +126,9 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack, onWelc
     saveDetail(d);
     setDetail(d);
   };
+  const [speedOpen, setSpeedOpen] = useState(false);
+
+  if (speedOpen) return <SpeedTest lang={lang} onBack={() => setSpeedOpen(false)} onResult={setReport} />;
 
   return (
     <main className="screen" lang={lang}>
@@ -137,6 +141,10 @@ export function Settings({ lang, pref, onChange, onLang, onVideo, onBack, onWelc
       <h1 className="screen-title">{t('settings.title', lang)}</h1>
 
       <Choices lang={lang} onLang={onLang} pref={pref} onChange={onChange} report={report} />
+
+      <button type="button" className="btn btn-secondary btn-block" onClick={() => setSpeedOpen(true)}>
+        {speedT('speed.open')}
+      </button>
 
       <button type="button" className="btn btn-secondary btn-block" onClick={onWelcome}>
         {labT('welcome.replay')}

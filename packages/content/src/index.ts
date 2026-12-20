@@ -37,3 +37,5 @@ export type { ModelKey } from './models';
 export { MANUAL, manualCode } from './manual';
 export type { ManualEntry } from './manual';
 export { labCoachText, labCoachBanner, fillCoach } from './labCoach';
+export { speedT } from './speed';
+export type { SpeedKey } from './speed';
