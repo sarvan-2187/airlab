@@ -172,6 +172,24 @@ Each trial is still saved as a normal `SavedRun` in `runs`, so Runs and the grap
 
 ## 13. Milestones
 
+Implementation status, 20 December 2026. Checks below cover the local build.
+
+- [x] Phase 0. In offline Chromium the wide demo prompted a redo. Three careful readings led to the viva.
+- [x] Phase 1. The session log, observation table and viva worked offline. Upgrading a seeded version 2 database preserved both old stores. Skipping the coach restored the normal result.
+- [x] Phase 2. The picker, fallback tests and 50-window playground are implemented. The app uses rules until the phone gate passes.
+- [x] Phase 3. The three-length demo used 1.00 m, 0.60 m and 0.80 m. A test compares the result to the Graph tab’s fit function on the same readings.
+- [x] Phase 4. Spring replay tests and the offline demo reached the record. Spring follows its existing storage path, with scalar summaries saved in the coach session.
+
+Typecheck, 1,317 tests (1,288 before), lint and the production web build passed. Run `python analysis/lab_coach.py` to regenerate the parity fixture. Python and TypeScript agree on the actions for 20 saved synthetic results and 80 IRIS windows. This checks policy agreement, not tracker accuracy.
+
+Remaining checks and decisions
+
+- [ ] Run the whole session in airplane mode on the OPPO K13 Turbo Pro. Run the playground on a cached model. Keep the picker off until at least 95% of replies pass and median latency is below 3 s.
+- [ ] Replay the 26 real clips when available. Three saved synthetic detector results differ from their labels (`synth_L1.00m_10deg`, `synth_L1.00m_30deg_turned_n6`, `synth_L1.00m_8deg_turned_n6`). The coach follows the detector. No tracker thresholds were changed.
+- [ ] Obtain all three owners’ approval before moving local session types or the experiment hook into shared contracts.
+- [ ] Native review of Hindi, Telugu, Tamil and Kannada.
+
+
 | Phase | Delivers | Done when |
 | --- | --- | --- |
 | 0. Minimal slice | `labCoach.ts` policy + tests, rules-only picker, decision card after each pendulum trial, one length | A student can go from a 30° trial to the viva with the coach deciding each step, in Basic tier, offline |
