@@ -101,14 +101,10 @@ def flow(name):
         click("Try with demo readings")
     elif name == "Sonometer":
         click("Try the demo")
-        if model.count():
-            click("2D")
-            page.locator("svg [role=slider]").press("ArrowRight")
-            click("3D")
-            assert model.get_attribute("aria-valuenow") == "51"
-        else:
-            print("Sonometer flat view only. For 3D include PR #24.")
-            page.locator("svg [role=slider]").press("ArrowRight")
+        click("2D")
+        page.locator("svg [role=slider]").press("ArrowRight")
+        click("3D")
+        assert model.get_attribute("aria-valuenow") == "51"
         click("Fill in 6 readings")
         page.get_by_role("button", name="See the result", exact=True).click(timeout=17000)
     else:
@@ -133,7 +129,10 @@ with sync_playwright() as pw:
             window.pulses = []
             Object.defineProperty(navigator, 'vibrate', { value: v => { window.pulses.push(v); return true } })
         """)
-        page.goto("https://localhost:5173/?dev=1")
+        page.goto("https://localhost:5173/")
+        page.locator(".lab-tile.is-ready").first.wait_for()
+        for lab in labs:
+            assert page.locator(".lab-tile.is-ready").filter(has_text=lab).first.is_enabled(), lab
         page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,reject)=>setTimeout(()=>reject('No worker'),15000))])")
         # Professor images are cached when a lesson first opens.
         page.reload()
