@@ -62,7 +62,7 @@ The **Lab** home follows the NCERT physics lab kit manual: the ready experiments
 
 ## Features
 
-Eight experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law**, the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass) and **viscosity** (tested in demo mode, not yet with a real jar). The resonance tube is built and waits for its ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Nine experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law**, the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass), **viscosity** (tested in demo mode, not yet with a real jar) and the **resonance tube** (tested in demo mode, not yet with a real tube). Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
 ### Pendulum and spring
 
@@ -111,7 +111,7 @@ Eight experiments are live on the Lab home: the **pendulum**, the **spring**, th
 
 ### Resonance tube
 
-*Demo tested; not yet tried with real apparatus. Hidden on the Lab home until its ship gate. On a vivo V29e the phone heard its own 512 Hz tone well above the room, but no tube has been used yet.*
+*Demo tested; not yet tried with real apparatus. On a vivo V29e the phone heard its own 512 Hz tone well above the room, but no tube has been used yet.*
 
 <p align="center">
   <picture>
@@ -125,7 +125,7 @@ Eight experiments are live on the Lab home: the **pendulum**, the **spring**, th
 - **The student measures and types the lengths,** twice for each loud point: water falling, then water rising.
 - **Mistakes it names:** tone too faint, only one loud point, a loud point skipped, a length misread, a speed that does not match.
 - **The sound stays on the phone.** It is measured in memory and never saved or sent.
-- **Demo:** slide the water and cause three mistakes on purpose, or try a hot room. The made-up sound goes through the same detector as the microphone.
+- **Demo:** slide the water, in 2D or on a 3D model, and cause five mistakes on purpose, or try a hot room. The made-up sound goes through the same detector as the microphone.
 
 ### Tangent galvanometer
 
@@ -335,7 +335,7 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Costs nothing to serve.** Static files and a one-time model download. One more school adds no server cost.
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
-- **One engine, more practicals.** Track, model, check, teach. Eight experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
+- **One engine, more practicals.** Track, model, check, teach. Nine experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
 
 ## Try it
 

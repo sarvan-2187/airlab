@@ -10,7 +10,6 @@ import { analyseTube } from '@airlab/physics/experiments/resonance-tube';
 import type { TubeResult, TubeSetup } from '@airlab/physics/experiments/resonance-tube';
 import { VivaRunner } from '../../components/exp/VivaRunner';
 import { saveExpInterpretation, saveExpRun } from '../../state/expRuns';
-import { loadSettings, saveSettings } from '../../state/settings';
 import type { ExperimentAppProps } from '../types';
 import { Capture } from './Capture';
 import { DEMO_SETUP, NO_FAULTS, demoRun } from './demo';
@@ -50,10 +49,10 @@ function Viva({ mistake, ...rest }: VivaProps) {
   return <VivaRunner {...rest} questionsFor={questionsFor} />;
 }
 
-export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) {
+export function App({ lang: appLang, run: oldRun, onExit, onSettings }: ExperimentAppProps) {
   const [old] = useState(() => reopen(oldRun));
   const [screen, setScreen] = useState<Screen>(old ? 'result' : 'setup');
-  const [lang, setLang] = useState<Lang>(oldRun?.lang ?? appLang);
+  const lang = oldRun?.lang ?? appLang;
   const [demo, setDemo] = useState(old !== null && oldRun?.demo === true);
   const [start] = useState<Draft>(() => (old && !oldRun?.demo ? old.draft : null) ?? loadDraft() ?? { setup: FIRST_SETUP, readings: EMPTY });
   const [setup, setSetup] = useState(start.setup);
@@ -79,11 +78,6 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
   }, [old, setup, typed, savedReal]);
 
   const unchangedOld = old !== null && saved?.id === old.id && saved.key === old.key;
-
-  function pickLang(l: Lang) {
-    setLang(l);
-    saveSettings({ lengthM: 1, ...loadSettings(), lang: l });
-  }
 
   function see(r: Readings, s: TubeSetup) {
     const draft = { setup: text, readings: r };
@@ -111,7 +105,9 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
   }
 
   function act(a: Action) {
-    const next = readings(read, a);
+    let next = readings(read, a);
+    // The demo's student who never looks for the second loud point.
+    if (demo && faults.single && next.step === 2) next = readings(next, { type: 'finish' });
     setRead(next);
     if (next.step === 'done' && ready.ok) see(next, ready.setup);
   }
@@ -141,7 +137,7 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
 
   function fill(f: DemoFaults, s: TubeSetup) {
     const run = demoRun(f);
-    const r: Readings = { marks: [...run.first, ...run.second], step: 'done' };
+    const r: Readings = { marks: [0, 1, 2, 3].map((i) => (i < 2 ? run.first[i] : run.second[i - 2]) ?? null) as Readings['marks'], step: 'done' };
     setDemoRead(r);
     see(r, s);
   }
@@ -238,7 +234,6 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
     return (
       <Setup
         lang={lang}
-        onLang={pickLang}
         setup={setup}
         onSetup={(next) => {
           if (retone(typed, setup, next) !== typed) {
@@ -259,6 +254,7 @@ export function App({ lang: appLang, run: oldRun, onExit }: ExperimentAppProps) 
         onFork={() => setScreen('fork')}
         onDemo={toDemo}
         onBack={onExit}
+        onSettings={onSettings}
       />
     );
   }

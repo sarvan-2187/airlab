@@ -1,5 +1,4 @@
 /* The resonance tube's own pieces. Everything else comes from the shared styles. */
-.rt-title { margin: 0; padding: 0; color: #ffffff; }
 .rt .gcard .text, .rt .scard .text { margin: 0; }
 .rt-error { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--error); }
 .rt-error:not(:empty) { margin-top: 8px; }
@@ -13,15 +12,10 @@
 .rt-wave { fill: none; stroke: #ff7a1a; stroke-width: 2.5; stroke-linejoin: round; }
 
 /* Setup */
-.rt-need { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.35; table-layout: fixed; }
-.rt-need th, .rt-need td { padding: 10px 4px; text-align: left; vertical-align: top; border-top: 1px solid var(--track); }
-.rt-need thead th { padding-top: 0; border-top: 0; font-size: 13px; font-weight: 600; color: var(--muted-2); }
-.rt-need tbody th { font-weight: 600; }
-.rt-need td { color: var(--ink-soft); }
+.rt .scard > .row-label { flex: none; }
 .screen .rt-seg { color: var(--live-ink); background: var(--lseg); border-color: transparent; }
 .screen .rt-seg [aria-pressed='true'] { background: var(--lseg-on); color: var(--lseg-on-ink); }
 .screen .rt-seg button:focus-visible { outline-color: var(--accent-ink); }
-.screen .rt-langs button { font-size: 13px; }
 .rt-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rt-chips button { min-height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--lseg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .rt-chips button[aria-pressed='true'] { background: #2748a7; color: #ffffff; }
@@ -82,6 +76,16 @@ html:has(.rt-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
 .rt-toggles.lcard { padding: 4px 16px; }
 .rt-toggles label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--track); cursor: pointer; }
 .rt-toggles label:last-child { border-bottom: 0; }
+
+/* The tube in 3D */
+.rt-card > .seg { margin-bottom: 12px; }
+.rt-model canvas { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; border-radius: 16px; touch-action: none; cursor: grab; }
+.rt-model canvas:active { cursor: grabbing; }
+.rt-model canvas:focus-visible { outline: 3px solid var(--accent-ink); }
+.rt-orbit { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rt-orbit p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--live-muted); }
+.rt-orbit .btn-quiet { flex: none; width: auto; margin: 0; padding: 0 8px; }
+.rt-model .rt-note { margin: 4px 0 12px; }
 
 /* Tables */
 .rt-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }

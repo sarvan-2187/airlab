@@ -6,7 +6,7 @@ import { expectedLengths } from '@airlab/physics/experiments/resonance-tube';
 import type { TubeSetup } from '@airlab/physics/experiments/resonance-tube';
 import { Notice } from '../../components/Notice';
 import { toggleOn } from '../../state/toggles';
-import { DEMO_MIN_CM, demoFactor, demoNoise, demoTarget, demoTyped } from './demo';
+import { DEMO_MIN_CM, airOf, demoFactor, demoNoise, demoTarget, demoTyped } from './demo';
 import type { DemoFaults } from './demo';
 import { DemoFaultList, DemoRig } from './DemoRig';
 import type { Heard } from './hear';
@@ -227,7 +227,7 @@ export function Capture({ lang, setup, from, readings, onAction, demo, onDemo, o
         </ol>
       </section>
       {demo ? (
-        <DemoRig cm={waterCm} quarters={found && state === 'at' ? (step < 2 ? 1 : demo.faults.past ? 5 : 3) : undefined} onCm={setWaterCm}>
+        <DemoRig air={airOf(waterCm, demo.faults)} on={on} saved={step >= 2} quarters={found && state === 'at' ? (step < 2 ? 1 : demo.faults.past ? 5 : 3) : undefined} onCm={setWaterCm}>
           {meter}
         </DemoRig>
       ) : (
