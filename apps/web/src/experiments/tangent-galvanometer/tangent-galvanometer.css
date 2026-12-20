@@ -1,0 +1,86 @@
+/* The tangent galvanometer's own pieces. Everything else comes from the shared styles. */
+.tg-error { margin: 8px 0 0; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--error); }
+.tg :is(.gcard, .scard) .text { margin: 0; }
+.tg-pick { display: grid; gap: 8px; }
+.tg-pick select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--muted-2); border-radius: 14px; background: var(--option-bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.tg-pick select:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 1px; }
+
+/* Where the phone goes */
+.tg-place { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
+.tg-place text { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.tg-phone { fill: var(--ink); }
+.tg-stand { fill: none; stroke: var(--scene-rail); stroke-width: 5; stroke-linejoin: round; }
+.tg-see { fill: #ff7a1a; opacity: 0.18; }
+.tg-ring { fill: none; stroke: #c9793f; stroke-width: 5; }
+.tg-dial { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.tg-hand { stroke: #d8402c; stroke-width: 3; stroke-linecap: round; }
+.tg-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+
+/* Measuring: a page that scrolls, with its buttons held above the tab bar */
+.live.tg-live {
+  height: auto; min-height: 100dvh; overflow: visible; max-width: 34rem; margin: 0 auto;
+  grid-template-rows: none; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start;
+  padding-bottom: calc(var(--tabbar-h) + 96px);
+}
+.tg:has(.tg-live) { min-height: 100dvh; background: var(--live-ground) var(--live-bg); }
+.tg-live h1.topbar-title { margin: 0; }
+.tg-live .tg-actions {
+  position: fixed; z-index: 25; left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 2px); max-width: calc(34rem - 32px); margin: 0 auto;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none;
+}
+:root:has(.tg-actions) .tabbar::before { top: -96px; opacity: 1; background: linear-gradient(transparent, var(--paper) 34px); -webkit-mask: none; mask: none; }
+html:has(.tg-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
+.tg-card.lcard { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
+.tg-card p { margin: 0; }
+.tg-say { margin: 0; padding: 0 6px; min-height: 2.8em; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.tg-live .obs5 th { color: var(--live-muted); }
+.tg-table { overflow-x: auto; }
+.tg-table .obs5 { font-size: 14px; }
+.tg-table .obs5 :is(th, td) { padding-left: 3px; padding-right: 3px; white-space: nowrap; }
+
+.tg-table tbody :is(th, td) { border-bottom: 0; }
+.tg-orbit { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tg-orbit .btn { flex: none; padding: 0 8px; }
+.tg-canvas { display: block; width: 100%; height: auto; border-radius: 16px; }
+.tg-canvas.is-model { touch-action: none; cursor: grab; }
+.tg-canvas.is-model:active { cursor: grabbing; }
+.tg-canvas:focus-visible { outline: 3px solid var(--accent-ink); }
+.tg-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+.tg-figures b { display: block; font-size: 24px; line-height: 1.2; }
+.tg-figures small { font-size: 13px; font-weight: 600; color: var(--live-muted); }
+.tg-slider { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.tg-slider input { width: 100%; height: 48px; margin: 0; accent-color: #ff7a1a; cursor: pointer; touch-action: pan-y; }
+.tg-slider input:disabled { cursor: not-allowed; }
+.tg-toggles h2 { margin: 2px 0 0; font-size: 15px; font-weight: 700; }
+.tg-toggles.tg-card { gap: 0; }
+.tg-toggles label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--track); cursor: pointer; }
+.tg-live .btn-quiet { min-height: 48px; }
+
+/* Camera */
+.tg-cam { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 16px; background: #000000; }
+.tg-cam :is(video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tg-cam.is-tapping { cursor: crosshair; touch-action: none; outline: 3px solid #ff7a1a; outline-offset: -3px; }
+.tg-amps { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.tg-amps .input { width: 100%; min-height: 48px; }
+.tg-amps .btn { min-height: 48px; padding: 0 16px; }
+.tg-amps .tg-error { grid-column: 1 / -1; margin: 0; }
+.tg-state { display: grid; justify-items: start; gap: 14px; padding: 24px 10px 64px; }
+.tg-state .exp-head-icon { box-shadow: none; }
+.tg-state h2 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; }
+.tg-state p { margin: 0; font-size: 17px; line-height: 1.45; }
+
+/* Result */
+.tg-expected { margin: 0; padding: 0 6px; }
+.tg-other { padding-top: 12px; }
+.tg-other + .tg-other { margin-top: 12px; border-top: 1px solid var(--track); }
+.tg-other h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; font-weight: 700; }
+@media (max-width: 370px) {
+  .tg-table .obs5 { font-size: 12.5px; }
+  .tg-table .obs5 :is(th, td) { padding-left: 2px; padding-right: 2px; }
+}
+
+/* Record */
+.tg .sheet-paper ol:not(.working) { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+@media print {
+  .tg .sheet-paper li { break-inside: avoid; }
+}

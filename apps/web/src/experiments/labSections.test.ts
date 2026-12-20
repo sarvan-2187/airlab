@@ -27,8 +27,8 @@ describe('Lab home sections', () => {
   it('puts the ready experiments first, with their manual codes', () => {
     const [ready] = labSections(false);
     expect(ready?.tiles.every(t => t.kind === 'exp' && t.card.openable)).toBe(true);
-    expect(ready?.tiles.map(keyOf)).toEqual(['pendulum', 'spring', 'sonometer', 'vernier', 'screw-gauge', 'ohms-law']);
-    expect(ready?.tiles.map((t) => (t.kind === 'exp' ? t.code : null))).toEqual(['E6', 'E9', 'E13', 'E1', 'E2', 'E1']);
+    expect(ready?.tiles.map(keyOf)).toEqual(['pendulum', 'spring', 'sonometer', 'vernier', 'screw-gauge', 'ohms-law', 'tangent-galvanometer']);
+    expect(ready?.tiles.map((t) => (t.kind === 'exp' ? t.code : null))).toEqual(['E6', 'E9', 'E13', 'E1', 'E2', 'E1', undefined]);
   });
 
   it('keeps the rest in manual order, closed unless ready', () => {
@@ -42,7 +42,7 @@ describe('Lab home sections', () => {
   it('puts the experiments the manual does not have in their own section, last', () => {
     const sections = labSections(false);
     expect(sections.map((s) => s.key)).toEqual(['ready', 'c11', 'c12', 'extra']);
-    expect(sections[3]?.tiles.map(keyOf)).toEqual(['tangent-galvanometer', 'emi']);
+    expect(sections[3]?.tiles.map(keyOf)).toEqual(['emi']);
     expect(sections[2]?.tiles.map(keyOf)).not.toContain('emi');
   });
 });
