@@ -44,7 +44,7 @@ Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id
 | done | `pendulum` | built | ready |
 | done | `spring` | built | ready |
 | S-1 | `sonometer` | Santhosh | [x] live Dec 19; pluck sounds pass on the phone, not yet tried on a real wire |
-| S-2 | `ohms-law` | Santhosh | [ ] |
+| S-2 | `ohms-law` | Santhosh | [x] live Dec 19; typing test passed on the phone, not yet tried with a real circuit |
 | S-3 | `resonance-tube` | Santhosh | [ ] |
 | R-1 | `viscosity` | Rohith | [ ] |
 | R-2 | `tangent-galvanometer` | Rohith | [ ] |

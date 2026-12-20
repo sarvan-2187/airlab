@@ -99,3 +99,5 @@ Constantan and manganin are too close to tell apart from ρ. The result must nev
 ## The readings table
 
 Sarvan's `components/exp/ReadingsTable.tsx` has units, ranges and an add button, but no "Next" key between cells, no removal of a chosen row and no undo. Those would be changes to a shared block, so S-2 builds its own table on the same `parseReading` and `completeRows`.
+
+**Typing on a phone, Dec 19:** six pairs typed one-handed on the vivo V29e, on the live site with `?dev=1`. Santhosh reports it passed (limit: 40 s). The exact time was not noted.
