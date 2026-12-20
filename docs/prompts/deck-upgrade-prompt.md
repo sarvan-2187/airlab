@@ -1,0 +1,63 @@
+# Prompt: upgrade the pitch deck (PPTX)
+
+For Codex, run on the laptop that has the current PowerPoint file. The repo holds the text (`docs/deck.md`) and the pictures (`docs/media/`), not the PPTX itself.
+
+Before you start, put the PPTX path in your message, for example `C:\Users\you\Documents\AirLab-deck.pptx`. Paste this to Codex:
+
+```text
+Read docs/prompts/deck-upgrade-prompt.md in this repo and do exactly what it says. My current deck is at: <PATH TO THE PPTX>
+```
+
+---
+
+```text
+You are upgrading the pitch deck of AirLab for the iQOO Builders Cup 2026 Round 2 portal (due Dec 20, 23:59 IST). The deck file already exists and its design must stay. You edit the file, you do not rebuild it from scratch.
+
+SET UP
+git checkout main && git pull origin main
+Work on a COPY of the deck: copy it to airlab-deck-v2.pptx in a folder outside the repo (for example next to the original). Never edit the original, never commit the PPTX, and never commit a PDF or images you export. Do not push anything: this job produces files, not commits.
+
+READ FIRST
+1. docs/deck.md: the slide-by-slide text and speaker notes for the 13 slides, updated Dec 19. It also says what Round 1 claimed that is no longer true. Do not repeat the old claims.
+2. README.md: the source of truth for what AirLab does today, with the numbers. 
+3. CONTEXT.md sections 2, 4, 5 and 14: the problem, the learning loop, scope, metrics.
+4. docs/research/ncert-kit-manual.md and docs/demo-video-v2.md: the lab-manual story and the demo.
+5. docs/media/*.png and *.gif: the screenshots and animations. docs/brand/: the logo files.
+
+STEP 1: LOOK BEFORE YOU TOUCH
+Open the original deck and list, for each slide: the layout, the title, the text boxes, the images. Export it to PDF and images (LibreOffice: soffice --headless --convert-to pdf, then pdftoppm -r 80 -png) and LOOK at every slide. Report the slide count and anything already broken (overflow, cut-off text, blurry images, low contrast). Keep the same 13-slide structure and the same template, fonts, colours and slide size.
+
+STEP 2: UPDATE THE CONTENT
+Bring every slide up to date from docs/deck.md and README.md. What has changed since the old deck:
+- Six experiments are ready, not one: pendulum, spring, vernier calipers, screw gauge, Ohm's law and sonometer. The Lab home follows the NCERT physics lab kit manual and shows the rest as Coming soon. Say "Coming soon" for what is not built. Do not list anything as built that is not.
+- Every ready experiment has a 2D and a 3D view, a "Learn with the professor" lesson, a step-by-step working and a "Play the working" reel, a viva in five languages (English, Hindi, Telugu, Tamil, Kannada) and a practical record.
+- Ask AirLab: a chat that answers from the lab rules and the student's own run, in five languages, with voice questions. The speech is turned into text on the phone.
+- On-device AI in three sizes (Full, Lite, Basic) and a Mini model for phones with 2 to 5 GB of RAM. The phone picks its own.
+- Works offline, no server, no account, no analytics. Camera frames and voice never leave the phone.
+- Use only these figures, and only as written in the README table "Does it work?": real lab footage (IRIS, 80 runs): bob lost in under 0.1% of frames; the drift in g falls from 4.4% to 1.1% with the angle correction; synthetic clips: right main mistake on 17 of 20; spring within 0.04% on synthetic runs. For the number of automated tests, run npm test at the repo root and use the total it prints. Do not invent a number, a user count, a pilot, a school, a quote or a market size. Where the old deck had one, delete it or mark it "[to confirm]" and list it in your report.
+- Keep honest labels. If the README says "not yet tried on a phone" or "demo tested, not tried with real apparatus", the slide says the same in plain words.
+
+STEP 3: THE LOOK
+- Use real screenshots from docs/media (the light and dark pairs, the GIFs only if the deck is shown on screen: static PNG for export). No stock photos, no AI-generated art, no clip-art.
+- One idea per slide. A title that says the point ("Her g came out low. Nobody told her why."), not a label. At most 4 bullets, at most 12 words each. Big readable numbers.
+- Body text at least 18 pt, a title at least 28 pt, contrast of at least 4.5:1, nothing closer than 0.4 inch to the slide edge. Images sharp at full size, never stretched. The same logo and footer on every slide.
+- Plain words a Class 11 student would understand, short sentences, no em dashes, no hype words ("revolutionary", "game-changing", "seamless", "cutting-edge"). Numbers carry units.
+- Speaker notes on every slide, taken from docs/deck.md, updated to match.
+- The story arc: the problem (one teacher, thirty students, wrong g, nobody says why) -> the idea (AI sees, physics judges, AI teaches) -> the demo -> proof -> what is next.
+
+STEP 4: CHECK, AND FIX WHAT YOU FIND
+Render the new deck to PDF and to PNGs. Open every slide image and check: nothing overflows or is cut off; no text on a busy part of an image; every image is sharp; fonts did not fall back to a different font; slide numbers and the order are right; every number matches the README. Fix and render again. Do this at least twice. Do not tell me it looks fine without having looked at each slide image.
+
+Also export a PDF (airlab-deck-v2.pdf) in the same folder: the portal link may need it.
+
+REPORT
+- The paths of airlab-deck-v2.pptx and airlab-deck-v2.pdf, the slide count and the file size (aim for under 25 MB).
+- A table: each slide, what changed, in one line.
+- Every claim you removed or marked "[to confirm]", and why.
+- What you could not check (for example a font that is not installed here).
+- Anything you want me to decide.
+```
+
+## After Codex finishes
+
+Open the PDF yourself and read every slide once, out loud. Then upload the PPTX or PDF to Google Drive or Slides and set sharing to "Anyone with the link can view".
