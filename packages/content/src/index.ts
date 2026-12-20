@@ -36,3 +36,4 @@ export { modelT } from './models';
 export type { ModelKey } from './models';
 export { MANUAL, manualCode } from './manual';
 export type { ManualEntry } from './manual';
+export { labCoachText } from './labCoach';
