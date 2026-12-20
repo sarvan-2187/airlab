@@ -82,3 +82,16 @@ describe('analyseSpring', () => {
     expect(ids).toEqual(['bob_lost', 'too_few', 'too_fast', 'sideways']);
   });
 });
+
+it('coaches a swaying spring, then logs three clean k readings', async () => {
+  const { judgeTrial, springCoachTrial, coachStats } = await import('../src');
+  let session: import('../src').CoachSession = { mode: 'spring', trials: [], readings: [] };
+  const actions = [35,0,0,0].map(swayPx => {
+    const r = analyseSpring(springSamples({ periodS: 0.8, swayPx }), { pivot: PIVOT, massKg: 0.2, springMassKg: 0 });
+    const next = judgeTrial(session, springCoachTrial(r));
+    session = next.session;
+    return next.steps[next.steps.length - 1]!.default;
+  });
+  expect(actions).toEqual(['ask_redo','ask_reading','ask_reading','start_viva']);
+  expect(coachStats(session).mean).toBeCloseTo(12.34, 1);
+});

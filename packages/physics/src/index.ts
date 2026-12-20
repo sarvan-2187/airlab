@@ -10,3 +10,4 @@ export { agm, agmSquared } from './correction';
 export { LOCAL_G, idealPeriodS, periodAtAngleS, smallAngleG, smallAngleBiasPercent, lagBehindIdealS } from './twin';
 export { HELD_MIN_DEG, pushMarginDeg, releaseCheck } from './push';
 export type { ReleaseCheck } from './push';
+export * from './labCoach';
