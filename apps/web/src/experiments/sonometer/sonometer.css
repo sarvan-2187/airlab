@@ -84,3 +84,15 @@ html:has(.sono-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); 
   .sono .sheet-paper li { break-inside: avoid; }
   .sono-graph svg { max-width: 120mm; }
 }
+
+.sono-view { position:relative; border-radius:18px; overflow:hidden; background:radial-gradient(ellipse at 46% 40%,#e3b4741a,transparent 77%) }
+.sono-view canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; border-radius:18px }
+.sono-view canvas:focus-visible { outline:3px solid var(--accent-ink); outline-offset:-4px }
+.sono-view canvas:active { cursor:grabbing }
+.sono-knob { position:absolute; transform:translate(-50%,-50%); pointer-events:none; display:grid; place-items:center;
+  font-size:23px; font-weight:800; line-height:1; color:#472007; border:2px solid #ff7a1a; background:#fff7ee; border-radius:50%;
+  width:36px; height:36px; box-shadow:0 3px 6px #26110230 }
+.sono-knob.moving { background:#ffbe71 }
+.sono-controls { display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center }
+.sono-controls label { display:flex; align-items:center; gap:8px; min-height:48px; font-weight:600 }
+.sono-controls .btn { width:auto; min-height:48px }
