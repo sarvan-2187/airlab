@@ -1,7 +1,7 @@
 import type {Lang} from '@airlab/contracts';
 import {viscosityAgent,viscosityT as t,type ViscosityKey} from '@airlab/content/experiments/viscosity';
 import type {Measurement} from '@airlab/physics/experiments/viscosity';
-import {eta,report} from './report';
+import {eta,report,sci} from './report';
 
 export function lesson(r:Measurement,lang:Lang){
   const say=(key:ViscosityKey)=>t(key,lang);
@@ -22,7 +22,7 @@ export function lesson(r:Measurement,lang:Lang){
     {label:say('dropTitle'),line:'d = '+r.setup.diameterM+' m'},
     {label:say('speed'),line:'v = '+eta(row?.speed??0)+' m/s'},
     {label:say('balance'),line:'W = B + 6πηrv'},
-    {label:say('squareLabel'),line:'r² = '+r.squared.toPrecision(3)+' m²'},
+    {label:say('squareLabel'),line:'r² = '+sci(r.squared)+' m²'},
     {label:say('formula'),line:b.working[3]?.line??'–'},
     {label:say('mean'),line:b.result},
   ];
