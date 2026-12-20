@@ -13,7 +13,7 @@ import {entry} from './report';
 import {saveExpRun,saveExpInterpretation} from '../../state/expRuns';
 import type {ExpRun} from '@airlab/contracts';
 import type {ExperimentAppProps} from '../types';
-import {Demo} from './Demo';
+import {Demo} from './DemoPanel';
 import {connection} from './errors';
 import {Capture} from './Capture';
 import {Setup} from './Setup';
