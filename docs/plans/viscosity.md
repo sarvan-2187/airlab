@@ -1,6 +1,29 @@
 # Viscosity (E11) plan
 
-Spec: `docs/design/viscosity/spec.md`. Branch `exp/viscosity`, `ready: false`.
+Spec: `docs/design/viscosity/spec.md`. Branch `exp/viscosity`, now `ready: true`.
+
+## Finish checklist, 20 December 2026
+
+Branch `exp/viscosity-final`. Items are those of `docs/prompts/exp-finish-checklist.md`.
+
+| # | Item | State | Where |
+| --- | --- | --- | --- |
+| 1 | 2D and 3D views | Done | `Bench.tsx`, `jar3d.ts`, `jar3d.test.ts` |
+| 2 | Learn with the professor | Done | `viscosity` in `packages/content/src/experiments/guide/index.ts` |
+| 3 | Step-by-step working | Done | `report.ts`, `report.test.ts` (does the job of `working.ts`) |
+| 4 | Play the working | Done, 6 steps | `lesson.ts`, `lesson.test.ts` |
+| 5 | Demo mode | Done | `DemoPanel.tsx`, `demo.ts`: drawn frames through the real tracker |
+| 6 | Mistake rules | Done, 6 rules | `packages/physics/src/experiments/viscosity/drops.ts`. Five have a switch; the Drops slider sets off `too_few_beads` |
+| 7 | Viva | Done, 17 questions, 5 languages | `packages/content/src/experiments/viscosity/index.ts` |
+| 8 | Record and saved runs | Done | `App.tsx`, `report.ts` |
+| 9 | Agent hooks | Done | `viscosityAgent` in content |
+| 10 | Offline, loaded on demand | Done, 24.9 KB gzipped | `def.ts`, `index.ts` |
+
+Not done: real drops filmed on a phone, thresholds tuned on them (`// tune`), and native checks of hi, te, ta and kn. Made live on 20 December at Santhosh's request, before a real test.
+
+Demo tested; not yet tried with real apparatus.
+
+Checked in Chrome: demo, all five switches, both views, light and dark, 320 px wide, five languages, camera refused, and offline from the production build. No console errors online. Offline, the shared professor picture `pose-1.webp` did not load; the demo still ran.
 
 Gate B: approved by Sarvan, 19 December 2026
 Each task: write the test, see it fail, make it pass, run `npm run typecheck`, `npm test`, `npm run lint`.
@@ -27,7 +50,7 @@ Each task: write the test, see it fail, make it pass, run `npm run typecheck`, `
 
 ## Verification and limits
 
-The viscosity suite has 50 tests (19 physics, 6 content and 25 web). The Playwright check in docs/design/viscosity/smoke.py exercises light and dark demo, six poses, viva, record, camera fallback and three synthetic MediaStream drops. Run with the HTTPS dev server and CHROMIUM_PATH pointing to Chromium.
+The viscosity suite had 50 tests before the 2D and 3D views, which add 7 more. The whole repo has 1,296 with main merged in. The Playwright check in docs/design/viscosity/smoke.py exercises light and dark demo, six poses, viva, record, camera fallback and three synthetic MediaStream drops. Run with the HTTPS dev server and CHROMIUM_PATH pointing to Chromium.
 
 Task 5 and task 12 stay open. No real liquid or OPPO data yet. The slow stream warning and camera timing must be checked on the device. Sensor thresholds are untuned. The castor oil comparison is approximate and limited to 20 to 27 °C. Honey, other liquids and glycerine below 95% have no reference. The demo uses a painted steel ball for the 6 mm fast-fall example.
 

@@ -66,6 +66,8 @@ describe('Fill in all 4', () => {
     expect(ids({ past: true })).toEqual(['wrong_harmonic']);
     expect(ids({ misread: true })).toEqual(['end_correction_odd']);
     expect(ids({ quiet: true })).toEqual(['tone_not_heard']);
+    expect(ids({ single: true })).toEqual(['one_resonance']);
+    expect(ids({ tone: true })).toEqual(['v_off']);
   });
 
   it('a hot room makes sound faster, and that is not a mistake', () => {

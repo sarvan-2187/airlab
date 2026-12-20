@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import { labT, t } from '@airlab/content';
-import { tubeT as T } from '@airlab/content/experiments/resonance-tube';
+import { tubeAgent, tubeT as T } from '@airlab/content/experiments/resonance-tube';
 import type { Lang } from '@airlab/contracts';
 import { expectedLengths } from '@airlab/physics/experiments/resonance-tube';
 import type { TubeSetup } from '@airlab/physics/experiments/resonance-tube';
-import { Band } from '../../components/Band';
-import { ExpIcon } from '../../components/exp/ExpIcon';
-import { Icon } from '../../components/Icon';
+import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
 import { Notice } from '../../components/Notice';
-import { LANGS } from '../../state/settings';
 import { Stepper } from './Stepper';
 import { Dim, Phone, Tube } from './Drawing';
 import { FORKS, nudge, readField, readSetup } from './tube';
@@ -16,7 +12,6 @@ import type { SetupField, SetupText } from './tube';
 
 type Props = {
   lang: Lang;
-  onLang(lang: Lang): void;
   setup: SetupText;
   onSetup(s: SetupText): void;
   /** Lengths already read, which Start goes on with. */
@@ -26,9 +21,9 @@ type Props = {
   onFork(): void;
   onDemo(): void;
   onBack(): void;
+  onSettings(): void;
 };
 
-const NEEDS = [1, 2, 3, 4, 5] as const;
 const FIELDS = { hz: 'rt-hz', tempC: 'rt-temp', diameterCm: 'rt-width' } as const;
 const ERRORS = { hz: 'tone.bad', tempC: 'room.tempBad', diameterCm: 'room.widthBad' } as const;
 
@@ -37,7 +32,7 @@ const one = (m: number) => (m * 100).toFixed(1);
 /** How long the tube must be: the second loud point, with a little to spare. */
 const tubeNeeded = (l2: number) => Math.ceil(l2 * 100 + 2);
 
-export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart, onFork, onDemo, onBack }: Props) {
+export function Setup({ lang, setup: s, onSetup, kept, onClear, onStart, onFork, onDemo, onBack, onSettings }: Props) {
   // Errors on empty boxes wait until the student tries to start, then follow the typing.
   const [tried, setTried] = useState(false);
   const read = readSetup(s);
@@ -56,45 +51,7 @@ export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart,
   );
 
   return (
-    <main className="screen" lang="en">
-      <Band heightPx={300} />
-      <header className="topbar">
-        <button type="button" className="round" onClick={onBack} aria-label={labT('lab.back')}>
-          <Icon name="back" className="" />
-        </button>
-      </header>
-      <div className="exp-head">
-        <span className="exp-head-icon">
-          <ExpIcon id="resonance-tube" />
-        </span>
-        <div>
-          <h1 className="lab-title rt-title">{T('title')}</h1>
-          <p className="lab-sub">{T('line')}</p>
-        </div>
-      </div>
-
-      <section className="gcard" aria-labelledby="rt-need">
-        <h2 id="rt-need" className="card-title">
-          {T('need.title')}
-        </h2>
-        <table className="rt-need">
-          <thead>
-            <tr>
-              <th scope="col">{T('need.lab')}</th>
-              <th scope="col">{T('need.home')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {NEEDS.map((i) => (
-              <tr key={i}>
-                <th scope="row">{T(`need.${i}`)}</th>
-                <td>{T(`need.${i}home`)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
+    <ExperimentSetup id="resonance-tube" lang={lang} aim={T('line')} kit={tubeAgent.apparatus('en')} onBack={onBack} onSettings={onSettings} onDemo={onDemo} onStart={start}>
       <section className="scard" aria-labelledby="rt-place">
         <h2 id="rt-place" className="card-title">
           {T('place.title')}
@@ -192,28 +149,6 @@ export function Setup({ lang, onLang, setup: s, onSetup, kept, onClear, onStart,
           </>
         )}
       </section>
-
-      <section className="scard" aria-labelledby="rt-lang">
-        <h2 id="rt-lang" className="card-title">
-          {T('langTitle')}
-        </h2>
-        <div className="seg rt-seg rt-langs" role="group" aria-labelledby="rt-lang">
-          {LANGS.map((l) => (
-            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => onLang(l)}>
-              {t(`lang.${l}`, l)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <div className="dock">
-        <button type="button" className="btn btn-secondary" onClick={onDemo}>
-          {T('demo')}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={start}>
-          {T('start')}
-        </button>
-      </div>
-    </main>
+    </ExperimentSetup>
   );
 }
