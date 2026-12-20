@@ -1,5 +1,30 @@
 # Resonance Tube Implementation Plan
 
+## Finish checklist, 20 December 2026
+
+Branch `exp/resonance-tube-final`. Items are those of `docs/prompts/exp-finish-checklist.md`.
+
+| # | Item | State | Where |
+| --- | --- | --- | --- |
+| 1 | 2D and 3D views | Done | `DemoRig.tsx`, `Rig3d.tsx`, `tube3d.ts`, `tube3d.test.ts`, `airOf` in `demo.ts` |
+| 2 | Learn with the professor | Done | `resonance-tube` in `packages/content/src/experiments/guide/index.ts` |
+| 3 | Step-by-step working | Done | `working.ts`, `working.test.ts` |
+| 4 | Play the working | Done, 5 steps | `reel` in `working.ts` |
+| 5 | Demo mode | Done | `demo.ts`, `DemoRig.tsx`: made-up sound through the real detector |
+| 6 | Mistake rules | Done, 5 rules, a switch for each | `packages/physics/src/experiments/resonance-tube/index.ts` |
+| 7 | Viva | Done, 13 questions, 5 languages | `packages/content/src/experiments/resonance-tube/` |
+| 8 | Record and saved runs | Done | `Record.tsx`, `runs.ts` |
+| 9 | Agent hooks | Done | `agent.ts` in content |
+| 10 | Offline, loaded on demand | Works, but 39.8 KB gzipped, over the 30 KB aim | `def.ts`, `index.ts` |
+
+**Live microphone path: Coming soon.** On a vivo V29e the phone hears its own tone well above the room, but the loudest point has not been looked for in a real tube. The lengths are always read and typed by the student, and the demo works without a microphone.
+
+Not done: a real tube, limits tuned on it (`// tune`), and native checks of hi, te, ta and kn. `ready` stays `false`.
+
+Demo tested; not yet tried with real apparatus.
+
+Checked in Chrome: demo by hand and filled in, every switch, both views, light and dark, 320 px wide, five languages, microphone refused, and offline from the production build. No console errors online. Offline, the shared professor picture `pose-1.webp` did not load; the demo still ran.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (or superpowers:subagent-driven-development) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A student finds two loud points in a water tube with the phone's tone and loudness meter, types the lengths, and gets the speed of sound and any mistake.

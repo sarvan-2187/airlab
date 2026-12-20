@@ -125,7 +125,7 @@ Seven experiments are live on the Lab home: the **pendulum**, the **spring**, th
 - **The student measures and types the lengths,** twice for each loud point: water falling, then water rising.
 - **Mistakes it names:** tone too faint, only one loud point, a loud point skipped, a length misread, a speed that does not match.
 - **The sound stays on the phone.** It is measured in memory and never saved or sent.
-- **Demo:** slide the water and cause three mistakes on purpose, or try a hot room. The made-up sound goes through the same detector as the microphone.
+- **Demo:** slide the water, in 2D or on a 3D model, and cause five mistakes on purpose, or try a hot room. The made-up sound goes through the same detector as the microphone.
 
 ### Tangent galvanometer
 
