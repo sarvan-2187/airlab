@@ -4,9 +4,9 @@ import {liquids,materials,preflight,type Setup as Settings} from '@airlab/physic
 import type {Lang} from '@airlab/contracts';
 import {ExperimentSetup} from '../../components/exp/ExperimentSetup';
 
-type Props={offline:boolean;lang:Lang;value:Settings;change:(s:Settings)=>void;demo:()=>void;back:()=>void;start:()=>void};
+type Props={offline:boolean;lang:Lang;value:Settings;change:(s:Settings)=>void;demo:()=>void;back:()=>void;start:()=>void;settings:()=>void};
 
-export function Setup({offline,lang,value:s,change,demo,back,start}:Props){
+export function Setup({offline,lang,value:s,change,demo,back,start,settings}:Props){
   const [material,choose]=useState<keyof typeof materials|'custom'>(s.ballDensity===materials.glass?'glass':s.ballDensity===materials.steel?'steel':'custom');
   const p=preflight(s);
   // The button stays live: with a number out of range it takes the student to the message.
@@ -22,7 +22,7 @@ export function Setup({offline,lang,value:s,change,demo,back,start}:Props){
     </label>;
   }
   return <ExperimentSetup id="viscosity" lang={lang} aim={t('aim')} kit={viscosityAgent.apparatus('en')}
-    onBack={back} onDemo={demo} onStart={begin}>
+    onBack={back} onSettings={settings} onDemo={demo} onStart={begin}>
     {offline && <p role="status" className="text">{t('offline')}</p>}
     <section className="scard">
       <label className="field">{t('material')}
