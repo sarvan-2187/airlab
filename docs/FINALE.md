@@ -25,3 +25,4 @@ Order if shortlisted: pushed release, spring oscillation, period against release
 - Ask AirLab with the on-device model (Prompt 1 in full): a JSON planner for questions the rules cannot place, retrieval over theory and viva reasons, a number check on every model answer, and chat history in IndexedDB. Dec 19 shipped the rules-only chat, which answers the same on every phone; the model adds wording, not facts
 - Lab agent (Prompt 2): practical planner, run coach card, adaptive viva tutor, record helper. Builds on Ask AirLab's tools
 - Ohm's law, reading the ammeter and voltmeter with the camera: the needle reader would remove the typing. Typing is quick and always works, and two meters with glare need real lab footage to test first
+- Lab Coach: an agent that runs the pendulum practical in a loop; plan in docs/plans/lab-coach.md
