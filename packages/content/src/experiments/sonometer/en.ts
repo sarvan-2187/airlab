@@ -91,7 +91,6 @@ export const ui = {
   'wire.range': 'Type a number from 0.1 to 10.',
   kept: 'Readings kept: {n}. If you changed the weight or the wire, clear them first.',
   'kept.clear': 'Clear the readings',
-  langTitle: 'Language for voice, viva and record',
   demo: 'Try the demo',
   start: 'Start readings',
 
@@ -158,6 +157,9 @@ export const ui = {
 
   'demo.title': 'Drag the bridge, then pluck',
   'demo.tag': 'Demo',
+  'demo.orbit': 'Drag the round handle to set the length. Tap the orange wire to pluck. Drag the background to turn the model.',
+  'demo.reset': 'Reset view',
+  'demo.buzz': 'Vibration',
   'demo.bridge': 'Right bridge, length in centimetres',
   'demo.alt': 'A wire over two bridges on a hollow box, with a weight M on the end',
   'demo.touched': 'Finger left on the middle',

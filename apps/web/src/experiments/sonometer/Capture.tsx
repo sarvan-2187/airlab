@@ -1,3 +1,5 @@
+import { ViewSwitch } from '../../components/exp/ViewSwitch';
+import { Rig as FlatRig } from './Rig';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { speak, stopSpeaking } from '@airlab/ai';
 import { labT } from '@airlab/content';
@@ -14,7 +16,8 @@ import { Level } from './Level';
 import { OVER_ROOM_DB } from './pluck';
 import { Problem } from './Problem';
 import { Readings } from './Readings';
-import { Rig } from './Rig';
+import { Model } from './Model';
+import { buzz } from './model3d';
 import { CLEAR_PLUCKS, MAX_CM, MIN_CM, parseLength, session } from './session';
 import type { Action, Session } from './session';
 import { Spectrum } from './Spectrum';
@@ -32,6 +35,9 @@ type Props = {
   onDemo(): void;
 };
 
+// The 3D model ships separately. Keep the original flat demo usable in
+// builds without that module, without offering a duplicate view.
+const hasModel = Object.keys(import.meta.glob('./Model.tsx')).length > 0;
 const FAULTS = ['touched', 'misread', 'slipping', 'noisy'] as const;
 const NO_FAULTS: DemoFaults = { touched: false, misread: false, slipping: false, noisy: false };
 /** If the detector says nothing about a demo pluck by now, it heard nothing clear. */
@@ -58,6 +64,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
   const [plucking, setPlucking] = useState<{ cm: number } | null>(null);
   const [filling, setFilling] = useState(false);
   const fillTurn = useRef(0);
+  const [flat, setFlat] = useState(false);
   const offline = useOffline();
 
   const ear = useListen(
@@ -117,10 +124,14 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
     stopEar();
     send({ type: 'stop' });
   }
+  const [strike, setStrike] = useState(0);
+  const [feedback, setFeedback] = useState(() => toggleOn('tickBuzz'));
   function pluck() {
     if (cm === null) return;
     stopSpeaking();
     const p = demoPluck(cm, s.redo ?? s.readings.length, faults, s.tries);
+    setStrike(n => n + 1);
+    if (feedback) buzz([13, 24, 7]);
     setPlucking({ cm: p.typedCm });
     void play((rate) => demoSound(p, rate));
   }
@@ -132,6 +143,7 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
     const readings: SonometerReading[] = [];
     for (const step of demoSteps(faults, source?.sampleRate ?? 48000)) {
       if (turn !== fillTurn.current) return;
+      setStrike(n => n + 1);
       source?.play?.(step.sound);
       readings.push(step.reading);
       onSession({ ...session(s, { type: 'load', readings: [...readings] }), last: { kind: 'saved', index: readings.length - 1 } });
@@ -198,9 +210,15 @@ export function Capture({ lang, demo, session: s, onSession, onSee, onBack, onDe
 
       {offline && !demo && <Notice kind="info">{T('offline')}</Notice>}
 
-      {demo ? (
+      {demo && hasModel && <ViewSwitch flat={flat} onChange={setFlat} />}
+      {demo && flat ? (
         <section className="lcard sono-card sono-demo">
-          <Rig cm={cm ?? 50} loops={faults.touched ? 2 : 1} onCm={(v) => !busy && v !== cm && send({ type: 'length', cm: String(v) })} />
+          <FlatRig cm={cm ?? 50} loops={faults.touched ? 2 : 1}
+            onCm={value => !busy && value !== cm && send({type:'length',cm:String(value)})} />
+        </section>
+      ) : demo ? (
+        <section className="lcard sono-card sono-demo">
+          <Model cm={cm ?? 50} strike={strike} disabled={busy} pluck={pluck} feedback={feedback} setFeedback={setFeedback} loops={faults.touched ? 2 : 1} onCm={(v) => !busy && v !== cm && send({ type: 'length', cm: String(v) })} />
         </section>
       ) : (
         <section className="lcard sono-card">

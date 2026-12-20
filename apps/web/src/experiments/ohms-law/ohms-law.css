@@ -16,7 +16,6 @@
 .screen .ohm-seg { color: var(--live-ink); background: var(--lseg); border-color: transparent; }
 .screen .ohm-seg [aria-pressed='true'] { background: var(--lseg-on); color: var(--lseg-on-ink); }
 .screen .ohm-seg button:focus-visible { outline-color: var(--accent-ink); }
-.screen .ohm-langs button { font-size: 13px; }
 .ohm-units { grid-auto-columns: 60px; }
 .ohm-pick { display: grid; gap: 8px; }
 .ohm-pick select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--muted-2); border-radius: 14px; background: var(--option-bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
@@ -122,3 +121,7 @@ html:has(.ohm-actions) { scroll-padding-bottom: calc(var(--tabbar-h) + 100px); }
   .ohm .sheet-paper li { break-inside: avoid; }
   .ohm .sheet-paper svg { max-width: 120mm; }
 }
+.ohm-model canvas { width:100%; display:block; touch-action:none; cursor:grab; border-radius:16px }
+.ohm-model canvas:focus-visible { outline:3px solid var(--accent-ink) }
+.ohm-model canvas:active { cursor:grabbing }
+.ohm-model .btn { min-height:48px; width:100% }

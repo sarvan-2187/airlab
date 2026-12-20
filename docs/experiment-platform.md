@@ -109,7 +109,20 @@ const COLUMNS: ReadingColumn[] = [{ key: 'v', label: 'V', unit: 'V', min: 0, max
 - **`cameraFrames.ts`**: `startFrames(video, stream, onFrame)` draws each new video frame to 320×240 and calls you with `{ t, image }`. `t` is the frame's own media time from `requestVideoFrameCallback`, never `Date.now()`. It keeps the screen on and returns `stop()`. Get the stream from `openBackCamera()` in `camera/openBackCamera.ts`, or a demo canvas stream.
 - **`tapPoints.ts`**: `tapToFrame()` turns a tap on the preview into frame pixels for `object-fit: contain` or `cover`, and returns `null` for a tap on a letterbox bar. `frameToScreen()` is the inverse, for drawing markers.
 
-The needle reader (tangent galvanometer, EMI) is Rohith's, in R-2, and goes in `apps/web/src/tracking/`.
+- **`tracking/needle.ts`**: the needle reader, for a compass seen from above or a meter needle seen from the front. Pure, under 10 ms a frame.
+
+  ```ts
+  const reader = createNeedleReader(FRAME_W, FRAME_H);
+  reader.pick(frame, pivot, tip);            // the two taps; false if the tip has no colour to follow
+  const tip = reader.read(frame);            // a point on the needle, or null
+  const deg = angleFrom(pivot, tip, zeroDeg); // clockwise positive, -180 to 180. zeroDeg = angleFrom(pivot, zeroTip, 0)
+  settled(samples);                          // { deg, spread } once it has stayed within 0.5° for 1 s, else null
+  peak(samples, fromS, toS);                 // the largest swing either way, with its sign and time
+  fitPivot(tips, pivot);                     // the true pivot, from tips seen over at least 50° of turning
+  ```
+
+  Keep the tip points, not only the angles: a thumb misses the pivot by a few pixels, which is a few degrees on a compass. After the needle has swung both ways, `fitPivot` finds the pivot and every reading can be worked out again. On synthetic frames with taps 2 px out, readings were within 1.2° (median 0.2° to 0.6°) after the fit and up to 8° without it. In dim light it can be 3° out, so check the light first.
+  `startNeedleFrames(video, stream, zoom, onFrame)` gives square frames from the middle of the camera picture. Do not use `startFrames` for angles: it squeezes an upright phone's picture and bends them. Not yet tried on a real compass.
 
 ## Copy and languages
 

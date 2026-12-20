@@ -1,0 +1,19 @@
+.visc label {display:block; margin-block:8px; font-weight:600}
+.visc input[type=range] {display:block; width:100%; min-height:48px; margin:0}
+.visc .choice {display:flex; align-items:center; gap:12px; min-height:48px; margin:0}
+.visc input[type=checkbox] {width:21px; height:21px; flex-shrink:0}
+.vis-pair {display:grid;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vis-pair .input, .vis-pair label {min-width:0; width:100%}
+.visc-table {overflow-x:auto}
+.visc-table .obs5 :is(th,td) {padding:8px 3px; font-size:13px}
+.visc-table .obs5 th {overflow-wrap:anywhere}
+/* The first scene uses the measured depth at each media timestamp. */
+.vis-reel .reel-stage:has(.reel-tap-back:disabled) .reel-scene::after {
+  content:""; display:block; margin:10px auto 0; width:30px; height:8vh;
+  background:radial-gradient(circle,#ff8539 0 5px,transparent 6px) center top/100% 14px no-repeat #67cdec38;
+  border:1px solid #adeaff; border-top:0; border-radius:0 0 10px 10px;
+  animation:vis-fall 2s var(--vis-fall,linear) infinite;
+}
+@keyframes vis-fall {to {background-position:center bottom}}
+@media(prefers-reduced-motion:reduce){.vis-reel .reel-stage .reel-scene::after{animation:none!important}}
+.vis-reel .reel.is-paused .reel-stage .reel-scene::after {animation-play-state:paused}

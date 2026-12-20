@@ -921,7 +921,7 @@ export function Live({ settings, video, onRecorded, onBack }: Props) {
       ) : phase !== "error" ? (
         <section className="lcard" aria-label={isSpring ? springT("spring.cycles") : t("live.swings", lang)}>
           {phase === "recording" && (
-            <AngleCurve canvasRef={curveRef} label={t("live.curve", lang)} />
+            <AngleCurve canvasRef={curveRef} label={isSpring ? springT("spring.curve") : t("live.curve", lang)} />
           )}
           <div className="stat">
             <span className="label">{isSpring ? springT("spring.cycles") : t("live.swings", lang)}</span>

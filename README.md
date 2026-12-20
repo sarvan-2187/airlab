@@ -62,7 +62,7 @@ The **Lab** home follows the NCERT physics lab kit manual: the ready experiments
 
 ## Features
 
-Three experiments are live on the Lab home: the **pendulum**, the **spring** and the **sonometer**. Ohm's law, the resonance tube, the vernier and the screw gauge are built and wait for their ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Seven experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law** and the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass). Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
 ### Pendulum and spring
 
@@ -93,7 +93,7 @@ Three experiments are live on the Lab home: the **pendulum**, the **spring** and
 
 ### Ohm's law and resistivity
 
-*Demo tested; not yet tried with real apparatus. Hidden on the Lab home until its ship gate.*
+*Demo tested, and typing the readings tried on a phone; not yet tried with real apparatus.*
 
 <p align="center">
   <picture>
@@ -127,14 +127,22 @@ Three experiments are live on the Lab home: the **pendulum**, the **spring** and
 - **The sound stays on the phone.** It is measured in memory and never saved or sent.
 - **Demo:** slide the water and cause three mistakes on purpose, or try a hot room. The made-up sound goes through the same detector as the microphone.
 
-### In development
+### Tangent galvanometer
 
-Built and merged, hidden on the Lab home until each passes its ship gate:
+The Earth's horizontal magnetic field with a coil and a compass (Class 12). The camera follows the needle's coloured tip and takes each angle when it settles; the angles can also be typed. *(Not yet tried on a real compass.)*
+
+- **Results:** the reduction factor K, the field in μT, the graph of I against tan θ, and the expected field for 17 Indian cities.
+- **Mistakes it names:** needle hard to see, coil not in the magnetic meridian, angle outside 30° to 60°, zero moved, too few currents, field far from the usual value.
+- **Demo:** a current slider and a reverse button, in 2D or on a 3D model, with six mistakes to cause on purpose.
+
+### Measuring instruments
 
 - **Vernier calipers** (Class 11 · E1): practise on a drawn calliper or a 3D one you can turn, with a sphere and a cylinder. Drag the jaw, feel the scale ticks, read the zero error, then check your own readings: corrected readings, mean, viva and practical record.
 - **Screw gauge** (Class 11 · E2): the same two modes, with a 3D gauge for a wire and a sheet, spindle ticks and a buzz from the ratchet.
 
-Still to come, built the same way: viscosity, tangent galvanometer and induction.
+### In development
+
+Still to come, built the same way: viscosity and induction.
 
 ### Setting up
 
@@ -319,7 +327,7 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Costs nothing to serve.** Static files and a one-time model download. One more school adds no server cost.
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
-- **One engine, more practicals.** Track, model, check, teach. The pendulum, spring and sonometer are live; Ohm's law, the vernier and the screw gauge are next, and the Lab home already lists every practical in the NCERT kit manual.
+- **One engine, more practicals.** Track, model, check, teach. Seven experiments are live, and the Lab home already lists every practical in the NCERT kit manual.
 
 ## Try it
 

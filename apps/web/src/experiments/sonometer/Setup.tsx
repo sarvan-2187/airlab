@@ -1,12 +1,8 @@
+import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
 import { useState } from 'react';
-import { labT, t } from '@airlab/content';
 import { sonometerT as T } from '@airlab/content/experiments/sonometer';
 import type { Lang } from '@airlab/contracts';
-import { Band } from '../../components/Band';
-import { ExpIcon } from '../../components/exp/ExpIcon';
-import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
-import { LANGS } from '../../state/settings';
 import { Rig } from './Rig';
 import { Stepper } from './Stepper';
 import { parseWire, wireFrom } from './wire';
@@ -15,7 +11,6 @@ import type { Wire } from './working';
 
 type Props = {
   lang: Lang;
-  onLang(lang: Lang): void;
   wire: WireText;
   onWire(w: WireText): void;
   /** Readings already taken, which Start goes on with. */
@@ -28,7 +23,7 @@ type Props = {
 
 const NEEDS = [1, 2, 3, 4, 5] as const;
 
-export function Setup({ lang, onLang, wire, onWire, kept, onClear, onStart, onDemo, onBack }: Props) {
+export function Setup({ lang, wire, onWire, kept, onClear, onStart, onDemo, onBack }: Props) {
   // Errors wait until the student tries to start, then follow the typing.
   const [tried, setTried] = useState(false);
   const check = wireFrom(wire);
@@ -53,44 +48,9 @@ export function Setup({ lang, onLang, wire, onWire, kept, onClear, onStart, onDe
   }
 
   return (
-    <main className="screen" lang="en">
-      <Band heightPx={300} />
-      <header className="topbar">
-        <button type="button" className="round" onClick={onBack} aria-label={labT('lab.back')}>
-          <Icon name="back" className="" />
-        </button>
-      </header>
-      <div className="exp-head">
-        <span className="exp-head-icon">
-          <ExpIcon id="sonometer" />
-        </span>
-        <div>
-          <h1 className="lab-title sono-title">{T('title')}</h1>
-          <p className="lab-sub">{T('line')}</p>
-        </div>
-      </div>
-
-      <section className="gcard" aria-labelledby="sono-need">
-        <h2 id="sono-need" className="card-title">
-          {T('need.title')}
-        </h2>
-        <table className="sono-need">
-          <thead>
-            <tr>
-              <th scope="col">{T('need.lab')}</th>
-              <th scope="col">{T('need.home')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {NEEDS.map((i) => (
-              <tr key={i}>
-                <th scope="row">{T(`need.${i}`)}</th>
-                <td>{T(`need.${i}home`)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+    <ExperimentSetup id="sonometer" lang={lang} aim={T('line')} onBack={onBack} onDemo={onDemo} onStart={start}
+      kit={NEEDS.map(i => ({ name: T(`need.${i}`), home: T(`need.${i}home`) }))}
+    >
       <Notice kind="warn">{T('rubber')}</Notice>
 
       <section className="scard" aria-labelledby="sono-place">
@@ -148,28 +108,6 @@ export function Setup({ lang, onLang, wire, onWire, kept, onClear, onStart, onDe
           </>
         )}
       </section>
-
-      <section className="scard" aria-labelledby="sono-lang">
-        <h2 id="sono-lang" className="card-title">
-          {T('langTitle')}
-        </h2>
-        <div className="seg sono-langs" role="group" aria-labelledby="sono-lang">
-          {LANGS.map((l) => (
-            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => onLang(l)}>
-              {t(`lang.${l}`, l)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <div className="dock">
-        <button type="button" className="btn btn-secondary" onClick={onDemo}>
-          {T('demo')}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={start}>
-          {T('start')}
-        </button>
-      </div>
-    </main>
+    </ExperimentSetup>
   );
 }
