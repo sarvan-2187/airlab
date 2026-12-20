@@ -8,17 +8,13 @@ Rules for the voice-over, same as the app: plain words, short sentences, no hype
 
 ## How long
 
-The demo video is **one cut of about 3:45** (the limit is 4:00). The old script, `demo-script.md` (the pendulum only, 2:30), is now the **team video**. Check both limits on the portal page before you upload. `CONTEXT.md` still says 2 to 3 minutes for the demo and 60 to 120 seconds for the team video; if the portal says 3 to 4 minutes, this script fits.
+The demo video is **one cut of about 3:45** (the limit is 4:00). The team video is already made and is separate: https://youtu.be/SaWF-CxCufc. The older `demo-script.md` (pendulum only, 2:30) is not used for the portal any more. Check the limits on the portal page before you upload: `CONTEXT.md` says 2 to 3 minutes for the demo, but if the portal says 3 to 4 minutes, this script fits.
 
 | Part | Time | What it shows |
 | --- | --- | --- |
 | 1. Two experiments | 0:00 to 1:55 | Pendulum (a wrong g, explained and fixed), then the sonometer (2D and 3D, professor, working) |
 | 2. Features | 1:55 to 2:55 | Viva, record, Ask AirLab with voice, practise instruments, offline |
 | 3. The core | 2:55 to 3:45 | AI sees, physics judges, AI teaches, and the proof |
-
-### The team video (60 to 120 seconds)
-
-Use `demo-script.md` with these cuts so it lands at 1:50: shots 1, 2 (short), 4, 5, 6 and 9. Drop shots 3, 7 and 8. Keep one line for the team: "We are Team WeLoveIQOO. [Names and roles.] We built this in [N] days." `team-video.md` has the draft for the team's own part.
 
 ## Before filming
 
