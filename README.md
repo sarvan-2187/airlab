@@ -21,6 +21,7 @@
   <img alt="No server" src="https://img.shields.io/badge/server-none-555">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on%20device-555">
   <img alt="Languages: en, hi, te, ta, kn" src="https://img.shields.io/badge/languages-en%20%7C%20hi%20%7C%20te%20%7C%20ta%20%7C%20kn-555">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-555"></a>
 </p>
 
 <p align="center">
@@ -513,4 +514,4 @@ More: product scope in [CONTEXT.md](CONTEXT.md), how the team and its agents wor
 
 ## License
 
-No open-source license has been chosen yet, so the code is © 2026 Team WeLoveIQOO, all rights reserved. Third-party models, data and art keep their own licenses, listed under [Credits](#credits).
+AirLab's code is released under the [MIT License](LICENSE), © 2026 Team WeLoveIQOO. Third-party models, data and art keep their own licenses, listed under [Credits](#credits). The IRIS footage in the GIF at the top is for non-commercial use only.
