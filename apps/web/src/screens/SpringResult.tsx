@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { springExplanation, springNarration, springRecordT, springT, t } from '@airlab/content';
 import type { SpringKey } from '@airlab/content';
+import type { Lang } from '@airlab/contracts';
 import { speak } from '@airlab/ai';
 import type { SpringMistake, SpringResult as Result } from '@airlab/physics';
 import { Band } from '../components/Band';
@@ -17,6 +18,7 @@ import { AskButton } from '../components/ask/AskButton';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
+  lang: Lang;
   run: RecordedRun;
   result: Result;
   onViva(): void;
@@ -41,12 +43,11 @@ function figure(m: SpringMistake): string {
 }
 
 /** The spring run: k, what to fix, the working, the bob chart, and the practical record that prints. */
-export function SpringResult({ run, result, onViva, onAgain, onSetup, onStep, toRecord, onAsk }: Props) {
+export function SpringResult({ lang, run, result, onViva, onAgain, onSetup, onStep, toRecord, onAsk }: Props) {
   const recordRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (toRecord) recordRef.current?.scrollIntoView({ block: 'start' });
   }, [toRecord]);
-  const { lang } = run.settings;
   const say = (k: SpringKey) => springRecordT(k, lang);
   const ok = result.cycles > 0 && result.k > 0;
   const main = result.mistakes[0];

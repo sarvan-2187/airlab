@@ -1,0 +1,12 @@
+.lesson-start {
+  width:100%; min-height:68px; padding:8px 15px 8px 10px;
+  border:1px solid var(--card-solid-edge); border-radius:22px;
+  display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:12px; align-items:center;
+  text-align:left; background:var(--card-solid); color:var(--ink);
+  font:inherit; font-weight:700; line-height:1.25; cursor:pointer;
+}
+.lesson-start small { display:block; margin-top:3px; font-size:13px; color:var(--ink-muted); font-weight:500 }
+.lesson-start svg { color:var(--accent-ink) }
+.lesson-start:focus-visible { outline:3px solid var(--accent-ink); outline-offset:2px }
+.lesson-portrait { display:block; width:48px; height:48px; overflow:hidden; border-radius:50%; background:var(--accent-tint) }
+.lesson-portrait img { width:100%; height:100%; object-fit:cover; object-position:center top }

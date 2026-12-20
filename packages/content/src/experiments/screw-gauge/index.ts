@@ -13,6 +13,8 @@ const AT = { en: 0, hi: 1, te: 2, ta: 3, kn: 4 } as const;
 const UI = {
   openModel: 'Explore the 3D screw gauge',
   modelTitle: '3D screw gauge',
+  flatTitle: '2D screw gauge',
+  flatHint: 'Slide right to open or left to close. Read the circular scale at the centre line.',
   vibration: 'Vibration',
   vibrationHint: 'Feel the divisions and two taps when the ratchet stops.',
   wireContact: 'The spindle touches the wire. Read the scale.',

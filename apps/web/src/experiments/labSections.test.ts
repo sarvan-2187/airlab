@@ -26,13 +26,14 @@ describe('Lab home sections', () => {
 
   it('puts the ready experiments first, with their manual codes', () => {
     const [ready] = labSections(false);
-    expect(ready?.tiles.map(keyOf)).toEqual(['pendulum', 'spring']);
-    expect(ready?.tiles.map((t) => (t.kind === 'exp' ? t.code : null))).toEqual(['E6', 'E9']);
+    expect(ready?.tiles.every(t => t.kind === 'exp' && t.card.openable)).toBe(true);
+    expect(ready?.tiles.map(keyOf)).toEqual(['pendulum', 'spring', 'sonometer', 'vernier', 'screw-gauge', 'ohms-law']);
+    expect(ready?.tiles.map((t) => (t.kind === 'exp' ? t.code : null))).toEqual(['E6', 'E9', 'E13', 'E1', 'E2', 'E1']);
   });
 
   it('keeps the rest in manual order, closed unless ready', () => {
     const c11 = labSections(false)[1]?.tiles ?? [];
-    expect(c11.slice(0, 3).map(keyOf)).toEqual(['vernier', 'screw-gauge', '11-E3']);
+    expect(c11.slice(0, 3).map(keyOf)).toEqual(['11-E3', '11-E4', '11-E5']);
     for (const t of tiles(false).filter((x) => x.kind === 'exp' && x.card.status !== 'ready')) {
       expect(t.kind === 'exp' && t.card.openable).toBe(false);
     }

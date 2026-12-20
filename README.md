@@ -38,7 +38,9 @@ One teacher watches a whole physics lab. When a student's g comes out at 9.1 ins
   <img src="docs/media/screens-light.png" alt="Six AirLab screens: the Lab home, live tracking with the swing curve drawing, the result with corrected g and a wide-release mistake, Play the working, the viva, the practical record">
 </picture>
 
-Lab → track the swing → corrected g with the main mistake → Play the working → viva on that mistake → practical record. Three tabs: **Lab**, **Runs** (every run, newest first) and **Graph** (L–T² for the pendulum, T²–m for the spring). Inside a run, a **Result · Viva · Record** strip moves between the steps.
+Lab → track the swing → corrected g with the main mistake → Play the working → viva on that mistake → practical record.
+
+The **Lab** home follows the NCERT physics lab kit manual: the ready experiments first, then every Class 11 and Class 12 practical in the manual's order, then additional experiments the manual does not have. Each one has its own icon; the ones not built yet show as Coming soon. Three tabs: **Lab**, **Runs** (every run, newest first) and **Graph** (L–T² for the pendulum, T²–m for the spring). Inside a run, a **Result · Viva · Record** strip moves between the steps.
 
 <table>
   <tr>
@@ -60,9 +62,9 @@ Lab → track the swing → corrected g with the main mistake → Play the worki
 
 ## Features
 
-Everything below is built and runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Four experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer** and **Ohm's law**. The vernier and the screw gauge are built and wait for their ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
-### Two experiments
+### Pendulum and spring
 
 | | Pendulum | Spring |
 | --- | --- | --- |
@@ -70,6 +72,51 @@ Everything below is built and runs on the phone with no server. Items marked *(n
 | Correction | Exact large-angle correction (AGM) | The spring's own mass counted |
 | Mistakes it names | Bob lost, too few swings, out of plane, wide release, length suspect | Bob lost, too few cycles, too fast, swinging sideways |
 | Graph | L–T²: g from the slope, the second's pendulum length, a check on the typed lengths | T²–m: k from the slope |
+
+### Sonometer
+
+*Demo tested; not yet tried with real apparatus. On a vivo V29e it caught 20 of 20 pluck sounds played through a speaker, within 0.6 Hz.*
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/sonometer-dark.png">
+    <img src="docs/media/sonometer-light.png" width="800" alt="Sonometer screens: setup, a pluck being heard, a result with one overtone left out, and the graph of 1/ℓ against n">
+  </picture>
+</p>
+
+- **The phone listens instead of a tuning fork.** Pluck the wire at 5 or 6 lengths. The app finds each note from the microphone and checks that n × ℓ stays constant.
+- **Works at home** with a steel guitar string, two pencils, a box and a full water bottle.
+- **Mistakes it names:** pitch unclear, too few lengths, overtone, length misread, lengths too close together, tension changing. A wrong reading stays in the table, marked red, and is left out of the mean.
+- **Compare with theory:** give the hung mass and the wire's mass per metre, and it works out ½√(T/m).
+- **The sound stays on the phone.** It is measured in memory and never saved or sent.
+- **Demo:** drag the bridge, pluck, and cause four mistakes on purpose. The made-up sound goes through the same note finder as the microphone.
+
+### Ohm's law and resistivity
+
+*Demo tested, and typing the readings tried on a phone; not yet tried with real apparatus.*
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/ohms-law-dark.png">
+    <img src="docs/media/ohms-law-light.png" width="800" alt="Ohm's law screens: the circuit diagram, a typed table with one reading marked, the demo meters and rheostat, and the result">
+  </picture>
+</p>
+
+- **The student reads the meters and types V and I.** The app draws the graph of V against I as the readings come in, and checks each one. It does not watch the meters.
+- **Finds** the resistance from the slope, the resistance per metre, and the resistivity with its uncertainty, next to the book value for nichrome, constantan, manganin or copper.
+- **Catches a slip while the circuit is still connected:** a reading far from the line is marked at once, with the row to read again.
+- **Mistakes it names:** too few readings, currents too close together, one reading misread, a line that misses zero, a wire that warmed up, resistivity far from the book value.
+- **Compare wires:** CBSE asks for two or three, so each result lists the ones measured before it.
+- **Demo:** two needle meters and a rheostat to drag, with five mistakes to cause on purpose. Its readings go through the same table and checks as typed ones.
+
+### In development
+
+Built and merged, hidden on the Lab home until each passes its ship gate:
+
+- **Vernier calipers** (Class 11 · E1): practise on a drawn calliper or a 3D one you can turn, with a sphere and a cylinder. Drag the jaw, feel the scale ticks, read the zero error, then check your own readings: corrected readings, mean, viva and practical record.
+- **Screw gauge** (Class 11 · E2): the same two modes, with a 3D gauge for a wire and a sheet, spindle ticks and a buzz from the ratchet.
+
+Still to come, built the same way: resonance tube, viscosity, tangent galvanometer and induction.
 
 ### Setting up
 
@@ -235,7 +282,7 @@ The app asks before any download. On the OPPO K13 Turbo Pro both models run at a
 | | Mistake detection | Every 45° take flagged `wide_release` |
 | **Synthetic clips** (20, known answers) | Main mistake | Right on 17 of 20 |
 | **Spring, synthetic** (20 springs, k 8 to 30 N/m, 1.5 px tracking noise) | Spring constant k | Within 0.04% (median, worst 0.12%) with the spring's own mass counted; 4.7% off if it is ignored. 1 run flagged as too fast |
-| **Code** | Automated tests | 700+ across physics, rules, the ideal twin, AI fallbacks and all five languages |
+| **Code** | Automated tests | Over 1,000 across physics, rules, the ideal twin, every experiment, AI fallbacks and all five languages |
 
 Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/README.md). Our own homemade-pendulum and spring runs come next.
 
@@ -254,7 +301,7 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 - **Costs nothing to serve.** Static files and a one-time model download. One more school adds no server cost.
 - **Any Android phone.** A string, a taped bob and a phone. One phone on a projector runs a class demo.
 - **Five languages.** Viva, spoken feedback and the spoken working in Hindi, Telugu, Tamil and Kannada as well as English.
-- **One engine, more practicals.** Track, model, check, teach. The pendulum is the first experiment.
+- **One engine, more practicals.** Track, model, check, teach. The pendulum, spring, sonometer and Ohm's law are live; the vernier and the screw gauge are next, and the Lab home already lists every practical in the NCERT kit manual.
 
 ## Try it
 

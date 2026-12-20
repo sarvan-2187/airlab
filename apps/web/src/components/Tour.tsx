@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@airlab/content';
 import type { Lang, StringKey } from '@airlab/contracts';
-
-const DONE_KEY = 'airlab.tourDone';
+import { PENDULUM_TOUR as DONE_KEY } from '../state/welcome';
 
 export function tourSeen(): boolean {
   try {

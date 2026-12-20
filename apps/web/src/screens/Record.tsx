@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { recordT, workingSteps } from '@airlab/content';
-import type { RunResult, StringKey } from '@airlab/contracts';
+import type { Lang, RunResult, StringKey } from '@airlab/contracts';
 import { Icon } from '../components/Icon';
 import { StepStrip } from '../components/StepStrip';
 import type { Step } from '../components/StepStrip';
@@ -13,6 +13,7 @@ import { isNativeApp } from '../state/platform';
 import type { RecordedRun } from '../state/run';
 
 type Props = {
+  lang: Lang;
   runId: string;
   run: RecordedRun;
   result: RunResult;
@@ -24,9 +25,8 @@ type Props = {
 const SAVE_DELAY_MS = 400;
 
 /** The practical record page, built from this run. The student writes the interpretation, saved with the run. */
-export function Record({ runId, run, result, onBack, onAgain, onStep }: Props) {
+export function Record({ lang, runId, run, result, onBack, onAgain, onStep }: Props) {
   const graph = useTodayGraph({ id: runId, run, result });
-  const { lang } = run.settings;
   /** The record follows the student's language (record.ts); the rest of the UI stays English. */
   const say = (key: StringKey) => recordT(key, lang);
   const [note, setNote] = useState('');

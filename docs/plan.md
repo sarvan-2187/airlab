@@ -34,6 +34,7 @@ Checked against `main` at `3640f21`: typecheck, lint, 717 tests and the build pa
 
 - [x] **P-0 Experiment platform** (Sarvan, Prompt 0). Registry and Lab home, generic route and run store, shared blocks and sensors, agent hooks for pendulum and spring, `npm run new-experiment <id>`, `docs/experiment-platform.md`. Pendulum and spring screens unchanged (before and after screenshots, light and dark); main chunk +2.7 KB gzipped.
 - [x] **P-1a Ask AirLab, rules only** (Sarvan, Dec 19): router in five languages, answers from the agent hooks, demo, viva and record actions with Undo. Basic tier, no model.
+- [x] **Lab home follows the NCERT kit manual** (Sarvan, Dec 19): Class 11 and Class 12 in the manual's order, then Additional experiments; each experiment has its own icon. PR #17.
 - [ ] **P-1b Ask AirLab with the model** (planner, retrieval, number check, history) and **P-2 lab agent**: finale, see `docs/FINALE.md`
 
 Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id>`, and shows as Coming soon until its ship gate passes.
@@ -42,14 +43,14 @@ Each experiment follows `docs/prompts/experiment-standard.md` on branch `exp/<id
 | --- | --- | --- | --- |
 | done | `pendulum` | built | ready |
 | done | `spring` | built | ready |
-| S-1 | `sonometer` | Santhosh | [ ] |
-| S-2 | `ohms-law` | Santhosh | [ ] |
+| S-1 | `sonometer` | Santhosh | [x] live Dec 19; pluck sounds pass on the phone, not yet tried on a real wire |
+| S-2 | `ohms-law` | Santhosh | [x] live Dec 19; typing test passed on the phone, not yet tried with a real circuit |
 | S-3 | `resonance-tube` | Santhosh | [ ] |
 | R-1 | `viscosity` | Rohith | [ ] |
 | R-2 | `tangent-galvanometer` | Rohith | [ ] |
 | R-3 | `emi` | Rohith | [ ] |
-| last | `vernier` | Sarvan | [ ] |
-| last | `screw-gauge` | Sarvan | [ ] |
+| last | `vernier` | Sarvan | [ ] merged, hidden; phone check passed Dec 19, ship gate next |
+| last | `screw-gauge` | Sarvan | [ ] merged, hidden; phone check next |
 
 Ticks below mean the task's "Done when" check passed. A task that is built but still waits on its phone check stays open, with a "Dec 19" note saying what is left.
 

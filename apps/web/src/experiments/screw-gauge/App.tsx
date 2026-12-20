@@ -1,11 +1,13 @@
+import { ExperimentSetup } from '../../components/exp/ExperimentSetup';
 // screw-gauge: Setup → Result → Viva → Record, built from the shared blocks.
 // Mode 2, "Check my readings": the student types the manual's table and AirLab
 // redoes every row with the physics (packages/physics screw-gauge).
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { experimentTitle, labT, t } from '@airlab/content';
 import {
   SCREW_GAUGE_ERRORS,
   SCREW_GAUGE_PRECAUTIONS,
+  screwGaugeAgent,
   screwGaugeReel,
   screwGaugeT,
   screwGaugeVivaFor,
@@ -32,7 +34,7 @@ import { demoTable } from './demo';
 import { GaugePreview } from './GaugePreview';
 import { Practice } from './Practice';
 
-type Screen = 'model' | 'setup' | 'result' | 'viva' | 'record';
+type Screen = 'readings' | 'model' | 'setup' | 'result' | 'viva' | 'record';
 type Measured = 'wire' | 'sheet';
 type Saved = { id: string; result: ScrewGaugeResult; measured: Measured; demo: boolean; interpretation: string; pitchMm: number; divisions: number };
 
@@ -161,6 +163,7 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
   const onStep = (s: Step) => setScreen(s);
   const questionsFor = useCallback((l: Lang) => screwGaugeVivaFor(saved?.result.mistakes[0]?.id ?? 'none', l), [saved]);
 
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [screen, mode]);
   if (screen === 'model') return <GaugePreview lang={lang} back={() => setScreen('setup')} />;
 
   const modeSwitch = (
@@ -173,9 +176,26 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
     </div>
   );
 
-  if ((screen === 'setup' || !saved) && mode === 'practise') {
+  const toSetup = () => setScreen('setup');
+  if (screen === 'setup') {
     return (
-      <ExpScreen lang={lang} title={experimentTitle('screw-gauge')} onBack={onExit}>
+      <ExperimentSetup id="screw-gauge" aim={labT('kit.screw')} lang={lang} kit={screwGaugeAgent.apparatus('en')}
+        onBack={onExit} onDemo={() => setScreen('model')}
+        onStart={() => { setMode('check'); setScreen('readings'); }}>
+        <section className="scard">
+          <h2 className="card-title">{labT('kit.before')}</h2>
+          <p className="text">{labT('kit.ratchet')}</p>
+          <p className="text-muted">{labT('kit.screwDemo')}</p>
+          <button type="button" className="btn btn-secondary" onClick={() => { setMode('practise'); setScreen('readings'); }}>
+            {say('modePractise')}
+          </button>
+        </section>
+      </ExperimentSetup>
+    );
+  }
+  if (screen === 'readings' && mode === 'practise') {
+    return (
+      <ExpScreen lang={lang} title={experimentTitle('screw-gauge')} onBack={toSetup}>
         {modeSwitch}
         <p className="text-muted">{say('modePractiseLine')}</p>
         <Practice lang={lang} />
@@ -183,12 +203,12 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
     );
   }
 
-  if (screen === 'setup' || !saved) {
+  if (screen === 'readings' || !saved) {
     return (
       <ExpScreen
         lang={lang}
         title={experimentTitle('screw-gauge')}
-        onBack={onExit}
+        onBack={toSetup}
         dock={
           <>
             <button type="button" className="btn btn-secondary" onClick={() => demo(false)}>
@@ -201,7 +221,6 @@ export function App({ lang, run, onExit }: ExperimentAppProps) {
         }
       >
         {modeSwitch}
-        <button type="button" className="btn btn-secondary btn-block" onClick={() => setScreen('model')}>{say('openModel')}</button>
         <section className="scard">
           <h2 className="card-title">{say('modeCheck')}</h2>
           <p className="text-muted">{say('modeCheckLine')}</p>
