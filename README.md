@@ -78,159 +78,63 @@ After the first visit, the web app works in airplane mode. The camera and microp
 
 ## Product tour
 
-The clips below show the current release, recorded on an Android phone in dark mode and shown at increased speed. Select a clip to view it at full size.
+The clips below show the current release, recorded on an Android phone in dark mode and shown at increased speed. They are numbered in reading order; select a clip to view it at full size.
 
 ### Onboarding and the Lab home
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/onboarding.gif" width="280" alt="Onboarding">
-      <br>
-      <b>Onboarding</b>
-      <br>
-      <sub>The student selects a language and meets their professor, chooses a theme and a level of detail, and sets the spoken coach, swing click and vibration.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/lab-home.gif" width="280" alt="Lab home">
-      <br>
-      <b>Lab home</b>
-      <br>
-      <sub>The nine available experiments appear first, followed by every Class 11 and 12 practical in the order of the NCERT kit manual. Navigation uses three tabs: Lab, Runs and Graph.</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/media/tour/onboarding.gif" width="270" alt="Onboarding" title="Onboarding">
+  <img src="docs/media/tour/lab-home.gif" width="270" alt="Lab home" title="Lab home">
+</p>
+
+1. **Onboarding.** The student selects a language and meets their professor, chooses a theme and a level of detail, and sets the spoken coach, swing click and vibration.
+2. **Lab home.** The nine available experiments appear first, followed by every Class 11 and 12 practical in the order of the NCERT kit manual. Navigation uses three tabs: Lab, Runs and Graph.
 
 ### A complete practical: the simple pendulum
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/pendulum-live.gif" width="280" alt="Running the experiment with Lab Coach">
-      <br>
-      <b>Running the experiment with Lab Coach</b>
-      <br>
-      <sub>The bob is released at 30° to demonstrate a mistake. AirLab locates the pivot and bob, tracks at 30 frames per second, and the professor requests a repeat below 10°. The rejected trial remains in the history.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/result-working.gif" width="280" alt="Result and Play the working">
-      <br>
-      <b>Result and Play the working</b>
-      <br>
-      <sub>The corrected value of g with its uncertainty and every step of the calculation, followed by a narrated reel that uses the run's own figures.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/ideal-pendulum.gif" width="280" alt="Comparison with an ideal pendulum">
-      <br>
-      <b>Comparison with an ideal pendulum</b>
-      <br>
-      <sub>The student's bob is replayed beside an ideal pendulum of the same length. With a wide release, the real bob falls progressively behind.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/viva-record.gif" width="280" alt="Viva and practical record">
-      <br>
-      <b>Viva and practical record</b>
-      <br>
-      <sub>The viva opens with the student's own mistake and explains every answer. The record is completed automatically with the aim, apparatus, readings, working and result.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/graph.gif" width="280" alt="Graph tab">
-      <br>
-      <b>Graph tab</b>
-      <br>
-      <sub>An L–T² graph from the student's runs at three or more lengths, or T² against mass for the spring. A worked example is available before any runs exist.</sub>
-    </td>
-    <td width="50%"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/media/tour/pendulum-live.gif" width="270" alt="Running the experiment with Lab Coach" title="Running the experiment with Lab Coach">
+  <img src="docs/media/tour/result-working.gif" width="270" alt="Result and Play the working" title="Result and Play the working">
+  <img src="docs/media/tour/ideal-pendulum.gif" width="270" alt="Comparison with an ideal pendulum" title="Comparison with an ideal pendulum">
+  <img src="docs/media/tour/viva-record.gif" width="270" alt="Viva and practical record" title="Viva and practical record">
+  <img src="docs/media/tour/graph.gif" width="270" alt="Graph tab" title="Graph tab">
+</p>
+
+1. **Running the experiment with Lab Coach.** The bob is released at 30° to demonstrate a mistake. AirLab locates the pivot and bob, tracks at 30 frames per second, and the professor requests a repeat below 10°. The rejected trial remains in the history.
+2. **Result and Play the working.** The corrected value of g with its uncertainty and every step of the calculation, followed by a narrated reel that uses the run's own figures.
+3. **Comparison with an ideal pendulum.** The student's bob is replayed beside an ideal pendulum of the same length. With a wide release, the real bob falls progressively behind.
+4. **Viva and practical record.** The viva opens with the student's own mistake and explains every answer. The record is completed automatically with the aim, apparatus, readings, working and result.
+5. **Graph tab.** An L–T² graph from the student's runs at three or more lengths, or T² against mass for the spring. A worked example is available before any runs exist.
 
 ### Further experiments
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/sonometer.gif" width="280" alt="Sonometer">
-      <br>
-      <b>Sonometer</b>
-      <br>
-      <sub>The microphone replaces the tuning fork. A deliberate overtone is flagged and excluded from the mean.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/resonance-viscosity.gif" width="280" alt="Resonance tube and viscosity">
-      <br>
-      <b>Resonance tube and viscosity</b>
-      <br>
-      <sub>The phone plays a tone and detects each resonance; a ball then falls through glycerine while the camera measures its terminal velocity.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/ohms-law.gif" width="280" alt="Ohm&#x27;s law">
-      <br>
-      <b>Ohm's law</b>
-      <br>
-      <sub>The student enters V and I from the meters. The graph updates as readings arrive, and a reading off the line is flagged while the circuit is still connected.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/tangent-galvanometer.gif" width="280" alt="Tangent galvanometer">
-      <br>
-      <b>Tangent galvanometer</b>
-      <br>
-      <sub>The camera follows the compass needle to determine the Earth's horizontal magnetic field, with expected values for 17 Indian cities.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/instruments.gif" width="280" alt="Vernier calipers and screw gauge">
-      <br>
-      <b>Vernier calipers and screw gauge</b>
-      <br>
-      <sub>Students practise on a drawn or 3D instrument. Check my answer verifies the least count, each scale reading and the sign of the zero error.</sub>
-    </td>
-    <td width="50%"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/media/tour/sonometer.gif" width="270" alt="Sonometer" title="Sonometer">
+  <img src="docs/media/tour/resonance-viscosity.gif" width="270" alt="Resonance tube and viscosity" title="Resonance tube and viscosity">
+  <img src="docs/media/tour/ohms-law.gif" width="270" alt="Ohm&#x27;s law" title="Ohm&#x27;s law">
+  <img src="docs/media/tour/tangent-galvanometer.gif" width="270" alt="Tangent galvanometer" title="Tangent galvanometer">
+  <img src="docs/media/tour/instruments.gif" width="270" alt="Vernier calipers and screw gauge" title="Vernier calipers and screw gauge">
+</p>
+
+1. **Sonometer.** The microphone replaces the tuning fork. A deliberate overtone is flagged and excluded from the mean.
+2. **Resonance tube and viscosity.** The phone plays a tone and detects each resonance; a ball then falls through glycerine while the camera measures its terminal velocity.
+3. **Ohm's law.** The student enters V and I from the meters. The graph updates as readings arrive, and a reading off the line is flagged while the circuit is still connected.
+4. **Tangent galvanometer.** The camera follows the compass needle to determine the Earth's horizontal magnetic field, with expected values for 17 Indian cities.
+5. **Vernier calipers and screw gauge.** Students practise on a drawn or 3D instrument. Check my answer verifies the least count, each scale reading and the sign of the zero error.
 
 ### Assistance, languages and offline use
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/ask-airlab.gif" width="280" alt="Ask AirLab">
-      <br>
-      <b>Ask AirLab</b>
-      <br>
-      <sub>Questions such as "Why is my g low?" are answered from the student's own run, in their language, offline and without a language model.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/language.gif" width="280" alt="Language selection">
-      <br>
-      <b>Language selection</b>
-      <br>
-      <sub>Changing the language updates all spoken content: the viva, the coach, Play the working and the practical record. Each professor has a distinct voice.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/ai-levels.gif" width="280" alt="AI level">
-      <br>
-      <b>AI level</b>
-      <br>
-      <sub>Basic requires no download. Lite and Full are one-time downloads that only rephrase explanations; every figure comes from the physics engine.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="docs/media/tour/offline.gif" width="280" alt="Offline operation">
-      <br>
-      <b>Offline operation</b>
-      <br>
-      <sub>With airplane mode enabled, every demo continues to work. There is no server and no login, and camera frames never leave the phone.</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/media/tour/ask-airlab.gif" width="270" alt="Ask AirLab" title="Ask AirLab">
+  <img src="docs/media/tour/language.gif" width="270" alt="Language selection" title="Language selection">
+  <img src="docs/media/tour/ai-levels.gif" width="270" alt="AI level" title="AI level">
+  <img src="docs/media/tour/offline.gif" width="270" alt="Offline operation" title="Offline operation">
+</p>
+
+1. **Ask AirLab.** Questions such as "Why is my g low?" are answered from the student's own run, in their language, offline and without a language model.
+2. **Language selection.** Changing the language updates all spoken content: the viva, the coach, Play the working and the practical record. Each professor has a distinct voice.
+3. **AI level.** Basic requires no download. Lite and Full are one-time downloads that only rephrase explanations; every figure comes from the physics engine.
+4. **Offline operation.** With airplane mode enabled, every demo continues to work. There is no server and no login, and camera frames never leave the phone.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/professors-dark.png">
