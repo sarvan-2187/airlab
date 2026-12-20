@@ -34,3 +34,15 @@ describe('Lab Coach session', () => {
     expect(stats(s).readings).toEqual([]);
   });
 });
+
+it('uses only permitted model choices and keeps the rule on invalid output', async () => {
+  const { refineDecision, approvedCoachModel } = await import('./session');
+  expect(approvedCoachModel()).toBeUndefined();
+  const r = { ...mockRunResult(), mistakes: [] };
+  let s = beginSession('one_length','en');
+  for (const id of ['1','2','3']) s = finishTrial(s,id,r,1);
+  expect(await refineDecision(s,r,async () => 'junk')).toBe(s);
+  const changed = await refineDecision(s,r,async () => '{"action":"ask_reading","say":"Try once more."}');
+  expect(changed.decisions.at(-1)).toMatchObject({ source:'model', action:'ask_reading' });
+  expect(s.decisions.at(-1)?.action).toBe('start_viva');
+});

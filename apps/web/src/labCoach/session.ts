@@ -2,7 +2,9 @@ import type { AgentHooks, Lang, RunResult } from '@airlab/contracts';
 import { labCoachText, spokenFeedback, springRecordT, springVivaFor, vivaFor } from '@airlab/content';
 import { pendulumAgent } from '@airlab/content/experiments/pendulum';
 import { springAgent } from '@airlab/content/experiments/spring';
-import { coachStats, judgeTrial, pendulumCoachTrial, springCoachTrial, COACH_MAX_TRIALS, COACH_MIN_READINGS, COACH_TARGET_REL } from '@airlab/physics';
+import { pickLabCoach } from '@airlab/ai';
+import type { ModelId } from '@airlab/ai';
+import { nextCoachStep, coachStats, judgeTrial, pendulumCoachTrial, springCoachTrial, COACH_MAX_TRIALS, COACH_MIN_READINGS, COACH_TARGET_REL } from '@airlab/physics';
 import type { CoachAction, CoachReason, CoachSession, CoachTrial, SpringResult } from '@airlab/physics';
 import { newRunId, requestIn, COACH_STORE } from '../state/db';
 
@@ -95,4 +97,28 @@ export function coachResult(s: Session) {
   if (!readings.length) return '–';
   if (s.mode === 'lt2') return graph ? graph.g.toFixed(2) + ' ± ' + graph.gError.toFixed(2) + ' m/s²' : '–';
   return mean.toFixed(2) + (sem !== null ? ' ± ' + sem.toFixed(2) : '') + (s.mode === 'spring' ? ' N/m' : ' m/s²');
+}
+
+// Enable a specific model only after the OPPO accuracy and latency checks.
+export function approvedCoachModel(): ModelId | undefined {
+  return undefined;
+}
+
+export async function refineDecision(s: Session, result: RunResult, model: Parameters<typeof pickLabCoach>[1]): Promise<Session> {
+  const last = s.decisions.at(-1);
+  if (!model || !last || s.mode === 'spring' || s.lang !== 'en') return s;
+  const step = nextCoachStep(engine(s));
+  const reply = await pickLabCoach({ result, lang: s.lang, allowed: step.allowed, default: step.default,
+    reason: reasonLine(step.reason, s.lang), advice: last.text, trials: s.trials.length, readings: s.readings.length }, model);
+  if (reply.source !== 'model') return s;
+  const decisions = [...s.decisions.slice(0,-1), { ...last, action: reply.action, source: reply.source, text: reply.text }];
+  // A rechecked suspect length can be logged. Ask the engine again after logging.
+  if (reply.action === 'log_reading') {
+    const logged = { ...s, readings: [...s.readings, last.afterRun] };
+    const { default: action, reason } = nextCoachStep(engine(logged));
+    const w = labCoachText(s.lang);
+    const text = reason.id === 'new_length' ? reasonLine(reason,s.lang) : action === 'start_viva' ? w.enough : w.repeat;
+    return { ...logged, state: 'reading', decisions: [...decisions, { afterRun: last.afterRun, action, reason, source: 'rules', text }] };
+  }
+  return { ...s, decisions };
 }

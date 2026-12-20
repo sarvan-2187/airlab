@@ -1,5 +1,6 @@
 import { labCoachText } from '@airlab/content';
-import { beginSession, finishTrial, progress, saveSession } from './labCoach/session';
+import { tierFor } from './state/ai';
+import { approvedCoachModel, refineDecision, beginSession, finishTrial, progress, saveSession } from './labCoach/session';
 import type { Session } from './labCoach/session';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WIDE_RELEASE_DEG, analyseRun, analyseSpring } from '@airlab/physics';
@@ -161,12 +162,23 @@ export function App() {
     const runId = newRunId();
     const previous = againFrom.current ?? undefined;
     const session = prior && finishTrial(prior, runId, result, run.settings.lengthM, rechecked);
-    setScreen({ name: 'result', runId, run, result, previous, session });
+    const page = { name: 'result' as const, runId, run, result, previous, session };
+    const model = approvedCoachModel();
+    if (model && session && session.lang === 'en' && aiPref !== 'basic') {
+      void tierFor(aiPref, 0).then(tier => {
+        if (tier === 'basic' || (tier === 'lite' && model === 'full')) return session;
+        return refineDecision(session, result, model);
+      }).catch(() => session).then(decided => {
+        // Ignore a late reply after leaving or skipping the coached trial.
+        setScreen(current => current.name === 'live' && current.session === prior
+          ? { ...page, session: decided } : current);
+      });
+    } else setScreen(page);
     setRecentPendulum({ runId, run, result });
     setLatestKind('pendulum');
     // Saved in the background; if storage is blocked or full the run still shows.
     saveRun({ id: runId, savedAt: new Date().toISOString(), run, result, interpretation: '' }).catch(() => undefined);
-  }, []);
+  }, [aiPref]);
   const clearUndo = useCallback(() => setUndo(null), []);
   const vivaDone = useCallback(() => setScreen((s) => (s.name === 'viva' ? { ...s, name: 'record' } : s)), []);
   const openSettings = useCallback(() => setScreen((s) => (s.name === 'settings' ? s : { name: 'settings', from: s })), []);
