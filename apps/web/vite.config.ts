@@ -17,6 +17,7 @@ export default defineConfig({
       manifest: {
         name: 'AirLab',
         short_name: 'AirLab',
+        description: 'A physics practical instructor that runs fully on the phone.',
         lang: 'en',
         start_url: '/',
         scope: '/',
@@ -34,6 +35,8 @@ export default defineConfig({
         // The app shell is precached so a second visit works in airplane mode.
         // mjs: the 53 KB loader for the speech runtime, which Chrome imports by URL.
         globPatterns: ['**/*.{js,mjs,css,html,woff2,png,svg,webmanifest}'],
+        // The link-preview image is for chat apps and search, not the app itself.
+        globIgnores: ['og-image.png'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         // The 27 MB LLM runtime is not precached: Basic never needs it. It is

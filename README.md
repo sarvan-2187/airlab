@@ -9,7 +9,7 @@
 A physics practical instructor that runs fully on the phone.</p>
 
 <p align="center">
-  <a href="https://airlab-iqoo-nine.vercel.app"><img alt="Open the web app" src="https://img.shields.io/badge/Open%20the%20app-2748a7?style=for-the-badge"></a>
+  <a href="https://www.air-lab.xyz"><img alt="Open the web app" src="https://img.shields.io/badge/Open%20the%20app-2748a7?style=for-the-badge"></a>
   <a href="https://github.com/sarvan-2187/airlab/releases/latest"><img alt="Download the APK" src="https://img.shields.io/badge/Android%20APK-1d6b45?style=for-the-badge"></a>
 </p>
 
@@ -407,7 +407,7 @@ Details: [IRIS report](analysis/iris/report.md) · [synthetic results](analysis/
 
 ## Try it
 
-1. Open **[airlab-iqoo-nine.vercel.app](https://airlab-iqoo-nine.vercel.app)** in Chrome on Android, or install the [APK](https://github.com/sarvan-2187/airlab/releases/latest).
+1. Open **[air-lab.xyz](https://www.air-lab.xyz)** in Chrome on Android, or install the [APK](https://github.com/sarvan-2187/airlab/releases/latest).
 2. No pendulum? Tap **No apparatus? Try the demo** on the Lab screen.
 3. With one: about 1 m of thread, a bob wrapped in orange or green tape, a plain wall behind it. Type the length to the centre of the bob, tap the pivot, tap the bob, press Start and let go.
 
