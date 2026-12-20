@@ -62,7 +62,7 @@ The **Lab** home follows the NCERT physics lab kit manual: the ready experiments
 
 ## Features
 
-Seven experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law** and the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass). Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
+Seven experiments are live on the Lab home: the **pendulum**, the **spring**, the **sonometer**, the **vernier calipers**, the **screw gauge**, **Ohm's law** and the **tangent galvanometer** (tested in demo mode and on drawn needle frames, not yet on a real compass). The resonance tube is built and waits for its ship gate. Everything below runs on the phone with no server. Items marked *(not yet tried on a phone)* exist in the app but have only been checked in a desktop browser.
 
 ### Pendulum and spring
 
